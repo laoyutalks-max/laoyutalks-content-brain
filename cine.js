@@ -35,7 +35,8 @@ function initText() {
     paths.forEach((p) => { const L = p.getTotalLength(); gsap.set(p, { strokeDasharray: L, strokeDashoffset: L }); });
     gsap.timeline({ defaults: { ease: "power3.out" }, delay: 0.15 })
       .to(paths, { strokeDashoffset: 0, duration: 1.6, stagger: 0.12, ease: "power2.inOut" }, 0)
-      .from(cine.querySelector(".brand .bt"), { autoAlpha: 0, y: 26, filter: "blur(8px)", duration: 1.1 }, 0.35);
+      /* the brand line is the largest visible element: it rises into place but never turns invisible, so it counts as painted at once */
+      .from(cine.querySelector(".brand .bt"), { y: 26, filter: "blur(8px)", duration: 1.1 }, 0.35);
     /* headline and buttons are visible from the first frame (no fade-in), so visitors can act at once */
     /* hero text drifts up and fades as the camera starts moving */
     gsap.to([cine.querySelector(".brand"), cine.querySelector(".cineCopy")], { yPercent: -18, autoAlpha: 0, ease: "none", stagger: 0.04,
@@ -77,7 +78,10 @@ async function loadThree() {
     import("three/addons/environments/RoomEnvironment.js")]);
   THREE = m[0]; ({ EffectComposer } = m[1]); ({ RenderPass } = m[2]); ({ BokehPass } = m[3]); ({ UnrealBloomPass } = m[4]); ({ OutputPass } = m[5]); ({ RoomEnvironment } = m[6]);
 }
-if (gl) loadThree().then(build, (e) => console.warn("3D scene unavailable:", e && e.message));
+/* start the 3D download only after the page has loaded and the browser is idle, so text and tools appear first */
+function start3d() { loadThree().then(build, (e) => console.warn("3D scene unavailable:", e && e.message)); }
+function whenIdle() { if ("requestIdleCallback" in window) requestIdleCallback(start3d, { timeout: 2500 }); else setTimeout(start3d, 300); }
+if (gl) { if (document.readyState === "complete") whenIdle(); else addEventListener("load", whenIdle, { once: true }); }
 
 function build() {
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
@@ -276,6 +280,8 @@ function build() {
   const bokeh = new BokehPass(scene, camera, { focus: 7, aperture: 0.0016, maxblur: 0.009 }); composer.addPass(bokeh);
   const fxPass = new RenderPass(scene, fxCam); fxPass.clear = false; composer.addPass(fxPass);
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.4, 1.6); composer.addPass(bloom);
+  /* depth of field and bloom are the costliest passes: off on phones, and dropped first on slow devices */
+  let fxDof = !phone; bloom.enabled = !phone;
   composer.addPass(new OutputPass());
   /* a Color background forces a clear inside every scene render, which would wipe the image in the
      overlay pass and fill the DOF depth buffer with "near" — hide it during those two passes */
@@ -336,6 +342,9 @@ function build() {
     if (lowCount >= 5) { lowCount = 0; // 5 slow seconds in a row → step quality down
       if (maxDpr > 1) { maxDpr = 1; renderer.setPixelRatio(1); size(); status.quality = "dpr1"; }
       else if (renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; key.castShadow = false; status.quality = "noShadow"; }
+      else if (bloom.enabled) { bloom.enabled = false; status.quality = "noBloom"; }
+      else if (fxDof) { fxDof = false; status.quality = "noDof"; }
+      else if (maxDpr > 0.75) { maxDpr = 0.75; renderer.setPixelRatio(0.75); size(); status.quality = "low"; }
     }
   }
 
@@ -383,7 +392,7 @@ function build() {
     camera.getWorldDirection(dir);
     bokeh.uniforms.focus.value = tmp.copy(fgCenter).sub(camera.position).dot(dir);
     bokeh.uniforms.aperture.value = 0.0016 * cam.dof;
-    bokeh.enabled = cam.dof > 0.02;
+    bokeh.enabled = fxDof && cam.dof > 0.02;
     fxPass.clearDepth = bokeh.enabled; // after DOF the depth buffer is stale, so FX draws on top
     sparks.material.depthTest = dust.material.depthTest = weldCore.material.depthTest = !bokeh.enabled;
     bloom.strength = 0.32 + cam.dof * 0.18;
