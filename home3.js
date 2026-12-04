@@ -65,6 +65,52 @@
     }).join("");
   }
 
+  /* Problems we solve (3.0 section, restored in 4.1): each tile runs the Smart Resource Finder on that problem */
+  var PROBLEMS = [
+    { ico: AREAS[0].ico, t: ["Manufacturing & Production", "制造与生产"], p: ["Downtime keeps eating into output", "停机不断吞掉产量"], q: ["Our downtime is too high", "我们的停机太多"] },
+    { ico: AREAS[1].ico, t: ["Quality & Problem Solving", "质量与问题解决"], p: ["The same defect keeps coming back", "同样的缺陷反复出现"], q: ["The same defect keeps coming back", "同样的缺陷反复出现"] },
+    { ico: AREAS[3].ico, t: ["Management & Leadership", "管理与领导力"], p: ["Not enough people for the plan", "人手跟不上计划"], q: ["I want to improve manpower utilization", "我想提高人力利用率"] },
+    { ico: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', t: ["Workplace Productivity", "职场效率"], p: ["Information gets lost at shift handover", "交接班时信息丢失"], q: ["Shift handover loses information", "交接班信息丢失"] },
+    { ico: AREAS[4].ico, t: ["Data & Reporting", "数据与报表"], p: ["Daily reports take too long", "写日报太花时间"], q: ["Daily reports take too long", "写日报太花时间"] },
+    { ico: '<rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="15" width="6" height="5" rx="1"/><path d="M9 6.5h4a3 3 0 0 1 3 3V15"/>', t: ["AI & Automation", "AI 与自动化"], p: ["A manual task eats hours every week", "一个手工任务每周耗掉好几个小时"], q: ["I want to automate a manual task", "我想把一个手工任务自动化"] }
+  ];
+  function problems() {
+    var box = $("hProblems"); if (!box) return;
+    box.innerHTML = PROBLEMS.map(function (x) {
+      var q = zh() ? x.q[1] : x.q[0];
+      return '<a class="card tile prob" href="resources.html?find=' + encodeURIComponent(q) + '"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + x.ico + "</svg></span>" +
+        "<div><h3>" + esc(L(x.t)) + "</h3><p>" + esc(L(x.p)) + '</p><span class="go">' + T("Find tools →", "查找工具 →") + "</span></div></a>";
+    }).join("");
+  }
+
+  /* ASK LAOYU: example questions (fixed text, safe in the address) and the quick-ask form */
+  var ASK_EX = [
+    { a: "manufacturing", n: ["Manufacturing AI", "制造 AI"], q: ["Line 3 output is 15% below target this week. Where do I start?", "3 号线这周产量比目标低 15%，我该从哪里入手？"] },
+    { a: "quality", n: ["Quality AI", "质量 AI"], q: ["A customer complained about a wrong label. What do I do in the first 24 hours?", "客户投诉标签贴错了，前 24 小时我该做什么？"] },
+    { a: "management", n: ["Management AI", "管理 AI"], q: ["I'm short of three operators tonight. How do I cover the line?", "今晚少了三个操作员，产线怎么安排？"] },
+    { a: "data", n: ["Data AI", "数据 AI"], q: ["Which formula totals yesterday's output for one line?", "哪个公式能汇总某条产线昨天的产量？"] }
+  ];
+  function askEx() {
+    var box = $("hAskEx"); if (!box) return;
+    box.setAttribute("aria-label", T("Example questions", "示例问题"));
+    box.innerHTML = ASK_EX.map(function (x) {
+      var q = zh() ? x.q[1] : x.q[0];
+      return '<li><a class="card" href="ai-lab.html?a=' + x.a + "&amp;q=" + encodeURIComponent(q) + '"><span class="kicker">' + esc(L(x.n)) + "</span><b>“" + esc(q) + "”</b>" +
+        '<span class="go">' + T("Ask this →", "问这个 →") + "</span></a></li>";
+    }).join("");
+    var inp = $("hAskIn"); if (inp) inp.placeholder = T("e.g. Our changeover takes 90 minutes. How do I cut it?", "例如：我们换线要 90 分钟，怎么缩短？");
+  }
+  /* A typed question goes to the AI Lab through sessionStorage, not the address, so it never reaches a server log */
+  function askSubmit(e) {
+    e.preventDefault();
+    var inp = $("hAskIn"), err = $("hAskErr"), v = (inp.value || "").trim();
+    var pick = document.querySelector('input[name="hAsst"]:checked'), a = pick ? pick.value : "manufacturing";
+    if (!v) { err.textContent = T("Type your question first.", "请先输入你的问题。"); err.hidden = false; inp.focus(); return; }
+    err.hidden = true;
+    try { sessionStorage.setItem("laoyuAskDraft", v.slice(0, 1000)); } catch (x) { /* storage blocked: the AI Lab opens with an empty box */ }
+    location.href = "ai-lab.html?a=" + a;
+  }
+
   function cases() {
     var box = $("hCases"), C = window.LAOYU_CASES; if (!box || !C) return;
     box.innerHTML = C.items.slice(0, 3).map(function (c) {
@@ -139,9 +185,14 @@
 
   function fail(msg, email) { subError = msg; subDraft = email; subscribe(); var i = $("subEmail"); if (i) i.focus(); }
 
-  function all() { popular(); areas(); cases(); learn(); counts(); subscribe(); }
+  function all() { popular(); askEx(); problems(); areas(); cases(); learn(); counts(); subscribe(); }
 
   document.addEventListener("DOMContentLoaded", function () {
+    var af = $("hAskForm");
+    if (af) {
+      af.addEventListener("submit", askSubmit);
+      $("hAskIn").addEventListener("input", function () { $("hAskErr").hidden = true; });
+    }
     var box = $("hSubscribe");
     if (box) {
       var kept = "";

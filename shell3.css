@@ -154,6 +154,10 @@ html.v3 .footer .copy {
   html.v3 .footer .foot > div:first-child { grid-column: 1 / -1; }
 }
 html.v3 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+/* 4.1: skip link, hidden until it receives keyboard focus (stamped on every page by src/stamp_layout.py) */
+.skipLink { position: fixed; left: 12px; top: -60px; z-index: 1700; /* above the sticky header (1000) and the drawer (1600) */ padding: 10px 16px; border-radius: 8px; background: var(--green); color: var(--on-green) !important; font: 600 15px var(--font-body); text-decoration: none; transition: top .15s; }
+.skipLink:focus, .skipLink:focus-visible { top: 12px; outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .skipLink { transition: none; } }
 
 /* ---------- 3. Legacy skin (older pages) ---------- */
 html.legacy body { background: var(--bg) !important; color: var(--text); font-family: var(--font-body); }

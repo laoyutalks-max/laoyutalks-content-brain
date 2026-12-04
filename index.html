@@ -23,9 +23,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="sidebar.css?v=20261114u"><link rel="stylesheet" href="shell3.css?v=20261204v5"><link rel="stylesheet" href="v3.css?v=20261204a"><link rel="stylesheet" href="v4.css?v=20261204b">
+  <link rel="stylesheet" href="sidebar.css?v=20261114u"><link rel="stylesheet" href="shell3.css?v=20261204v6"><link rel="stylesheet" href="v3.css?v=20261204a"><link rel="stylesheet" href="v4.css?v=20261204c">
 <script>try{if(localStorage.getItem("laoyuTheme")!=="dark")document.documentElement.setAttribute("data-theme","light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script></head>
 <body>
+<a class="skipLink" href="#main">Skip to content</a>
 
 <header class="nav on-navy">
   <div class="wrap navin">
@@ -34,7 +35,6 @@
   </div>
 </header>
 
-<a class="sr" href="#main">Skip to content</a>
 <main id="main" class="pair home4">
 
 <!-- Hero -->
@@ -107,11 +107,44 @@
   </div>
 </section>
 
+<!-- ASK LAOYU -->
+<section class="sec askSec" id="ask" aria-labelledby="askH">
+  <div class="wrap askIn">
+    <div class="askLead">
+      <span class="kicker">ASK LAOYU</span>
+      <h2 id="askH"><span class="en">Ask a workplace question, get a structured answer</span><span class="zh">提出工作中的问题，得到有条理的回答</span></h2>
+      <p><span class="en">Pick an assistant and describe the problem. Answers come back as steps, checks and cautions, with the free tools that help.</span><span class="zh">选择一位助手，描述你的问题。回答会分成步骤、检查要点和注意事项，并附上相关的免费工具。</span></p>
+      <p class="askMode"><span class="chip a"><span class="en">Demo mode</span><span class="zh">演示模式</span></span> <span class="en">Built-in guidance written by LAOYU, not a live AI. Nothing you type is sent anywhere.</span><span class="zh">老鱼编写的内置指引，不是实时 AI。你输入的内容不会发送到任何地方。</span></p>
+      <form class="askForm" id="hAskForm" novalidate>
+        <fieldset class="askPick">
+          <legend class="sr"><span class="en">Assistant</span><span class="zh">助手</span></legend>
+          <label><input type="radio" name="hAsst" value="manufacturing" checked><span><span class="en">Manufacturing</span><span class="zh">制造</span></span></label>
+          <label><input type="radio" name="hAsst" value="quality"><span><span class="en">Quality</span><span class="zh">质量</span></span></label>
+          <label><input type="radio" name="hAsst" value="management"><span><span class="en">Management</span><span class="zh">管理</span></span></label>
+          <label><input type="radio" name="hAsst" value="data"><span><span class="en">Data</span><span class="zh">数据</span></span></label>
+        </fieldset>
+        <label class="sr" for="hAskIn"><span class="en">Your question</span><span class="zh">你的问题</span></label>
+        <div class="askRow"><input id="hAskIn" type="text" maxlength="1000" autocomplete="off"><button class="btn pri" type="submit"><span class="en">Ask LAOYU</span><span class="zh">问老鱼</span></button></div>
+        <p class="subMsg err" id="hAskErr" role="alert" hidden></p>
+      </form>
+    </div>
+    <ul class="askEx" id="hAskEx" data-i18n-block aria-label="Example questions"></ul>
+  </div>
+</section>
+
 <!-- B · Popular tools -->
 <section class="sec alt" id="popular">
   <div class="wrap">
     <div class="secHead"><div><h2><span class="en">Popular tools</span><span class="zh">热门工具</span></h2><p><span class="en">Free tools people use first. Open one and use it straight away.</span><span class="zh">大家最先使用的免费工具，打开即可直接使用。</span></p></div><a href="resources.html"><span class="en">All resources →</span><span class="zh">全部资源 →</span></a></div>
     <div class="grid3" id="hPopular" data-i18n-block></div>
+  </div>
+</section>
+
+<!-- Problems we solve: each tile runs the Smart Resource Finder on that problem -->
+<section class="sec" id="problems">
+  <div class="wrap">
+    <div class="secHead"><div><h2><span class="en">Problems we solve</span><span class="zh">我们解决的问题</span></h2><p><span class="en">Pick the problem you have. The finder shows the free tools that help.</span><span class="zh">选出你遇到的问题，查找器会列出能帮上忙的免费工具。</span></p></div><a href="resources.html#finder"><span class="en">Describe your own →</span><span class="zh">描述你自己的问题 →</span></a></div>
+    <div class="grid3" id="hProblems" data-i18n-block></div>
   </div>
 </section>
 
@@ -139,6 +172,29 @@
   </div>
 </section>
 
+<!-- Our story and community -->
+<section class="sec alt" id="story">
+  <div class="wrap grid2 storyGrid">
+    <div class="card split story">
+      <span class="kicker"><span class="en">Our story</span><span class="zh">我们的故事</span></span>
+      <h2><span class="en">Built on the shop floor</span><span class="zh">来自生产一线</span></h2>
+      <blockquote><p><span class="en">My years in manufacturing taught me that improvement doesn't always need more resources. Sometimes it just needs a smarter way to work.</span><span class="zh">多年的制造业经历让我明白：改善不一定需要更多资源，有时只需要更聪明的工作方式。</span></p><cite>LAOYU 老鱼</cite></blockquote>
+      <p class="pillLine">Think First. Improve Always. Build with AI.</p>
+      <a class="btn" href="about.html"><span class="en">Read our story</span><span class="zh">阅读我们的故事</span></a>
+    </div>
+    <div class="card split" id="community">
+      <span class="kicker"><span class="en">Community</span><span class="zh">社区</span></span>
+      <h2><span class="en">Join the community</span><span class="zh">加入社区</span></h2>
+      <p><span class="en">Follow @laoyu.talks on TikTok for short lessons, or get an email when a new free tool is released.</span><span class="zh">在 TikTok 关注 @laoyu.talks 观看短课程，或在有新的免费工具时收到邮件通知。</span></p>
+      <a class="btn" href="https://www.tiktok.com/@laoyu.talks" target="_blank" rel="noopener noreferrer"><span class="en">Follow on TikTok ↗</span><span class="zh">关注 TikTok ↗</span></a>
+      <div class="ctaSub commSub">
+        <b><span class="en">Get an email when a new free tool is released</span><span class="zh">有新的免费工具时邮件通知我</span></b>
+        <div id="hSubscribe" data-i18n-block style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- F · Final call to action -->
 <section class="ctaBand on-navy" id="start">
   <div class="wrap">
@@ -148,10 +204,6 @@
       <a class="btn pri" href="resources.html"><span class="en">Explore Free Tools</span><span class="zh">探索免费工具</span></a>
       <a class="btn" href="ai-lab.html"><span class="en">Ask LAOYU</span><span class="zh">问老鱼</span></a>
       <a class="btn" href="https://www.tiktok.com/@laoyu.talks" target="_blank" rel="noopener noreferrer"><span class="en">Follow on TikTok ↗</span><span class="zh">关注 TikTok ↗</span></a>
-    </div>
-    <div class="ctaSub" id="community">
-      <b><span class="en">Get an email when a new free tool is released</span><span class="zh">有新的免费工具时邮件通知我</span></b>
-      <div id="hSubscribe" data-i18n-block style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
   </div>
 </section>
@@ -198,7 +250,7 @@
 <script src="v3.js?v=20261117bm"></script>
 <script src="email-check.js?v=20261030"></script>
 <script src="resources-data.js?v=20261204a"></script><script src="workflows-data.js?v=20261204a"></script><script src="cases-data.js?v=20261204b"></script><script src="learn-data.js?v=20261204a"></script>
-<script src="home3.js?v=20261204a"></script><script src="tryit.js?v=20261204a"></script><script src="chatbot.js?v=20261122a"></script>
+<script src="home3.js?v=20261204b"></script><script src="tryit.js?v=20261204a"></script><script src="chatbot.js?v=20261122a"></script>
 <script src="sidebar.js?v=20261204b"></script>
 </body>
 </html>

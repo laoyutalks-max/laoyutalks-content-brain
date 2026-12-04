@@ -80,6 +80,43 @@ html:not([data-theme="light"]) .ticks li::before { filter: brightness(2.2); }
 .area .uses li + li { margin-top: 2px; }
 .area .links4 { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: auto; padding-top: 8px; }
 
+/* ASK LAOYU (4.1): question box + example questions */
+.askSec { background: var(--surface); border-block: 1px solid var(--line); }
+.askIn { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: start; }
+.askLead { display: flex; flex-direction: column; gap: 12px; }
+.askLead h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -.02em; }
+.askLead > p { color: var(--muted); max-width: 60ch; }
+.askLead .askMode { font-size: 13.5px; }
+.askForm { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.askPick { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.askPick label { position: relative; cursor: pointer; }
+.askPick input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.askPick label > span { display: inline-flex; min-height: 36px; align-items: center; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font-size: 14px; font-weight: 500; }
+.askPick input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
+html:not([data-theme="light"]) .askPick input:checked + span { background: var(--green); border-color: var(--green); color: var(--on-green); }
+.askPick input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
+.askRow { display: flex; gap: 8px; }
+.askRow input { flex: 1; min-width: 0; min-height: 46px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--bg); color: var(--ink); font: inherit; }
+.askRow input:focus { border-color: var(--green); }
+.askForm .subMsg.err { margin: 0; font-size: 14px; color: var(--bad); }
+.askEx { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.askEx .card { gap: 4px; padding: 14px 16px; color: inherit; text-decoration: none; }
+.askEx .card:hover { border-color: var(--green); }
+.askEx b { font-weight: 500; font-size: 15px; line-height: 1.45; }
+.askEx .go { margin-top: 2px; font-size: 13px; }
+@media (max-width: 900px) { .askIn { grid-template-columns: 1fr; gap: 24px; } }
+@media (max-width: 480px) { .askRow { flex-direction: column; } }
+
+/* Problems we solve + Our story (restored in 4.1) */
+a.prob { color: inherit; text-decoration: none; }
+a.prob:hover { border-color: var(--green); }
+.prob h3 { font-size: 16px; }
+.prob .go { margin-top: 4px; }
+.storyGrid { align-items: stretch; }
+.storyGrid .card { padding: 24px; gap: 12px; }
+.ctaSub.commSub { width: 100%; margin-top: 6px; padding-top: 16px; }
+.ctaSub.commSub > b, .ctaSub.commSub .fine { text-align: left; }
+
 /* F · closing call to action */
 .ctaBand { padding-block: 64px; text-align: center; }
 .ctaBand .wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }

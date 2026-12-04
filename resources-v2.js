@@ -336,6 +336,14 @@
     }
     document.addEventListener("laoyu:lang", function () { finderText(); picks(); });
     finderText(); picks();
+    /* ?find= from the homepage "Problems we solve" and ASK LAOYU blocks: run the finder on arrival */
+    if (F && fIn) {
+      var preFind = (new URLSearchParams(location.search).get("find") || "").trim().slice(0, 200);
+      if (preFind) {
+        fIn.value = preFind; finderRun(preFind);
+        setTimeout(function () { var t = document.getElementById("finder"); if (t) t.scrollIntoView(); }, 300);
+      }
+    }
 
     window.addEventListener("hashchange", fromHash);
     document.addEventListener("laoyu:lang", function () { demosUI(); paths(); render(false); if (shown && dlg && dlg.open) preview(shown); });
