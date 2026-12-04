@@ -5,5 +5,5 @@ compatibility_date = "2026-12-04"
 [vars]
 # Set to the exact origin of the authenticated creator app.
 APP_ORIGIN = "https://studio.example.com"
-# Set SUPABASE_URL and SUPABASE_ANON_KEY with Wrangler secret storage.
+# Set SUPABASE_URL, SUPABASE_ANON_KEY and OWNER_USER_ID with Wrangler secret storage.
 # Never commit secret values or use a service-role key in browser code.
