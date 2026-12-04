@@ -154,11 +154,11 @@
     $("csDetail").hidden = !c;
     if (c) {
       renderDetail(c);
-      document.title = L(c.t) + " | LAOYU";
+      document.title = L(c.t) + " | LAOYUTALKS";
       if (fromHash) { $("cases").scrollIntoView(); var t = $("csTitle"); if (t) t.focus({ preventScroll: true }); }
     } else {
       renderGrid();
-      if (!/^#wf-/.test(location.hash)) document.title = T("Automation Lab | LAOYU", "自动化实验室 | LAOYU 老鱼");
+      if (!/^#wf-/.test(location.hash)) document.title = T("Automation Lab | LAOYUTALKS", "自动化实验室 | 老鱼 LAOYUTALKS");
     }
   }
 

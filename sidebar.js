@@ -77,7 +77,7 @@
     panel.querySelector(".sbAll").textContent = T("OPEN FULL LIBRARY →", "打开完整资源库 →");
     tab.querySelector(".sbTabTxt").textContent = T("Search", "搜索");
     var hint = document.querySelector(".sbHint");
-    if (hint) hint.innerHTML = "<b>" + T("Click me!", "点我！") + "</b> " + T(SB.items.filter(usable).length + " free tools, sorted by problem", SB.items.filter(usable).length + " 个免费工具，按问题分类");
+    if (hint) hint.innerHTML = "<b>" + T("Click me!", "点我！") + "</b> " + T("Find a tool by name or problem", "按名称或问题查找工具");
     tab.setAttribute("aria-label", T("Search tools and pages", "搜索工具和页面"));
   }
 
