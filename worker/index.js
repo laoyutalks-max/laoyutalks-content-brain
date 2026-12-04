@@ -42,6 +42,7 @@ export default {
     let auth;
     try { auth = await authenticate(request, env); } catch { return response({ error: "Authentication service unavailable" }, 503, headers); }
     if (!auth) return response({ error: "Sign-in required" }, 401, headers);
+    if (!env.OWNER_USER_ID || auth.user.id !== env.OWNER_USER_ID) return response({ error: "This creator workspace is restricted to its configured owner" }, 403, headers);
     try {
       if (url.pathname === "/api/v1/episodes" && request.method === "GET") {
         const r = await supabase(env, "/rest/v1/episodes?select=id,title,topic,series,language,status,created_at,updated_at&order=created_at.desc", auth.token);
