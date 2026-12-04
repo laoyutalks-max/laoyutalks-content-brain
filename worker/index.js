@@ -66,6 +66,12 @@ export default {
         return new Response(await r.text(), { status: r.status, headers: { ...headers, ...JSON_HEADERS } });
       }
       const script = /^\/api\/v1\/episodes\/([0-9a-f-]+)\/script$/.exec(url.pathname);
+      if (script && request.method === "GET") {
+        const r = await supabase(env, "/rest/v1/episode_scripts?select=body,version,updated_at&episode_id=eq." + script[1] + "&limit=1", auth.token);
+        if (!r.ok) return new Response(await r.text(), { status: r.status, headers: { ...headers, ...JSON_HEADERS } });
+        const rows = await r.json();
+        return response(rows[0] || null, 200, headers);
+      }
       if (script && request.method === "PUT") {
         const body = await readBody(request), content = String(body.body || "");
         if (!content.trim() || content.length > 100000) return response({ error: "Script must contain 1–100,000 characters" }, 400, headers);
