@@ -14,7 +14,7 @@ GitHub Pages is public static hosting and cannot protect a private creator works
 
 ## Cloudflare Worker
 1. Install Wrangler in your development environment.
-2. From worker/, set secrets using Wrangler secret storage: SUPABASE_URL and SUPABASE_ANON_KEY.
+2. From worker/, set secrets using Wrangler secret storage: SUPABASE_URL, SUPABASE_ANON_KEY and OWNER_USER_ID (the Supabase auth user UUID for the sole authorized workspace owner). The Worker fails closed if OWNER_USER_ID is missing or does not match the signed-in account.
 3. Set APP_ORIGIN in wrangler.toml to the exact authenticated app origin.
 4. Deploy to a development environment first. Configure Cloudflare rate limiting and redact authorization headers from logs.
 5. Test unauthenticated, malformed, oversized, cross-workspace and provider-failure requests.
