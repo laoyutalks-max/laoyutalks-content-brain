@@ -331,10 +331,11 @@
     });
   }
   function toRoi() {
-    var r = result, ppl = +S.people, wk = hours() / 48 / ppl;
-    wk = Math.min(80, Math.max(0.25, Math.round(wk * 4) / 4));
+    /* ROI calculator 4.0 takes tasks per period, minutes per task and a frequency */
+    var r = result, ppl = Math.max(1, +S.people || 1);
+    var map = { several: ["day", 3], daily: ["day", 1], weekly: ["week", 1], monthly: ["month", 1] }[S.freq] || ["day", 1];
     var eff = Math.round(((r.eff[0] + r.eff[1]) / 2) * 20) * 5;
-    if (window.LAOYU_ROI) window.LAOYU_ROI.set({ emp: String(ppl), hrs: String(wk), weeks: "48", eff: String(eff) });
+    if (window.LAOYU_ROI) window.LAOYU_ROI.set({ tasks: String(ppl * map[1]), mins: String(Math.max(1, Math.round(+S.minutes || 1))), freq: map[0], eff: String(eff) });
   }
 
   document.addEventListener("DOMContentLoaded", function () {

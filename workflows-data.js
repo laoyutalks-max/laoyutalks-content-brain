@@ -138,7 +138,7 @@
   };
 
   /* Automation Lab 2.0 library facets */
-  D.autoCats = {"sheets": ["Google Sheets Automation", "Google Sheets 自动化"], "forms": ["Google Forms Automation", "Google Forms 自动化"], "script": ["Google Apps Script", "Google Apps Script 脚本"], "appsheet": ["AppSheet Automation", "AppSheet 自动化"], "ai": ["AI-Powered Automation", "AI 驱动的自动化"], "mfg": ["Manufacturing Automation", "制造自动化"], "productivity": ["Productivity Automation", "个人效率自动化"], "bpa": ["Business Process Automation", "业务流程自动化"]};
+  D.autoCats = {"sheets": ["Google Sheets Automation", "Google Sheets 自动化"], "forms": ["Google Forms Automation", "Google Forms 自动化"], "script": ["Google Apps Script", "Google Apps Script 脚本"], "appsheet": ["AppSheet Automation", "AppSheet 自动化"], "ai": ["AI-Powered Automation", "AI 驱动的自动化"], "mfg": ["Manufacturing Automation", "制造自动化"], "productivity": ["Productivity Automation", "个人效率自动化"], "bpa": ["Business Process Automation", "业务流程自动化"], "make": ["Make.com Automation", "Make.com 自动化"]};
   D.builds = {"nocode": ["No-code", "无代码"], "lowcode": ["Low-code", "低代码"], "code": ["Coding", "需编程"]};
   D.areas = {"mfg": ["Manufacturing", "制造"], "biz": ["Business", "业务"], "personal": ["Personal productivity", "个人效率"]};
 
@@ -146,7 +146,7 @@
     forms: ["Google Forms", "Google Forms"], sheets: ["Google Sheets", "Google Sheets"], script: ["Apps Script", "Apps Script"],
     gmail: ["Gmail or Outlook", "Gmail 或 Outlook"], chat: ["Google Chat or Teams", "Google Chat 或 Teams"], ai: ["AI chat tool", "AI 对话工具"],
     appsheet: ["AppSheet", "AppSheet"], docs: ["Google Docs", "Google Docs"], looker: ["Looker Studio", "Looker Studio"],
-    qr: ["QR code labels", "二维码标签"]
+    qr: ["QR code labels", "二维码标签"], make: ["Make.com", "Make.com"]
   };
 
   D.workflows = [
@@ -437,19 +437,59 @@
       example: ["Approval needed: Overtime (sample data)\n\nRequest row 27\nFrom: Line 2 team leader\nDetails: 4 operators × 3 h on Saturday to recover the Line 3 backlog\nAmount: 12 hours\n\nSet the Status column to Approved or Rejected.", "需要审批：加班（示例数据）\n\n申请第 27 行\n申请人：2 号线组长\n详情：周六 4 名操作员各加班 3 小时，追回 3 号线欠产\n数量：12 小时\n\n请把 Status 列改为 Approved 或 Rejected。"],
       related: ["escalation-report", "decision-matrix", "weekly-action-tracker"],
       code: CODE["wf-request-approval"]
+    },
+    {
+      id: "wf-make-alerts", level: "beginner", tools: ["make", "sheets", "chat"],
+      cat: "make", build: "nocode", aud: ["mfg", "biz"], time: ["About 1 hour", "约 1 小时"],
+      flow: [["New sheet row", "表格新增一行"], ["Make.com scenario", "Make.com 场景"], ["Filter: out of limit?", "筛选：是否超限？"], ["Chat alert", "聊天提醒"], ["Alert log", "提醒记录"]],
+      title: ["Out-of-limit alerts with Make.com", "用 Make.com 发送超限提醒"],
+      problem: ["When a check result is out of limit, the right people hear about it late, or only when someone remembers to call.", "检查结果超限时，相关人员很晚才知道，或者要等有人想起来打电话。"],
+      solution: ["A Make.com scenario watches the results sheet. A filter passes only out-of-limit rows, which are posted to the team chat and written to an alert log. No code is needed.", "Make.com 场景监控结果表格。筛选器只放行超限的行，把它们发到团队聊天群并写入提醒记录，无需编写代码。"],
+      steps: [
+        ["In your results sheet, add Limit and Status columns, with a formula that writes OUT when a result is outside its limit.", "在结果表格中新增“限值”和“状态”列，用公式在结果超出限值时写入 OUT。"],
+        ["In Make.com, create a scenario that starts with the Google Sheets module 'Watch new rows' on that sheet.", "在 Make.com 新建场景，以 Google Sheets 模块“Watch new rows”监控这张表作为起点。"],
+        ["Add a filter after it: Status equals OUT.", "在其后添加筛选器：Status 等于 OUT。"],
+        ["Add a Microsoft Teams, Slack or Google Chat module that posts the line, item, result and limit to the team channel.", "添加 Microsoft Teams、Slack 或 Google Chat 模块，把产线、项目、结果和限值发到团队频道。"],
+        ["Add a Google Sheets 'Add a row' module that writes the alert and time to an Alert log tab. Test on a copy of the sheet, then schedule the scenario.", "添加 Google Sheets“Add a row”模块，把提醒和时间写入“提醒记录”页。先用表格副本测试，再设置场景定时运行。"]
+      ],
+      benefits: [["Out-of-limit results reach the team in minutes, not at the next meeting.", "超限结果几分钟内就能通知到团队，而不是等到下次开会。"], ["The rule is visible in the scenario, so anyone can check what it does.", "规则在场景里一目了然，谁都能查看它做了什么。"], ["The alert log shows every alert that was sent.", "提醒记录能显示每一条已发送的提醒。"]],
+      example: ["Team chat alert (sample data)\n\nOUT OF LIMIT · Line 2 · Fill weight\nResult 492 g · Limit 495–505 g\nEntered 10:42 by QC station 2\nPlease check the filler and hold the last 30 minutes of output.",
+                "团队聊天提醒（示例数据）\n\n超限 · 2 号线 · 灌装重量\n结果 492 g · 限值 495–505 g\n10:42 由 2 号质检站录入\n请检查灌装机，并隔离最近 30 分钟的产品。"],
+      related: ["escalation-report", "wf-due-alerts", "tool-capa-planner"]
+    },
+    {
+      id: "wf-make-ai-triage", level: "intermediate", tools: ["make", "forms", "ai", "sheets", "gmail"],
+      cat: "make", build: "lowcode", aud: ["mfg", "biz"], time: ["Half a day", "约半天"],
+      flow: [["Request form", "申请表单"], ["Make.com scenario", "Make.com 场景"], ["AI sorts the request", "AI 分类申请"], ["Router: urgent?", "路由：是否紧急？"], ["Owner notified + log", "通知负责人并记录"]],
+      title: ["AI triage of maintenance requests", "AI 分拣维修申请"],
+      problem: ["Maintenance requests arrive as free text, and someone has to read each one to decide the area, the priority and who should take it.", "维修申请都是自由填写的文字，得有人逐条阅读，判断区域、优先级和由谁处理。"],
+      solution: ["A Make.com scenario sends each new request to an AI module with a fixed prompt that returns area, priority and a one-line summary. A router sends urgent requests straight to the on-call technician; the rest go to the daily list.", "Make.com 场景把每条新申请发给 AI 模块，用固定提示词返回区域、优先级和一句话摘要。路由器把紧急申请直接发给值班技术员，其余进入每日清单。"],
+      steps: [
+        ["Create a short Google Form: machine or area, what you see, safety risk yes or no.", "建一个简短的 Google 表单：设备或区域、看到的现象、是否有安全风险。"],
+        ["In Make.com, watch new form responses and add an AI module with a prompt that returns JSON: area, priority (urgent, today, planned) and summary.", "在 Make.com 监控新的表单回复，添加 AI 模块，提示词要求返回 JSON：区域、优先级（紧急、当天、计划）和摘要。"],
+        ["Add a router: if the safety answer is yes or the priority is urgent, message the on-call technician at once.", "添加路由器：如果安全风险为“是”或优先级为“紧急”，立即通知值班技术员。"],
+        ["Write every request, with the AI's fields, to a sheet that serves as the maintenance list.", "把每条申请连同 AI 返回的字段写入一张表格，作为维修清单。"],
+        ["Compare the AI's priority with a technician's judgement for two weeks before relying on it. Never let AI downgrade a safety report.", "依赖 AI 之前，先用两周时间把 AI 判断的优先级与技术员的判断对比。绝不允许 AI 降低安全报告的优先级。"]
+      ],
+      benefits: [["Urgent and safety requests are routed at once.", "紧急和安全相关的申请会被立即转出。"], ["Every request has an area, a priority and a summary.", "每条申请都有区域、优先级和摘要。"], ["The list is ready for the daily maintenance meeting.", "每日维修会议的清单已经备好。"]],
+      example: ["Maintenance request (sample data)\n\nIn: \"Conveyor 4 is making a grinding noise near the motor, louder since this morning. No one hurt.\"\n\nAI result: area = Packing · priority = today · summary = Possible bearing wear on the conveyor 4 motor; noise increasing.\nRouted to: daily maintenance list",
+                "维修申请（示例数据）\n\n输入：“4 号输送带电机附近有摩擦声，从早上开始越来越响。没有人受伤。”\n\nAI 结果：区域 = 包装 · 优先级 = 当天 · 摘要 = 4 号输送带电机可能轴承磨损，噪音在增大。\n转至：每日维修清单"],
+      related: ["downtime-troubleshooter", "tool-downtime-analysis", "wf-request-approval"]
     }
   ];
 
   /* Add each workflow to the resource library (Automation & Digitalisation) */
   var setup = { beginner: ["About 1 hour", "约 1 小时"], intermediate: ["Half a day", "约半天"], advanced: ["1 to 2 days", "1 到 2 天"] };
   D.types.workflow = ["Workflow", "工作流程"];
+  /* LAOYUTALKS 4.0: sheet-based workflows file under Excel & Google Sheets, reporting under Data Analytics */
+  var CAT3W = { "wf-sheets": "excel", "wf-sheets-combine": "excel", "wf-due-alerts": "excel", "wf-mgmt-reporting": "analytics" };
   D.workflows.forEach(function (w) {
     var r = {
       id: w.id, url: "automation.html#" + w.id, type: "workflow", ai: w.tools.indexOf("ai") > -1, gated: false, noShot: true,
       cats: ["ops", "time"], level: w.level, version: "1.0", updated: "2026-11-17",
       title: w.title, problem: w.problem, desc: w.solution, setup: w.time || setup[w.level],
       software: [w.tools.map(function (t) { return D.tools[t][0]; }).join(", "), w.tools.map(function (t) { return D.tools[t][1]; }).join("、")],
-      formats: ["web", "copy"], cat3: "automation", lang: ["en", "zh"], access: "open"
+      formats: ["web", "copy"], cat3: CAT3W[w.id] || "automation", lang: ["en", "zh"], access: "open"
     };
     r.related = w.related.slice(0, 3);
     D.resources.push(r);

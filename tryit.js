@@ -203,15 +203,16 @@
   function all() { head(); oeeCard(); ppCard(); }
 
   document.addEventListener("DOMContentLoaded", function () {
-    if (!$("hOee") || !$("hPp")) return;
-    $("hOee").addEventListener("input", function (e) {
+    /* each widget is optional: the homepage has the OEE check, the AI Lab has the prompt checker */
+    if (!$("hOee") && !$("hPp")) return;
+    if ($("hOee")) $("hOee").addEventListener("input", function (e) {
       var el = e.target, k = el.getAttribute && el.getAttribute("data-k"); if (!k) return;
       oee[k] = el.value;
       if (el.hasAttribute("data-slider")) { var n = $("oq-" + k); if (n) n.value = el.value; }
       oeeUpdate();
     });
-    $("hPp").addEventListener("input", function (e) { if (e.target.id === "ppIn") { pp.draft = e.target.value; if ($("ppErr") && !$("ppErr").hidden) ppErr(""); } });
-    $("hPp").addEventListener("click", function (e) {
+    if ($("hPp")) $("hPp").addEventListener("input", function (e) { if (e.target.id === "ppIn") { pp.draft = e.target.value; if ($("ppErr") && !$("ppErr").hidden) ppErr(""); } });
+    if ($("hPp")) $("hPp").addEventListener("click", function (e) {
       if (e.target.closest("[data-pp-run]")) return ppRun();
       if (e.target.closest("[data-pp-ex]")) {
         var ta = $("ppIn");

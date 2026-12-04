@@ -25,7 +25,8 @@
   }
 
   /* c3 = library category, goal = older goal links (#cat-…) from the homepage and footer */
-  function blank() { return { q: "", c3: "all", goal: "all", level: "all", type: "all", lang: "all", access: "all", ai: false }; }
+  var sortPick = "rec"; /* sort order survives "Clear filters" */
+  function blank() { return { q: "", c3: "all", goal: "all", level: "all", type: "all", lang: "all", access: "all", ai: false, sort: sortPick }; }
   var state = blank();
   var OLD = { downtime: ["cat", "solve"], output: ["cat", "perf"], quality: ["cat", "solve"], mistake: ["cat", "solve"], complaint: ["cat", "solve"], handover: ["q", "handover"], manpower: ["q", "manpower"], kpi: ["cat", "perf"], team: ["cat", "people"], talk: ["cat", "people"], skills: ["q", "skills"], decide: ["q", "decision"], escalate: ["q", "escalation"], chaos: ["cat", "time"], actions: ["q", "action"], ai: ["cat", "ai"] };
   /* which state key each link prefix sets, and the values it accepts */
@@ -94,10 +95,52 @@
     function langs(r) { return r.lang.map(function (k) { return k === "en" ? "EN" : "中文"; }).join(" · "); }
     function aiBadge(r) { return r.ai ? '<span class="bAi">' + (r.type === "demo" || r.sim ? T("SIMULATED AI", "模拟 AI") : r.type === "workflow" ? T("USES AI", "使用 AI") : T("AI PROMPT INCLUDED", "含 AI 提示词")) + "</span>" : ""; }
     function badges(r) {
-      return '<span class="bFree">' + esc(L(D.access[r.access])) + "</span>" + aiBadge(r) +
+      return '<span class="bFree">' + T("FREE", "免费") + '</span><span class="bLv">' + esc(L(D.access[r.access])) + "</span>" + aiBadge(r) +
         '<span class="bLv lv-' + r.level + '">' + esc(L(D.levels[r.level])) + '</span><span class="bLv">' + langs(r) + "</span>";
     }
     function openLabel(r) { return r.type === "demo" ? T("TRY DEMO", "试用演示") : r.type === "aitool" ? T("OPEN TOOL", "打开工具") : r.type === "workflow" ? T("VIEW WORKFLOW", "查看工作流程") : T("VIEW RESOURCE", "查看资源"); }
+
+    /* ---------- sorting (LAOYUTALKS 4.0) ---------- */
+    /* minutes to get going, read from the English setup text: "3 min", "About 1 hour", "Half a day", "1 to 2 days" */
+    function mins(r) {
+      var t = (r.setup && r.setup[0] || "").toLowerCase(), n = parseFloat((t.match(/[\d.]+/) || [])[0]);
+      if (/half a day/.test(t)) return 240;
+      if (/day/.test(t)) return (n || 1) * 480;
+      if (/hour/.test(t)) return (n || 1) * 60;
+      return n || 30;
+    }
+    var ORDER = {};
+    D.resources.forEach(function (r, i) { ORDER[r.id] = i; });
+    function rank(r) { var f = (D.featured || []).indexOf(r.id), p = (D.starters || []).indexOf(r.id); return f > -1 ? f : p > -1 ? 10 + p : 100 + ORDER[r.id]; }
+    function sorted(list) {
+      var by = {
+        rec: function (a, b) { return rank(a) - rank(b); },
+        new: function (a, b) { return a.updated < b.updated ? 1 : a.updated > b.updated ? -1 : rank(a) - rank(b); },
+        az: function (a, b) { return L(a.title).localeCompare(L(b.title), zh() ? "zh-CN" : "en"); },
+        quick: function (a, b) { return mins(a) - mins(b) || rank(a) - rank(b); },
+        level: function (a, b) { var o = { beginner: 0, intermediate: 1, advanced: 2 }; return o[a.level] - o[b.level] || rank(a) - rank(b); }
+      }[state.sort] || function () { return 0; };
+      return list.slice().sort(by);
+    }
+    function sortUI() {
+      var sel = $("#rlSort"); if (!sel) return;
+      var opts = [["rec", T("Recommended", "推荐")], ["new", T("Newest", "最新")], ["quick", T("Quickest to use", "最快上手")], ["level", T("Easiest first", "由易到难")], ["az", T("A–Z", "按名称")]];
+      sel.innerHTML = opts.map(function (o) { return '<option value="' + o[0] + '"' + (state.sort === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("");
+      var lb = $("#rlSortLbl"); if (lb) lb.textContent = T("Sort", "排序");
+    }
+
+    /* ---------- featured + starting points (editorial picks) ---------- */
+    function mini(r) {
+      return '<article class="card tCard"><span class="chips"><span class="chip">' + esc(L(D.cats3[r.cat3].t)) + '</span><span class="chip lv">' + esc(L(D.levels[r.level])) + '</span><span class="chip free">' + T("Free", "免费") + "</span></span>" +
+        '<h3><a href="' + r.url + '">' + esc(L(r.title)) + "</a></h3><p>" + esc(L(r.problem)) + "</p>" +
+        '<span class="tMeta"><span>⏱ ' + esc(L(r.setup)) + "</span><span>" + esc(L(D.types[r.type])) + "</span></span>" +
+        '<span class="tFoot"><button type="button" class="lk" style="background:none;border:0;padding:0;cursor:pointer" data-prev="' + r.id + '" aria-haspopup="dialog">' + T("Preview", "预览") + '</button><a class="lk" href="' + r.url + '">' + T("Launch →", "打开 →") + "</a></span></article>";
+    }
+    function picks() {
+      var f = $("#rlFeatured"), p = $("#rlStarters");
+      if (f) f.innerHTML = (D.featured || []).map(byId).filter(Boolean).map(mini).join("");
+      if (p) p.innerHTML = (D.starters || []).map(byId).filter(Boolean).map(mini).join("");
+    }
 
     /* ---------- cards ---------- */
     function card(r) {
@@ -113,7 +156,7 @@
           '<p class="rDesc">' + esc(L(r.desc)) + "</p>" +
           '<dl class="rMeta">' +
             "<div><dt>" + T("Category", "分类") + "</dt><dd>" + esc(L(D.cats3[r.cat3].t)) + "</dd></div>" +
-            "<div><dt>" + T("Setup time", "上手时间") + "</dt><dd>" + esc(L(r.setup)) + "</dd></div>" +
+            "<div><dt>" + T("Time to use", "所需时间") + "</dt><dd>" + esc(L(r.setup)) + "</dd></div>" +
             "<div><dt>" + T("Software", "所需软件") + "</dt><dd>" + esc(L(r.software)) + "</dd></div>" +
             "<div><dt>" + T("Formats", "格式") + '</dt><dd><ul class="rFmt">' + fm + "</ul></dd></div>" +
           "</dl>" +
@@ -126,7 +169,7 @@
     function active() { return !!(state.q || state.ai || ["c3", "goal", "level", "type", "lang", "access"].some(function (k) { return state[k] !== "all"; })); }
 
     function render(fromUser) {
-      var list = D.resources.filter(match);
+      var list = sorted(D.resources.filter(match));
       $("#rlGrid").innerHTML = list.map(card).join("");
       var goal = state.goal !== "all" && D.cats[state.goal]
         ? ' <button type="button" class="fGoal" data-goal-clear>' + esc(L(D.cats[state.goal].t)) + ' <span aria-hidden="true">✕</span><span class="sr"> ' + T("remove this filter", "移除此筛选") + "</span></button>" : "";
@@ -134,7 +177,7 @@
       $("#rlEmpty").hidden = list.length > 0;
       $("#rlClear").hidden = !active();
       $("#rlClear").textContent = T("✕ Clear filters", "✕ 清除筛选");
-      segs(); tiles();
+      segs(); tiles(); sortUI();
       if (fromUser) {
         var h = state.c3 !== "all" ? "c-" + state.c3 : state.goal !== "all" ? "cat-" + state.goal : state.type !== "all" ? "type-" + state.type
           : state.level !== "all" ? "level-" + state.level : state.access !== "all" ? "access-" + state.access : state.lang !== "all" ? "lang-" + state.lang : "";
@@ -149,7 +192,7 @@
       var inc = r.kit && r.kit.inc ? "<h3>" + T("What you get", "包含内容") + "</h3><ul class=\"pvInc\">" + r.kit.inc.map(function (x) { return "<li>" + esc(L(x)) + "</li>"; }).join("") + "</ul>" : "";
       var who = r.kit && r.kit.who ? '<p class="pvWho"><b>' + T("For:", "适合：") + "</b> " + esc(L(r.kit.who)) + "</p>" : "";
       var lim = r.sim || r.type === "demo" ? '<p class="pvNote">' + T("Simulated AI: fixed rules in your browser, not a live AI. Nothing you type is sent anywhere.", "模拟 AI：在你的浏览器中按固定规则运行，不是真正的 AI。你输入的内容不会被发送到任何地方。") + "</p>" : "";
-      var gate = r.gated ? '<p class="pvNote">' + T("Opens after a free one-time sign-up with your name and email.", "只需用姓名和邮箱免费注册一次即可打开。") + "</p>" : "";
+      var gate = r.gated ? '<p class="pvNote">' + T("Offers an optional one-time sign-up for updates. You can skip it and open the tool straight away.", "提供可选的一次性注册以接收更新，也可以跳过，直接打开工具。") + "</p>" : "";
       var rel = r.related.map(byId).filter(Boolean);
       return '<div class="pvHead"><div><div class="rBadges"><span class="bLv">' + esc(L(D.types[r.type])) + "</span>" + badges(r) + "</div>" +
           '<h2 id="rlPrevTitle" tabindex="-1">' + esc(L(r.title)) + "</h2></div>" +
@@ -240,6 +283,7 @@
         var k = m[1], v;
         try { v = decodeURIComponent(m[2]); } catch (e) { v = m[2]; }
         if (k === "problem") { if (OLD[v]) { k = OLD[v][0]; v = OLD[v][1]; } else k = ""; }
+        if (k === "c" && v === "ci") v = "quality"; /* 3.0 link: Continuous Improvement is now part of Quality */
         if (k === "q") state.q = v.slice(0, 80);
         else if (KEYS[k] && KEYS[k][1]().indexOf(v) > -1) state[KEYS[k][0]] = v; /* unknown values are ignored: show everything */
       }
@@ -247,6 +291,52 @@
       render(false);
       if (m) setTimeout(function () { var t = document.getElementById(m[1] === "path" ? "path-" + m[2] : "library"); if (t) t.scrollIntoView(); }, 300);
     }
+    var sortSel = $("#rlSort");
+    if (sortSel) sortSel.addEventListener("change", function () { state.sort = sortPick = sortSel.value; render(false); });
+
+    /* ---------- Smart Resource Finder (smart-finder.js) ---------- */
+    var F = window.LAOYU_FINDER, fForm = $("#sfForm"), fIn = $("#sfIn"), fOut = $("#sfOut"), lastQ = "";
+    var ASKN = { manufacturing: ["Manufacturing AI", "制造 AI"], quality: ["Quality AI", "质量 AI"], management: ["Management AI", "管理 AI"], data: ["Data AI", "数据 AI"] };
+    function finderShow(r) {
+      if (!fOut) return;
+      fOut.hidden = false;
+      if (!r.items.length) {
+        fOut.innerHTML = '<p class="notice4">' + T("No close match yet. Try other words, such as the problem you see (\"downtime\", \"late reports\") or the result you want, or browse the library below.", "暂时没有找到匹配项。换个说法试试，比如你遇到的问题（“停机”“报告太慢”）或想要的结果，也可以浏览下方的资源库。") + "</p>";
+        return;
+      }
+      var G = window.LAOYU_LEARN, g = r.guide && G ? G.guides.filter(function (x) { return x.id === r.guide; })[0] : null;
+      fOut.innerHTML = '<div class="sfHead"><b>' + T("Recommended for you", "为你推荐") + "</b><p>" +
+          (r.source === "ai" ? T("Suggested by AI. Check that each tool fits.", "由 AI 推荐，请确认每个工具是否合适。") : T("Matched by keywords in your browser. Nothing was sent anywhere.", "在你的浏览器中按关键词匹配，没有发送任何内容。")) + "</p></div>" +
+        '<div class="sfList">' + r.items.map(function (x, i) {
+          var it = byId(x.id);
+          return '<a class="sfItem" href="' + it.url + '"><span class="n">' + (i + 1) + "</span><span><b>" + esc(L(it.title)) + "</b><small>" + esc(L(D.types[it.type])) + " · " + esc(L(D.cats3[it.cat3].t)) + " · " + esc(L(it.setup)) + "</small>" +
+            (x.why && x.why.length ? "<em>" + T("Matches: ", "匹配：") + esc(x.why.join(", ")) + "</em>" : "") + "</span></a>";
+        }).join("") + "</div>" +
+        '<div class="csFoot">' + (r.assistant ? '<a class="lk" href="ai-lab.html?a=' + r.assistant + '">' + T("Ask the ", "问") + esc(L(ASKN[r.assistant])) + T(" about it →", " →") + "</a>" : "") +
+          (g ? '<a class="lk" href="learn.html#guide-' + g.id + '">' + T("Guide: ", "指南：") + esc(L(g.title)) + " →</a>" : "") + "</div>";
+    }
+    function finderRun(text) {
+      lastQ = text;
+      if (!text.trim()) { fOut.hidden = false; fOut.innerHTML = '<p class="subMsg err" role="alert">' + T("Describe what you want to improve first.", "请先描述你想改善什么。") + "</p>"; fIn.focus(); return; }
+      F.ask(text).then(function (r) { if (text === lastQ) finderShow(r); });
+    }
+    if (F && fForm) {
+      fForm.addEventListener("submit", function (e) { e.preventDefault(); finderRun(fIn.value); });
+      $("#sfEx").addEventListener("click", function (e) { var b = e.target.closest("[data-sf]"); if (!b) return; fIn.value = b.textContent; finderRun(fIn.value); });
+      document.addEventListener("laoyu:lang", function () { if (!fOut.hidden && lastQ.trim()) finderRun(lastQ); });
+    }
+    function finderText() {
+      if (!fIn) return;
+      fIn.placeholder = T("e.g. I want to improve manpower utilization", "例如：我想提高人力利用率");
+      fIn.setAttribute("aria-label", T("Describe what you want to improve", "描述你想改善的事情"));
+      $("#sfEx").innerHTML = "<span>" + T("Try:", "试试：") + "</span>" + [
+        ["I want to improve manpower utilization", "我想提高人力利用率"], ["Our downtime is too high", "我们的停机太多"],
+        ["The same defect keeps coming back", "同样的缺陷反复出现"], ["Daily reports take too long", "写日报太花时间"], ["I want to automate a manual task", "我想把一个手工任务自动化"]
+      ].map(function (x) { return '<button type="button" data-sf>' + esc(zh() ? x[1] : x[0]) + "</button>"; }).join("");
+    }
+    document.addEventListener("laoyu:lang", function () { finderText(); picks(); });
+    finderText(); picks();
+
     window.addEventListener("hashchange", fromHash);
     document.addEventListener("laoyu:lang", function () { demosUI(); paths(); render(false); if (shown && dlg && dlg.open) preview(shown); });
 
@@ -270,7 +360,7 @@
       if (p && p.email && pass) {
         pass.classList.add("on");
         var upd = function () {
-          pass.querySelector("[data-pass-msg]").textContent = T("Welcome back, " + p.name + ". Your pass is active, so every tool opens instantly.", "欢迎回来，" + p.name + "。你的通行证已生效，每个工具都能直接打开。");
+          pass.querySelector("[data-pass-msg]").textContent = T("Welcome back, " + p.name + ". You are signed up for updates, and every tool opens instantly.", "欢迎回来，" + p.name + "。你已订阅更新，每个工具都能直接打开。");
           pass.querySelector("[data-pass-state]").textContent = T("✓ PASS ACTIVE", "✓ 通行证已生效");
         };
         upd(); document.addEventListener("laoyu:lang", upd);

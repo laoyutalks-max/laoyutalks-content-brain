@@ -461,19 +461,26 @@ window.LAOYU_DATA.status = {
 
   D.types.aitool = ["AI tool", "AI 工具"];
 
+  /* LAOYUTALKS 4.0: the eight library categories from the V4 brief. Keys are kept from 3.0
+     so old links (#c-production, #c-manpower …) still work; #c-ci now opens Quality. */
   D.cats3 = {
-    production:   { t: ["Production Management", "生产管理"], d: ["Output, OEE, downtime and shift routines.", "产量、OEE、停机与班次管理。"], ico: '<path d="M3 21V9l6 4V9l6 4V4h5v17z"/><path d="M8 17h2M14 17h2"/>' },
-    quality:      { t: ["Quality Management", "质量管理"], d: ["Complaints, 8D and corrective actions.", "客户投诉、8D 与纠正措施。"], ico: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>' },
-    ci:           { t: ["Continuous Improvement", "持续改善"], d: ["Root cause and repeat problems.", "根本原因与重复问题。"], ico: '<path d="M20 12a8 8 0 1 1-2.300-5.600"/><path d="M20 4v4h-4"/>' },
-    manpower:     { t: ["Manpower & Resource Planning", "人力与资源规划"], d: ["Coverage, skills and gaps.", "人员配置、技能与缺口。"], ico: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.600-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 4.500a3.500 3.500 0 0 1 0 7M18.500 15c1.700.900 2.700 2.600 3 5"/>' },
-    analytics:    { t: ["Data Analytics", "数据分析"], d: ["KPIs, dashboards and formulas.", "KPI、看板与公式。"], ico: '<path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/>' },
-    productivity: { t: ["Workplace Productivity", "职场效率"], d: ["Meetings, emails, actions and decisions.", "会议、邮件、行动与决策。"], ico: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' },
-    prompts:      { t: ["AI Prompts & Assistants", "AI 提示词与助手"], d: ["Ready prompts for everyday work.", "日常工作可直接使用的提示词。"], ico: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>' },
-    automation:   { t: ["Automation & Digitalisation", "自动化与数字化"], d: ["Workflows that run themselves.", "能自动运行的工作流程。"], ico: '<rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="15" width="6" height="5" rx="1"/><path d="M9 6.500h4a3 3 0 0 1 3 3V15"/>' }
+    production:   { t: ["Manufacturing", "制造"], d: ["Output, OEE, downtime and shift routines.", "产量、OEE、停机与班次管理。"], ico: '<path d="M3 21V9l6 4V9l6 4V4h5v17z"/><path d="M8 17h2M14 17h2"/>' },
+    quality:      { t: ["Quality", "质量"], d: ["Root cause, 8D, CAPA and repeat problems.", "根本原因、8D、CAPA 与重复问题。"], ico: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>' },
+    productivity: { t: ["Productivity", "效率"], d: ["Meetings, emails, actions and decisions.", "会议、邮件、行动与决策。"], ico: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' },
+    manpower:     { t: ["Management", "管理"], d: ["Manpower, skills, training and leading people.", "人力、技能、培训与团队管理。"], ico: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 15c1.7.9 2.7 2.6 3 5"/>' },
+    analytics:    { t: ["Data Analytics", "数据分析"], d: ["KPIs, dashboards and loss analysis.", "KPI、看板与损失分析。"], ico: '<path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/>' },
+    prompts:      { t: ["AI Prompts", "AI 提示词"], d: ["Ready prompts for everyday work.", "日常工作可直接使用的提示词。"], ico: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>' },
+    excel:        { t: ["Excel & Google Sheets", "Excel 与 Google 表格"], d: ["Formulas, templates and sheet automation.", "公式、模板与表格自动化。"], ico: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>' },
+    automation:   { t: ["Digital Transformation", "数字化转型"], d: ["Workflows, apps and automation.", "工作流程、应用与自动化。"], ico: '<rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="15" width="6" height="5" rx="1"/><path d="M9 6.5h4a3 3 0 0 1 3 3V15"/>' }
   };
 
+
+  /* Editorial picks shown on the Resources Hub (not usage statistics: the site has no analytics) */
+  D.featured = ["oee-loss-calculator", "8d-report", "training-matrix"];
+  D.starters = ["shift-handover", "manpower-gap-calculator", "tool-excel-formula", "demo-root-cause", "weekly-action-tracker", "production-kpi-dashboard"];
+
   D.langs = { en: ["English", "English"], zh: ["中文", "中文"] };
-  D.access = { open: ["No sign-up", "免注册"], signup: ["Free sign-up", "免费注册"] };
+  D.access = { open: ["No sign-up", "免注册"], signup: ["Optional sign-up", "可选注册"] };
 
   /* The five AI tools that work today (fixed rules in the browser, no live AI) */
   var browser = ["Web browser", "网页浏览器"];
@@ -502,14 +509,15 @@ window.LAOYU_DATA.status = {
 
   var CAT3 = {
     production: ["demo-daily-report", "oee-loss-calculator", "downtime-troubleshooter", "tool-downtime-analysis", "supervisor-daily-planner", "shift-handover", "demo-shift-handover"],
-    quality: ["8d-report", "tool-capa-planner"],
-    ci: ["fishbone-5why", "repeated-mistake-worksheet", "demo-root-cause"],
-    manpower: ["manpower-gap-calculator", "skills-matrix", "training-matrix"],
-    analytics: ["production-kpi-dashboard", "tool-excel-formula"],
-    productivity: ["weekly-action-tracker", "tool-meeting-minutes", "tool-email-writer", "difficult-conversation", "checklist-quiet-quitting", "escalation-report", "decision-matrix"],
+    quality: ["8d-report", "tool-capa-planner", "fishbone-5why", "repeated-mistake-worksheet", "demo-root-cause"],
+    manpower: ["manpower-gap-calculator", "skills-matrix", "training-matrix", "difficult-conversation", "checklist-quiet-quitting", "escalation-report"],
+    analytics: ["production-kpi-dashboard"],
+    excel: ["tool-excel-formula"],
+    productivity: ["weekly-action-tracker", "tool-meeting-minutes", "tool-email-writer", "decision-matrix"],
     prompts: ["ai-prompt-pack"],
     automation: []
   };
+
   var where = {};
   Object.keys(CAT3).forEach(function (k) { CAT3[k].forEach(function (id) { where[id] = k; }); });
 

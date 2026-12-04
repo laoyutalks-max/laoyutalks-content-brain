@@ -8,41 +8,50 @@
    Load this file after every other stylesheet except v3.css.
    ========================================================= */
 
-/* ---------- 1. Tokens (dark) ---------- */
+/* ---------- 1. Tokens (dark) ----------
+   LAOYUTALKS 4.0 palette: deep navy #142B3D, professional blue #2563EB,
+   teal accent #14B8A6, light grey #F5F7FA. "--green" is kept as the
+   name of the primary action colour so older stylesheets keep working;
+   it is blue now. Teal is decorative (icons, rules, dots), never body text
+   on white, because #14B8A6 on white is below 4.5:1. */
 :root {
-  --bg: #0a121e; --surface: #111d2e; --ink: #e8eef5; --muted: #9fb0c5; --line: #22344c;
-  --green: #3ddc84; --on-green: #07140d; --green-soft: #12301f;
+  --bg: #0b1622; --surface: #12202f; --ink: #e8eef5; --muted: #a3b2c4; --line: #24364a;
+  --green: #6ea8fe; --on-green: #06132b; --green-soft: rgba(110, 168, 254, .14);
+  --blue: #6ea8fe; --teal: #2dd4bf; --teal-ink: #5eead4; --teal-soft: rgba(45, 212, 191, .14);
   --amber: #f2c04b; --amber-soft: #33280c; --bad: #ff8a80;
-  --navy: #070e18; --navy2: #0f1b2c; --navy-line: #22344c;
-  --on-navy: #e8eef5; --on-navy-muted: #9fb0c5; --green-on-navy: #3ddc84;
-  --shadow: 0 8px 24px rgba(0, 0, 0, .35);
-  --r-card: 10px; --r-ctl: 6px;
-  --font-display: "Space Grotesk", "Noto Sans SC", system-ui, sans-serif;
+  --navy: #0e1f2d; --navy2: #142b3d; --navy-line: #24405a;
+  --on-navy: #e8eef5; --on-navy-muted: #a3b2c4; --green-on-navy: #5eead4;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .28);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .25);
+  --r-card: 12px; --r-ctl: 8px;
+  --font-display: "Inter", "Noto Sans SC", system-ui, sans-serif;
   --font-body: "Inter", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-mono: var(--font-body);
   /* names the older stylesheets and the tools drawer read */
-  --bg-2: #0d1726; --panel: #111d2e; --panel-solid: #111d2e; --line-strong: #35506f;
-  --text: #e8eef5; --cyan: #3ddc84; --cyan-soft: #7be8ad; --orange: #3ddc84; --ok: #3ddc84;
+  --bg-2: #0f1b29; --panel: #12202f; --panel-solid: #12202f; --line-strong: #37506b;
+  --text: #e8eef5; --cyan: #6ea8fe; --cyan-soft: #a5c8ff; --orange: #6ea8fe; --ok: #5eead4;
   --glow: none; --glow-orange: none;
   color-scheme: dark;
 }
-/* ---------- Tokens (light) ---------- */
+/* ---------- Tokens (light, the default) ---------- */
 html[data-theme="light"] {
-  --bg: #f3f5f8; --surface: #ffffff; --ink: #0e1a2b; --muted: #56657a; --line: #dce2ea;
-  --green: #0f7a45; --on-green: #ffffff; --green-soft: #e3f4ea;
+  --bg: #f5f7fa; --surface: #ffffff; --ink: #0f1c2b; --muted: #516073; --line: #e2e8f0;
+  --green: #2563eb; --on-green: #ffffff; --green-soft: #eaf1fe;
+  --blue: #2563eb; --teal: #14b8a6; --teal-ink: #0f766e; --teal-soft: #e6f7f5;
   --amber: #8a5a00; --amber-soft: #fcf0d6; --bad: #b3261e;
-  --navy: #0b1626; --navy2: #13243b; --navy-line: #24374f;
-  --shadow: 0 8px 24px rgba(14, 26, 43, .12);
-  --bg-2: #ffffff; --panel: #ffffff; --panel-solid: #ffffff; --line-strong: #b9c7d3;
-  --text: #0e1a2b; --cyan: #0f7a45; --cyan-soft: #0f7a45; --orange: #0f7a45; --ok: #0f7a45;
+  --navy: #142b3d; --navy2: #1b3850; --navy-line: #2a4660;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 8px 24px rgba(16, 24, 40, .08);
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, .06);
+  --bg-2: #ffffff; --panel: #ffffff; --panel-solid: #ffffff; --line-strong: #c3cfdc;
+  --text: #0f1c2b; --cyan: #2563eb; --cyan-soft: #2563eb; --orange: #2563eb; --ok: #0f766e;
   color-scheme: light;
 }
-/* Navy bands keep light text in both themes */
+/* Navy bands keep light text in both themes; teal is the accent on navy */
 .on-navy, html[data-theme="light"] .on-navy {
-  --ink: #e8eef5; --muted: #9fb0c5; --line: #24374f; --line-strong: #35506f;
-  --surface: var(--navy2); --bg: var(--navy); --green: #3ddc84; --on-green: #07140d;
-  --green-soft: rgba(61, 220, 132, .14); --amber: #f2c04b; --amber-soft: rgba(242, 192, 75, .14); --bad: #ff8a80;
-  --text: #e8eef5; --cyan: #3ddc84; --cyan-soft: #7be8ad; --orange: #3ddc84;
+  --ink: #eef3f8; --muted: #a9b9ca; --line: #2a4660; --line-strong: #3b5a77;
+  --surface: var(--navy2); --bg: var(--navy); --green: #5eead4; --on-green: #062a26;
+  --green-soft: rgba(94, 234, 212, .14); --amber: #f2c04b; --amber-soft: rgba(242, 192, 75, .14); --bad: #ff8a80;
+  --text: #eef3f8; --cyan: #5eead4; --cyan-soft: #99f6e4; --orange: #5eead4; --teal-ink: #5eead4;
   background: var(--navy); color: var(--ink);
 }
 
@@ -80,7 +89,7 @@ html.v3 .nav .sbTab::after, html.v3 .nav .sbLogo { display: none; }
 html.v3 .nav .sbTab:hover, html.v3 .nav .sbTab:focus-visible { transform: none; box-shadow: none; border-color: var(--green); }
 html.v3 .nav .sbTabTxt { display: inline !important; font: inherit; letter-spacing: 0; color: inherit; }
 html.v3 .nav .sbHint { border: 1px solid var(--green); border-radius: var(--r-ctl); box-shadow: var(--shadow); animation: none; }
-html.v3 .nav .sbHint b { color: #0f7a45; }
+html.v3 .nav .sbHint b { color: #2563eb; }
 html.v3 .nav .langToggle {
   order: 3; display: flex; flex: none; margin: 0; border: 1px solid var(--line); border-radius: var(--r-ctl);
   overflow: hidden; background: none; clip-path: none;
@@ -133,7 +142,8 @@ html.v3 .footer .foot { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr;
 html.v3 .footer .foot h4 { margin: 0 0 10px; font: 600 12px var(--font-body); letter-spacing: .08em; color: var(--muted); text-shadow: none; }
 html.v3 .footer .foot a { display: block; margin: 0; padding: 4px 0; color: var(--ink) !important; font: inherit; letter-spacing: 0; text-decoration: none; }
 html.v3 .footer .foot a:hover { color: var(--green) !important; }
-html.v3 .footer .foot p { margin: 12px 0 0; color: var(--muted); max-width: 30ch; font: inherit; }
+html.v3 .footer .foot p { margin: 12px 0 0; color: var(--muted) !important; max-width: 30ch; font: inherit; }
+html.v3 .footer .foot p.footPos { margin-top: 6px; font-size: 13px; }
 html.v3 .footer .foot img { display: block; filter: none; }
 html.v3 .footer .copy {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 28px; padding: 16px 0 0;

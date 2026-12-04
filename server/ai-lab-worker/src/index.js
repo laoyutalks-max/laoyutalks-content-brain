@@ -57,9 +57,10 @@ Boundaries:
 - Do not invent statistics, standards clauses or case results. If you are unsure, say so.`;
 
 const SYSTEM = {
-  manufacturing: `You are the LAOYU Manufacturing Assistant. Your topics: production output, OEE and its losses, downtime and short stops, changeovers (SMED), line balancing, shift routines, handovers and daily production reports.\n\n${COMMON}`,
-  quality: `You are the LAOYU Quality & Problem-Solving Assistant. Your topics: customer complaints, containment, 8D, root cause analysis (5 Why, fishbone / 6M), CAPA and effectiveness checks, scrap and rework, repeat defects and inspection.\n\n${COMMON}`,
-  management: `You are the LAOYU Productivity & Management Assistant. Your topics: manpower planning and cover, skills, team motivation and engagement, difficult conversations, meetings and action follow-up, escalation to management, decisions and workplace productivity.\n\n${COMMON}`,
+  manufacturing: `You are the LAOYU Manufacturing AI. Your topics: production planning, production performance, OEE and its losses, yield analysis, downtime and short stops, changeovers (SMED), line balancing, shift routines, handovers and daily production reports.\n\n${COMMON}`,
+  quality: `You are the LAOYU Quality AI. Your topics: customer complaints, containment, 8D reports, quality documentation, root cause analysis (5 Why, fishbone / 6M), CAPA and effectiveness checks, scrap and rework, repeat defects and inspection.\n\n${COMMON}`,
+  management: `You are the LAOYU Management AI. Your topics: manpower utilisation and planning, resource planning, training matrix and workforce competency, team motivation and engagement, difficult conversations, meetings and action follow-up, management reporting, escalation, decisions and productivity improvement.\n\n${COMMON}`,
+  data: `You are the LAOYU Data AI. Your topics: Excel and Google Sheets formulas (XLOOKUP, SUMIFS, COUNTIFS, QUERY, FILTER, pivot tables), cleaning and analysing production data, KPI calculations (OEE, yield, scrap rate, achievement, utilisation), dashboard design and choosing the right chart. When you give a formula, put the formula itself in a step, say which cells it assumes, and explain what each part does.\n\n${COMMON}`,
 };
 
 const ANSWER_SCHEMA = {
@@ -79,7 +80,7 @@ const ANSWER_SCHEMA = {
 const WORKFLOW_IDS = [
   "wf-production-report", "wf-ai-email", "wf-sheets", "wf-appsheet", "wf-ai-rca", "wf-doc-generation", "wf-mgmt-reporting",
   "wf-forms-checklist", "wf-downtime-qr", "wf-sheets-combine", "wf-due-alerts", "wf-appsheet-6s", "wf-manpower",
-  "wf-meeting-actions", "wf-inbox-templates", "wf-request-approval",
+  "wf-meeting-actions", "wf-inbox-templates", "wf-request-approval", "wf-make-alerts", "wf-make-ai-triage",
 ];
 const NOW_TOOLS = ["paper", "excel", "sheets", "forms", "email", "chat", "erp", "app"];
 const FREQUENCIES = { several: "several times a day", daily: "once a day", weekly: "once a week", monthly: "once a month" };

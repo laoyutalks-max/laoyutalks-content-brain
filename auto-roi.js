@@ -1,6 +1,9 @@
 /* =========================================================
    LAOYUTALKS — Automation Lab: ROI calculator (#roi)
-   Annual manual hours   = employees × hours per week × weeks
+   LAOYUTALKS 4.0 inputs (from the V4 brief): number of tasks,
+   time per task, frequency, labour cost, automation savings %.
+   Annual manual hours   = tasks per period × minutes per task ÷ 60
+                           × periods per year (day 240, week 48, month 12)
    Hours saved           = annual manual hours × efficiency
    Remaining hours       = annual manual hours − hours saved
    Labour value saved    = hours saved × hourly cost (optional)
@@ -16,13 +19,15 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function $(id) { return document.getElementById(id); }
 
+  var FREQS = [["day", ["per working day", "每个工作日"], 240], ["week", ["per week", "每周"], 48], ["month", ["per month", "每月"], 12]];
   var IN = [
-    { k: "emp", min: 1, max: 10000, step: 1, int: true, v: "5", t: ["Employees doing the task", "执行该任务的员工人数"], u: ["people", "人"] },
-    { k: "hrs", min: 0.25, max: 80, step: 0.25, v: "3", t: ["Hours per employee per week", "每人每周花费的小时数"], u: ["h / week", "小时 / 周"] },
-    { k: "weeks", min: 1, max: 52, step: 1, int: true, v: "48", t: ["Working weeks per year", "每年工作周数"], u: ["weeks", "周"] },
-    { k: "eff", min: 5, max: 95, step: 5, v: "60", t: ["Estimated automation efficiency", "预计自动化效率"], u: ["%", "%"], hint: ["Share of the time the automation removes. Start low: 30 to 60% is typical for a first workflow.", "自动化能省下的时间比例。保守估计：第一个流程通常在 30% 到 60% 之间。"] },
-    { k: "cost", min: 0, max: 100000, step: 0.5, opt: true, v: "", t: ["Hourly labour cost (optional)", "每小时人工成本（可选）"], u: ["per hour", "每小时"] }
+    { k: "tasks", min: 1, max: 100000, step: 1, int: true, v: "6", t: ["Number of tasks", "任务数量"], u: ["tasks", "个任务"], hint: ["How many times the task is done in each period, by everyone who does it.", "每个周期内（所有人合计）完成这项任务的次数。"] },
+    { k: "mins", min: 1, max: 1440, step: 1, v: "20", t: ["Time spent per task", "每个任务耗时"], u: ["minutes", "分钟"] },
+    { k: "freq", sel: true, v: "day", t: ["Frequency", "频率"] },
+    { k: "eff", min: 5, max: 95, step: 5, v: "60", t: ["Estimated automation time savings", "预计自动化节省的时间"], u: ["%", "%"], hint: ["Share of the time the automation removes. Start low: 30 to 60% is typical for a first workflow.", "自动化能省下的时间比例。保守估计：第一个流程通常在 30% 到 60% 之间。"] },
+    { k: "cost", min: 0, max: 100000, step: 0.5, opt: true, v: "", t: ["Labour cost per hour (optional)", "每小时人工成本（可选）"], u: ["per hour", "每小时"] }
   ];
+  function periods() { var f = FREQS.filter(function (x) { return x[0] === S.freq; })[0]; return f ? f[2] : 0; }
   var CUR = ["", "USD", "MYR", "SGD", "CNY", "EUR", "GBP"];
   var S = { cur: "" };
   IN.forEach(function (f) { S[f.k] = f.v; });
@@ -31,6 +36,7 @@
   function money(n) { return (S.cur ? S.cur + " " : "") + fmt(n, 0); }
 
   function check(f) {
+    if (f.sel) return periods() ? null : O("Choose a frequency.", "请选择频率。");
     var raw = String(S[f.k]).trim();
     if (raw === "") return f.opt ? null : O("Enter a number.", "请输入数字。");
     var n = Number(raw);
@@ -43,14 +49,16 @@
     var errs = {}, ok = true;
     IN.forEach(function (f) { var e = check(f); if (e) { errs[f.k] = e; ok = false; } });
     if (!ok) return { errs: errs };
-    var emp = +S.emp, hrs = +S.hrs, wk = +S.weeks, eff = +S.eff / 100, cost = S.cost.trim() === "" ? null : +S.cost;
-    var manual = emp * hrs * wk, saved = manual * eff, remain = manual - saved;
+    var eff = +S.eff / 100, cost = S.cost.trim() === "" ? null : +S.cost;
+    var manual = +S.tasks * (+S.mins / 60) * periods(), saved = manual * eff, remain = manual - saved;
     return { errs: errs, manual: manual, saved: saved, remain: remain, value: cost === null ? null : saved * cost, gain: (manual / remain - 1) * 100, eff: eff * 100, cost: cost };
   }
 
   function renderInputs() {
     $("roiForm").innerHTML = IN.map(function (f) {
       var id = "roi-" + f.k;
+      if (f.sel) return '<div class="roiField" data-field="' + f.k + '"><label for="' + id + '">' + T(f.t[0], f.t[1]) + '</label><div class="roiCtl"><select id="' + id + '" data-k="' + f.k + '">' +
+        FREQS.map(function (x) { return '<option value="' + x[0] + '"' + (S.freq === x[0] ? " selected" : "") + ">" + esc(O(x[1][0], x[1][1])) + "</option>"; }).join("") + '</select></div><p class="wbErr" id="' + id + '-e" hidden></p></div>';
       return '<div class="roiField" data-field="' + f.k + '"><label for="' + id + '">' + T(f.t[0], f.t[1]) + "</label>" +
         '<div class="roiCtl"><input id="' + id + '" data-k="' + f.k + '" type="number" inputmode="decimal" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + esc(S[f.k]) + '"' + (f.opt ? ' placeholder="' + esc(T("e.g. 12", "例如 12")) + '"' : "") + ">" +
         (f.k === "cost" ? '<select id="roi-cur" data-cur aria-label="' + esc(T("Currency", "货币")) + '">' + CUR.map(function (c) { return '<option value="' + c + '"' + (S.cur === c ? " selected" : "") + ">" + (c || esc(T("No currency", "不选货币"))) + "</option>"; }).join("") + "</select>"
@@ -110,7 +118,7 @@
   function text() {
     var r = calc(); if (Object.keys(r.errs).length) return "";
     return [O("Automation ROI estimate (LAOYU Automation Lab)", "自动化投资回报估算（老鱼自动化实验室）"), "",
-      O("Inputs: ", "输入：") + S.emp + O(" employees × ", " 人 × ") + S.hrs + O(" h/week × ", " 小时/周 × ") + S.weeks + O(" weeks; efficiency ", " 周；效率 ") + S.eff + "%" + (r.cost === null ? "" : O("; hourly cost ", "；每小时成本 ") + money(r.cost)),
+      O("Inputs: ", "输入：") + S.tasks + O(" tasks ", " 个任务，") + O(FREQS.filter(function (x) { return x[0] === S.freq; })[0][1][0], FREQS.filter(function (x) { return x[0] === S.freq; })[0][1][1]) + O(" × ", " × ") + S.mins + O(" min each; time savings ", " 分钟/个；节省时间 ") + S.eff + "%" + (r.cost === null ? "" : O("; labour cost ", "；人工成本 ") + money(r.cost) + O("/h", "/小时")),
       O("Annual manual hours: ", "每年手工工时：") + fmt(r.manual) + " h",
       O("Estimated hours saved: ", "预计节省工时：") + fmt(r.saved) + " h",
       O("Remaining manual hours: ", "剩余手工工时：") + fmt(r.remain) + " h",
@@ -136,7 +144,10 @@
         renderOut();
       }
     });
-    form.addEventListener("change", function (e) { if (e.target.dataset.cur !== undefined) { S.cur = e.target.value; renderOut(); } });
+    form.addEventListener("change", function (e) {
+      if (e.target.dataset.cur !== undefined) { S.cur = e.target.value; renderOut(); }
+      else if (e.target.dataset.k === "freq") { S.freq = e.target.value; renderOut(); }
+    });
     document.addEventListener("click", function (e) {
       if (e.target.closest("[data-roireset]")) { IN.forEach(function (f) { S[f.k] = f.v; }); S.cur = ""; renderInputs(); renderOut(); return; }
       var c = e.target.closest("[data-roicopy]"); if (c) copy(c);
@@ -150,6 +161,7 @@
     set: function (v) {
       if (!$("roiForm") || !v) return false;
       IN.forEach(function (f) { if (v[f.k] !== undefined) S[f.k] = String(v[f.k]); });
+      if (!periods()) S.freq = "day";
       renderInputs(); renderOut();
       $("roi").scrollIntoView({ behavior: "smooth", block: "start" });
       var f = $("roi-cost"); if (f) f.focus({ preventScroll: true });
