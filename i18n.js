@@ -889,7 +889,7 @@
     "For questions regarding these Terms, please contact the service owner through the contact information provided on this website.":
       "如对本条款有疑问，请通过本网站提供的联系方式联系服务所有者。",
     /* Home — cinematic 3D story: brush-ring title */
-    "Manufacturing × AI": '制造 <em>×</em> AI'
+    "Manufacturing × AI": '制造 <em>×</em> AI',
     /* Podcast Studio authentication */
     "Private Podcast Studio": "私人播客工作室",
     "Sign in with your approved creator account to access your episodes and scripts.": "请使用获准的创作者账户登录，以访问你的节目和脚本。",
