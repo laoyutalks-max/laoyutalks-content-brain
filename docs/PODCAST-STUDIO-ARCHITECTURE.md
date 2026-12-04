@@ -56,3 +56,8 @@ All endpoints require an authenticated session and workspace authorization:
 - English and Chinese scripts render correctly.
 - Export includes only assets the authenticated user is authorized to access.
 - Private storage objects cannot be fetched without a valid short-lived signed URL.
+
+
+## Authenticated frontend connection
+
+The Studio page now includes an email magic-link sign-in gate using Supabase Auth (existing accounts only), a public client configuration template (podcast-studio-config.js), and a Worker API client for listing/creating/updating episodes and saving/retrieving scripts. The page remains locked if any public configuration value is missing. Episode metadata and script content are loaded from Supabase through the authenticated Worker; they are no longer stored in browser localStorage. Storyboard edits remain a local prototype, and voice/video/publishing integrations are not active. Host the creator app on a separate controlled origin and set the Worker APP_ORIGIN to that exact origin before deployment.
