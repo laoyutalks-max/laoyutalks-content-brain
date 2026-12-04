@@ -103,6 +103,7 @@
   function skipHtml() { return '<p class="gatePriv"><button type="button" class="gateSwap" data-skip>' + t("skip") + "</button> · " + t("skipNote") + "</p>"; }
 
   function unlock(gate, res, p, quiet) {
+    if (!quiet && window.LAOYU_TRACK) window.LAOYU_TRACK("signup", { from: "tool" });
     send({
       type: "lead",
       name: p.name,

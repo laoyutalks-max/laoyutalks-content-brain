@@ -516,6 +516,7 @@
     "ASK LAOYU →": "问老鱼 →",
     "OUR STORY": "品牌故事",
     "Our Story": "品牌故事",
+    "Privacy choices": "隐私选项",
     "Our Story | LAOYU": "品牌故事 | LAOYU 老鱼",
     "Page not found | LAOYU": "页面不存在 | LAOYU 老鱼",
     "ERROR 404": "错误 404",
@@ -860,6 +861,12 @@
     "When you unlock a free resource on this website (for example a checklist or prompt pack), we collect the name, email address and optional job role you enter, plus whether you want to hear about new resources. These details are stored in a private Google Sheet owned by LAOYU and are used only to send LAOYU resources and updates. We do not sell them. Answers you type inside a resource are saved only in your own browser and are never sent to us. To be removed, email laoyutalks@gmail.com.":
       "当你在本网站解锁免费资源（例如清单或提示词包）时，我们会收集你填写的姓名、邮箱地址和选填的职位，以及你是否希望收到新资源通知。这些信息保存在老鱼所有的私人 Google 表格中，仅用于发送老鱼的资源与更新。我们不会出售这些信息。你在资源中输入的内容只保存在你自己的浏览器中，绝不会发送给我们。如需删除你的信息，请发邮件至 <a href=\"mailto:laoyutalks@gmail.com\">laoyutalks@gmail.com</a>。",
     "10. Contact": "10. 联系方式",
+    "11. Contact": "11. 联系方式",
+    "10. Analytics and Saved Tools": "10. 访问统计与收藏的工具",
+    "Visitor analytics is off unless the site owner switches it on, and even then nothing is counted until you press Allow on the privacy banner. If allowed, LAOYU counts page visits, which tools are opened or saved, the words typed into the site search and tool finder (to learn which problems people look for), how many AI Lab questions are asked (never the question itself) and sign-ups. Counting uses GoatCounter, a cookie-free service; no names, email addresses or tool inputs are sent. Change your choice at any time with Privacy choices in the footer.":
+      "访问统计默认关闭，只有网站所有者开启后才会运行；即使开启，在你点击隐私提示上的“允许”之前也不会统计任何内容。允许后，老鱼会统计页面访问、打开或收藏了哪些工具、在站内搜索和工具查找中输入的词（用来了解大家在找什么问题）、AI 实验室的提问次数（从不记录问题本身）以及注册次数。统计使用不使用 Cookie 的 GoatCounter 服务，不会发送姓名、邮箱或你在工具中输入的内容。你可以随时通过页脚的“隐私选项”更改选择。",
+    "Saved tools and recently opened tools are kept only in your own browser and are never sent to us. Clear them with Clear my tools on the home or Resources page.":
+      "收藏的工具和最近打开的工具只保存在你自己的浏览器中，从不发送给我们。可在首页或资源页点击“清除我的工具”删除。",
     "For privacy questions or requests, please contact the service owner through the contact information provided on this website.":
       "如有隐私相关的问题或请求，请通过本网站提供的联系方式联系服务所有者。",
     "Welcome to LAOYUTALKS Content Brain. By using this website or connected services, you agree to these Terms of Service.":
@@ -908,6 +915,24 @@
 
   var REVERSE = {};
   Object.keys(TEXT).forEach(function (en) { REVERSE[TEXT[en]] = en; });
+
+  /* 4.2: every tab title ends in " | LAOYUTALKS" (中文: " | 老鱼 LAOYUTALKS").
+     Page names come from the older "Name | LAOYU" entries, so no new keys are needed. */
+  var T_EN = " | LAOYUTALKS", T_ZH = " | 老鱼 LAOYUTALKS", TB = {}, TBR = {};
+  Object.keys(TEXT).forEach(function (en) {
+    var m = /^(.+) \| LAOYU(?:TALKS)?$/.exec(en);
+    if (m) { var zh = String(TEXT[en]).replace(/ \| (?:LAOYU 老鱼|LAOYU|LAOYUTALKS|老鱼 LAOYUTALKS)$/, ""); TB[m[1]] = zh; TBR[zh] = m[1]; }
+  });
+  function tabTitle(t, lang) {
+    var base = null;
+    if (t.slice(-T_ZH.length) === T_ZH) base = t.slice(0, -T_ZH.length);
+    else if (t.slice(-T_EN.length) === T_EN) base = t.slice(0, -T_EN.length);
+    if (base === null) return null;
+    var en = TB[base] !== undefined ? base : TBR[base] !== undefined ? TBR[base] : (TEXT[base] ? base : REVERSE[base]);
+    if (!en) return null;
+    var zh = TB[en] !== undefined ? TB[en] : TEXT[en];
+    return lang === "zh" ? zh + T_ZH : en + T_EN;
+  }
 
   function browserLang() {
     var nav = (navigator.language || "").toLowerCase();
@@ -1186,6 +1211,7 @@
     var title = norm(document.title).split(" · ")[0];
     var enTitle = TEXT[title] ? title : REVERSE[title];
     if (enTitle) document.title = lang === "zh" ? TEXT[enTitle] : enTitle; // tab title: one language, even in EN+中
+    else { var tt = tabTitle(title, lang); if (tt) document.title = tt; }
     applyBlocks(document.body);
     applyText(document.documentElement);
     var order = ["en", "zh", "bi"];

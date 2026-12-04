@@ -98,6 +98,8 @@
       return '<span class="bFree">' + T("FREE", "免费") + '</span><span class="bLv">' + esc(L(D.access[r.access])) + "</span>" + aiBadge(r) +
         '<span class="bLv lv-' + r.level + '">' + esc(L(D.levels[r.level])) + '</span><span class="bLv">' + langs(r) + "</span>";
     }
+    /* 4.2: Save for later (me.js handles the click and the saved state) */
+    function saveBtn(r) { return '<button type="button" class="meSave sm" data-save="' + esc(r.url) + '" data-save-title="' + esc(L(r.title)) + '"></button>'; }
     function openLabel(r) { return r.type === "demo" ? T("TRY DEMO", "试用演示") : r.type === "aitool" ? T("OPEN TOOL", "打开工具") : r.type === "workflow" ? T("VIEW WORKFLOW", "查看工作流程") : T("VIEW RESOURCE", "查看资源"); }
 
     /* ---------- sorting (LAOYUTALKS 4.0) ---------- */
@@ -134,7 +136,7 @@
       return '<article class="card tCard"><span class="chips"><span class="chip">' + esc(L(D.cats3[r.cat3].t)) + '</span><span class="chip lv">' + esc(L(D.levels[r.level])) + '</span><span class="chip free">' + T("Free", "免费") + "</span></span>" +
         '<h3><a href="' + r.url + '">' + esc(L(r.title)) + "</a></h3><p>" + esc(L(r.problem)) + "</p>" +
         '<span class="tMeta"><span>⏱ ' + esc(L(r.setup)) + "</span><span>" + esc(L(D.types[r.type])) + "</span></span>" +
-        '<span class="tFoot"><button type="button" class="lk" style="background:none;border:0;padding:0;cursor:pointer" data-prev="' + r.id + '" aria-haspopup="dialog">' + T("Preview", "预览") + '</button><a class="lk" href="' + r.url + '">' + T("Launch →", "打开 →") + "</a></span></article>";
+        '<span class="tFoot"><button type="button" class="lk" style="background:none;border:0;padding:0;cursor:pointer" data-prev="' + r.id + '" aria-haspopup="dialog">' + T("Preview", "预览") + '</button>' + saveBtn(r) + '<a class="lk" href="' + r.url + '">' + T("Launch →", "打开 →") + "</a></span></article>";
     }
     function picks() {
       var f = $("#rlFeatured"), p = $("#rlStarters");
@@ -161,7 +163,7 @@
             "<div><dt>" + T("Formats", "格式") + '</dt><dd><ul class="rFmt">' + fm + "</ul></dd></div>" +
           "</dl>" +
           '<div class="rFoot"><span class="rVer">v' + r.version + " · " + T("Updated ", "更新于 ") + date(r.updated) + '</span><div class="rAct">' +
-            '<button type="button" class="btn outline" data-prev="' + r.id + '" aria-haspopup="dialog">' + T("PREVIEW", "预览") + "</button>" +
+            saveBtn(r) + '<button type="button" class="btn outline" data-prev="' + r.id + '" aria-haspopup="dialog">' + T("PREVIEW", "预览") + "</button>" +
             '<a class="btn orange" href="' + r.url + '">' + openLabel(r) + "</a></div></div>" +
         "</div></article>";
     }
@@ -315,14 +317,17 @@
         '<div class="csFoot">' + (r.assistant ? '<a class="lk" href="ai-lab.html?a=' + r.assistant + '">' + T("Ask the ", "问") + esc(L(ASKN[r.assistant])) + T(" about it →", " →") + "</a>" : "") +
           (g ? '<a class="lk" href="learn.html#guide-' + g.id + '">' + T("Guide: ", "指南：") + esc(L(g.title)) + " →</a>" : "") + "</div>";
     }
-    function finderRun(text) {
+    function finderRun(text, user) {
       lastQ = text;
       if (!text.trim()) { fOut.hidden = false; fOut.innerHTML = '<p class="subMsg err" role="alert">' + T("Describe what you want to improve first.", "请先描述你想改善什么。") + "</p>"; fIn.focus(); return; }
-      F.ask(text).then(function (r) { if (text === lastQ) finderShow(r); });
+      F.ask(text).then(function (r) {
+        if (text === lastQ) finderShow(r);
+        if (user && window.LAOYU_TRACK) window.LAOYU_TRACK(r.items.length ? "finder" : "finder-fail", { q: text, n: r.items.length });
+      });
     }
     if (F && fForm) {
-      fForm.addEventListener("submit", function (e) { e.preventDefault(); finderRun(fIn.value); });
-      $("#sfEx").addEventListener("click", function (e) { var b = e.target.closest("[data-sf]"); if (!b) return; fIn.value = b.textContent; finderRun(fIn.value); });
+      fForm.addEventListener("submit", function (e) { e.preventDefault(); finderRun(fIn.value, true); });
+      $("#sfEx").addEventListener("click", function (e) { var b = e.target.closest("[data-sf]"); if (!b) return; fIn.value = b.textContent; finderRun(fIn.value, true); });
       document.addEventListener("laoyu:lang", function () { if (!fOut.hidden && lastQ.trim()) finderRun(lastQ); });
     }
     function finderText() {

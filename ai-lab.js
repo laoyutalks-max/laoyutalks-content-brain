@@ -605,6 +605,7 @@
     convo[aid] = convo[aid].filter(function (m) { return m.role !== "error"; });
     convo[aid].push({ role: "user", text: q.trim() });
     $("labInput").value = "";
+    if (window.LAOYU_TRACK) window.LAOYU_TRACK("ai-question", { assistant: aid, mode: live() ? "live" : "demo" }); /* never the question text */
 
     if (!live()) {
       convo[aid].push({ role: "bot", source: "prototype", answer: prototypeAnswer(aid, q) });

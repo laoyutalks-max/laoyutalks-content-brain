@@ -176,7 +176,7 @@
     } catch (e) { req = Promise.resolve(false); }
     Promise.race([req, new Promise(function (r) { setTimeout(function () { r(false); }, 8000); })]).then(function (ok) {
       sending = false;
-      if (ok) { try { localStorage.setItem(SUB_KEY, "1"); } catch (e) {} subDraft = ""; }
+      if (ok) { try { localStorage.setItem(SUB_KEY, "1"); } catch (e) {} subDraft = ""; if (window.LAOYU_TRACK) window.LAOYU_TRACK("signup", { from: "community" }); }
       else subError = T("Couldn't save your email right now (connection problem). Please try again, or email laoyutalks@gmail.com.", "暂时无法保存你的邮箱（网络问题）。请稍后再试，或发邮件至 laoyutalks@gmail.com。");
       subscribe();
       if (!ok) { var i = $("subEmail"); if (i) i.focus(); }

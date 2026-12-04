@@ -11,13 +11,55 @@ class "legacy", which switches on the legacy skin in shell3.css.
 import glob, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHELL_V = "20261204v6"     # bump when shell3.css changes
-SIDEBAR_V = "20261204b"   # bump when sidebar.js changes
+SHELL_V = "20261204q9c"     # bump when shell3.css changes
+SIDEBAR_V = "20261204q9"   # bump when sidebar.js changes
 SITE = "https://laoyutalks-max.github.io/laoyutalks-content-brain/"  # GitHub Pages address, for canonical links
 
 # Menu items (LAOYUTALKS 4.0): six sections. About, Contact and social links live in the footer.
 NAV = [("index.html", "Home"), ("ai-lab.html", "AI Lab"), ("resources.html", "Resources"),
-       ("automation.html", "Automation"), ("learn.html", "Learn"), ("case-studies.html", "Case Studies")]
+       ("automation.html", "Automation"), ("learn.html", "Learn"), ("case-studies.html", "Case Studies"),
+       ("about.html", "Our Story")]
+
+# 4.2: which menu section each page belongs to (menu highlight) and its breadcrumb parent.
+# Pages not listed are top-level (no breadcrumb). Parent = (href, English, 中文).
+P_RES = ("resources.html", "Resources", "资源")
+P_AIT = ("ai-tools.html", "AI Tools", "AI 工具")
+P_LAB = ("ai-lab.html", "AI Lab", "AI 实验室")
+SECTION = {"ai-tools.html": "ai-lab.html", "contact.html": None, "privacy.html": None, "terms.html": None}
+PARENTS = {"ai-tools.html": [P_LAB], "contact.html": [], "privacy.html": [], "terms.html": []}
+for _p in ["8d-report", "ai-prompt-pack", "checklist-quiet-quitting", "dash-downtime", "dash-manpower", "dash-production",
+           "decision-matrix", "demo-daily-report", "demo-root-cause", "demo-shift-handover", "difficult-conversation",
+           "downtime-troubleshooter", "escalation-report", "fishbone-5why", "manpower-gap-calculator", "oee-loss-calculator",
+           "production-kpi-dashboard", "repeated-mistake-worksheet", "shift-handover", "skills-matrix",
+           "supervisor-daily-planner", "training-matrix", "weekly-action-tracker"]:
+    SECTION[_p + ".html"] = "resources.html"; PARENTS[_p + ".html"] = [P_RES]
+for _p in ["tool-capa-planner", "tool-downtime-analysis", "tool-email-writer", "tool-excel-formula", "tool-meeting-minutes"]:
+    SECTION[_p + ".html"] = "ai-lab.html"; PARENTS[_p + ".html"] = [P_LAB, P_AIT]
+BRAND = " | LAOYUTALKS"
+Q9_V = "20261204a"         # bump when analytics.js or me.js changes
+
+
+def zh_titles():
+    """English page name -> Chinese, from the "Name | LAOYU": "名称 | LAOYU 老鱼" entries in i18n.js."""
+    src = open(os.path.join(ROOT, "i18n.js"), encoding="utf-8").read()
+    out = {}
+    for en, zh in re.findall(r'"([^"\n]+?) \| LAOYU(?:TALKS)?":\s*"([^"\n]+?)"', src):
+        out[en] = re.sub(r" \| (?:LAOYU 老鱼|LAOYU|LAOYUTALKS|老鱼 LAOYUTALKS)$", "", zh)
+    return out
+
+
+ZH = None
+
+
+def crumbs_html(page, title_en):
+    global ZH
+    if ZH is None: ZH = zh_titles()
+    def pair(en, zh): return '<span class="en">%s</span><span class="zh">%s</span>' % (en, zh)
+    items = ['<li><a href="index.html">%s</a></li>' % pair("Home", "首页")]
+    for href, en, zh in PARENTS[page]:
+        items.append('<li><a href="%s">%s</a></li>' % (href, pair(en, zh)))
+    items.append('<li aria-current="page">%s</li>' % pair(title_en, ZH.get(title_en, title_en)))
+    return '<nav class="crumbs" aria-label="Breadcrumb" data-i18n-block><ol class="wrap">' + "".join(items) + "</ol></nav>"
 
 THEME = ('<script>try{if(localStorage.getItem("laoyuTheme")!=="dark")document.documentElement.setAttribute("data-theme","light")}'
          'catch(e){document.documentElement.setAttribute("data-theme","light")}</script>')
@@ -40,10 +82,11 @@ FOOTER = """<footer class="footer on-navy">
     </div>
     <div>
       <h4>COMPANY</h4>
-      <a href="about.html">About LAOYU</a>
+      <a href="about.html">Our Story</a>
       <a href="contact.html">Contact</a>
       <a href="privacy.html">Privacy</a>
       <a href="terms.html">Terms</a>
+      <a href="privacy.html#analytics" data-consent-open>Privacy choices</a>
     </div>
     <div>
       <h4>CONNECT</h4>
@@ -61,11 +104,13 @@ FOOTER = """<footer class="footer on-navy">
 
 def nav_html(page):
     out = []
+    here = SECTION.get(page, page)
     for href, label in NAV:
         # on the homepage, section links stay on the page
         if page == "index.html" and href.startswith("index.html#"):
             href = href[len("index.html"):]
-        out.append('<a href="%s">%s</a>' % (href, label))
+        cur = ' aria-current="page"' if href == here else ""
+        out.append('<a href="%s"%s>%s</a>' % (href, cur, label))
     return '<nav class="links" aria-label="Main">' + "".join(out) + "</nav>"
 
 
@@ -107,10 +152,11 @@ def stamp(path):
     if not n: notes.append("no footer")
 
     # 4.1 accessibility: one visible-on-focus skip link per page, first thing in <body>, aimed at <main id="main">
-    s = re.sub(r"\n?<a class=\"(?:sr|skipLink)\" href=\"#main\">Skip to content</a>", "", s)
+    nl = "\r\n" if "\r\n" in s else "\n"   # Windows checkouts use CRLF; keep line endings consistent
+    s = re.sub(r"\r?\n?<a class=\"(?:sr|skipLink)\" href=\"#main\">Skip to content</a>", "", s)
     if "<main" in s:
         s = re.sub(r"<main(?![^>]*\bid=)([^>]*)>", r'<main id="main"\1>', s, count=1)
-        s, n = re.subn(r"(<body[^>]*>)", r'\1\n<a class="skipLink" href="#main">Skip to content</a>', s, count=1)
+        s, n = re.subn(r"(<body[^>]*>)", lambda m: m.group(1) + nl + '<a class="skipLink" href="#main">Skip to content</a>', s, count=1)
         if not n: notes.append("no <body> for skip link")
 
     # 4.1 SEO: canonical URL (og:url, else the page's own address) on indexable pages that have none
@@ -118,6 +164,28 @@ def stamp(path):
         m = re.search(r'<meta property="og:url" content="([^"]+)">', s)
         url = m.group(1) if m else SITE + page
         s = s.replace("</title>", '</title><link rel="canonical" href="%s">' % url, 1)
+
+    # 4.2 brand: every tab title ends in " | LAOYUTALKS"
+    def fix_title(m):
+        t = m.group(2)
+        t = re.sub(r"\s*(?:\||-)\s*LAOYU(?:TALKS)?(?: Content Brain)?\s*$", "", t)
+        if t.startswith("LAOYUTALKS"): return m.group(0)   # homepage keeps "LAOYUTALKS | ..."
+        return m.group(1) + t + BRAND + m.group(3)
+    s = re.sub(r"(<title>)([^<]*)(</title>)", fix_title, s, count=1)
+    s = re.sub(r'(<meta property="og:title" content=")([^"]*)(">)', fix_title, s, count=1)
+
+    # 4.2 navigation: breadcrumb under the header on second-level pages
+    nl = "\r\n" if "\r\n" in s else "\n"
+    s = re.sub(r'\r?\n<nav class="crumbs"[^>]*>.*?</nav>', "", s, flags=re.S)
+    if page in PARENTS and "<main" in s and "noindex, follow" not in s:
+        t = re.search(r"<title>([^<]*)</title>", s).group(1)
+        name = t[:-len(BRAND)] if t.endswith(BRAND) else t
+        s = re.sub(r"(<main[^>]*>)", lambda m: m.group(1) + nl + crumbs_html(page, name), s, count=1)
+
+    # 4.2: consent-gated analytics + "Your tools" (saved / recent) on every page, loaded last
+    s = re.sub(r'<script src="(?:analytics|me)\.js\?v=[^"]*" defer></script>', "", s)
+    if "</body>" in s and "http-equiv=\"refresh\"" not in s:
+        s = s.replace("</body>", '<script src="analytics.js?v=%s" defer></script><script src="me.js?v=%s" defer></script></body>' % (Q9_V, Q9_V), 1)
 
     # cache-bust the drawer script
     s = re.sub(r"sidebar\.js\?v=[0-9a-z]+", "sidebar.js?v=" + SIDEBAR_V, s)
