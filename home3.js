@@ -1,6 +1,6 @@
 /* =========================================================
-   LAOYUTALKS 3.0 — homepage sections built from data
-   Featured resources · lessons · worked demos · subscribe.
+   LAOYUTALKS 4.0 — homepage sections built from data
+   Popular tools · Manufacturing × AI · cases · learning · subscribe.
    Reads resources-data.js so titles and links stay in one place.
    ========================================================= */
 (function () {
@@ -16,49 +16,82 @@
   function res(id) { return D.resources.filter(function (x) { return x.id === id; })[0]; }
   function profile() { try { return JSON.parse(localStorage.getItem("laoyuProfile") || "null"); } catch (e) { return null; } }
 
-  var FEATURED = ["oee-loss-calculator", "shift-handover", "8d-report", "ai-prompt-pack", "manpower-gap-calculator", "weekly-action-tracker"];
-  var DEMOS = ["demo-daily-report", "demo-root-cause", "demo-shift-handover"];
-  /* Real videos on @laoyu.talks, each paired with the free tool for the same problem */
-  var LESSONS = [
-    ["7700187298062781716", ["Same mistake again?", "又犯同样的错误？"], "repeated-mistake-worksheet"],
-    ["7697574703711653140", ["Your production line is running. But is it productive?", "生产线在运转，但真的有效率吗？"], "oee-loss-calculator"],
-    ["7697970844294991124", ["You can have ten dashboards and still miss the real problem", "十个仪表板，也可能错过真正的问题"], "production-kpi-dashboard"]
-  ];
+  /* ---------- LAOYUTALKS 4.0 homepage blocks ---------- */
+  var POPULAR = ["oee-loss-calculator", "8d-report", "manpower-gap-calculator", "shift-handover", "tool-excel-formula", "training-matrix"];
+  var CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   var PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.500v13l11-6.500z"/></svg>';
+  var DOC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h4"/></svg>';
 
-  function access(r) { return r.gated ? T("Free sign-up", "免费注册") : T("No sign-up", "免注册"); }
-  function shot(r) {
-    return '<span class="shot"><img src="assets/previews/' + r.id + "-" + (zh() ? "zh" : "en") + '.jpg" alt="" loading="lazy" width="680" height="427"></span>';
+  function cat3(r) { return D.cats3 && D.cats3[r.cat3] ? L(D.cats3[r.cat3].t) : ""; }
+  function launch(r) { return r.type === "workflow" ? T("View workflow →", "查看工作流程 →") : r.type === "demo" ? T("Try demo →", "试用演示 →") : T("Launch →", "打开 →"); }
+  function toolCard(r) {
+    return '<a class="card tCard" href="' + r.url + '"><span class="chips"><span class="chip">' + esc(cat3(r)) + '</span><span class="chip lv">' + esc(L(D.levels[r.level])) + "</span></span>" +
+      "<h3>" + esc(L(r.title)) + "</h3><p>" + esc(L(r.desc)) + "</p>" +
+      '<span class="tMeta"><span>' + CLOCK + esc(L(r.setup)) + '</span><span class="chip free">' + T("Free", "免费") + "</span></span>" +
+      '<span class="tFoot"><span class="kicker">' + esc(L(D.types[r.type])) + '</span><span class="go">' + launch(r) + "</span></span></a>";
+  }
+  function popular() {
+    var box = $("hPopular"); if (!box) return;
+    box.innerHTML = POPULAR.map(res).filter(Boolean).map(toolCard).join("");
   }
 
-  function featured() {
-    var box = $("hFeatured"); if (!box) return;
-    box.innerHTML = FEATURED.map(function (id) {
-      var r = res(id); if (!r) return "";
-      return '<a class="card rcard" href="' + r.url + '">' + shot(r) + '<span class="body"><span class="chips"><span class="chip">' + esc(L(D.types[r.type])) +
-        '</span><span class="chip g">' + access(r) + "</span></span><b>" + esc(L(r.title)) + "</b><em>" + esc(L(r.problem)) + "</em></span></a>";
+  /* Manufacturing × AI: six areas, each linked to an assistant and a library category */
+  var AREAS = [
+    { ico: '<path d="M3 21V9l6 4V9l6 4V4h5v17z"/><path d="M8 17h2M14 17h2"/>', a: "manufacturing", c: "production",
+      t: ["Production management", "生产管理"], d: ["Plan the shift, track output and react to gaps early.", "规划班次、跟踪产量，及早应对差距。"],
+      u: [["Turn shift numbers into a daily report", "把班次数据变成日报"], ["Spot lines falling behind plan", "发现落后于计划的产线"]] },
+    { ico: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>', a: "quality", c: "quality",
+      t: ["Quality management", "质量管理"], d: ["Structure investigations and keep corrective actions moving.", "让调查有条理，让纠正措施持续推进。"],
+      u: [["Draft a problem statement and 5 Why", "起草问题描述和 5 个为什么"], ["Plan 8D and CAPA steps", "规划 8D 和 CAPA 步骤"]] },
+    { ico: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>', a: "manufacturing", c: "production",
+      t: ["Manufacturing engineering", "制造工程"], d: ["Find losses, shorten changeovers and standardise work.", "找出损失、缩短换线时间、标准化作业。"],
+      u: [["Break OEE into its losses", "把 OEE 拆成各项损失"], ["Review a procedure for missing steps", "检查作业程序是否漏步骤"]] },
+    { ico: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 15c1.7.9 2.7 2.6 3 5"/>', a: "management", c: "manpower",
+      t: ["Workforce management", "人员管理"], d: ["Cover absences with qualified people and grow skills.", "用合格人员补位缺勤，培养团队技能。"],
+      u: [["Balance manpower across lines", "平衡各产线人力"], ["Track certifications and expiries", "跟踪资格认证和到期"]] },
+    { ico: '<path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/>', a: "data", c: "analytics",
+      t: ["Data analytics", "数据分析"], d: ["Get the formula, the KPI and the right chart for your data.", "为你的数据找到合适的公式、KPI 和图表。"],
+      u: [["Write SUMIFS and XLOOKUP formulas", "编写 SUMIFS 和 XLOOKUP 公式"], ["Design a KPI dashboard", "设计 KPI 看板"]] },
+    { ico: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/>', a: "quality", c: "automation",
+      t: ["Continuous improvement", "持续改善"], d: ["Make improvements stick and automate the repetitive parts.", "让改善成果持续，把重复部分自动化。"],
+      u: [["Stop repeat mistakes with stronger controls", "用更强的控制防止重复错误"], ["Automate follow-up reminders", "自动发送跟进提醒"]] }
+  ];
+  function areas() {
+    var box = $("hAreas"); if (!box) return;
+    box.innerHTML = AREAS.map(function (x) {
+      return '<div class="card area"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + x.ico + "</svg></span><h3>" + esc(L(x.t)) + "</h3><p>" + esc(L(x.d)) + "</p>" +
+        '<ul class="uses">' + x.u.map(function (u) { return "<li>" + esc(L(u)) + "</li>"; }).join("") + "</ul>" +
+        '<span class="links4"><a class="lk" href="ai-lab.html?a=' + x.a + '">' + T("Ask the assistant →", "问助手 →") + '</a><a class="lk" href="resources.html#c-' + x.c + '">' + T("Tools →", "工具 →") + "</a></span></div>";
     }).join("");
   }
 
-  function lessons() {
-    var box = $("hLessons"); if (!box) return;
-    box.innerHTML = LESSONS.map(function (c) {
-      var r = res(c[2]); if (!r) return "";
-      return '<div class="card lesson"><a class="vid" href="https://www.tiktok.com/@laoyu.talks/video/' + c[0] + '" target="_blank" rel="noopener noreferrer">' +
-        '<i class="play">' + PLAY + "</i><span><b>" + esc(L(c[1])) + "</b><small>" + T("Watch on TikTok ↗", "在 TikTok 观看 ↗") + "</small></span></a>" +
-        '<a class="tool" href="' + r.url + '"><small>' + T("Free tool for this problem", "解决这个问题的免费工具") + "</small>" + esc(L(r.title)) + " →</a></div>";
+  function cases() {
+    var box = $("hCases"), C = window.LAOYU_CASES; if (!box || !C) return;
+    box.innerHTML = C.items.slice(0, 3).map(function (c) {
+      return '<a class="card caseCard" href="case-studies.html#' + c.id + '"><span class="chips"><span class="chip">' + esc(L(C.areas[c.area])) + '</span><span class="chip a">' + T("Illustrative", "示例") + "</span></span>" +
+        "<h3>" + esc(L(c.title)) + "</h3><p>" + esc(L(c.summary)) + '</p><span class="go">' + T("Read the case →", "阅读案例 →") + "</span></a>";
     }).join("");
   }
 
-  function demos() {
-    var box = $("hDemos"); if (!box) return;
-    box.innerHTML = DEMOS.map(function (id) {
-      var r = res(id); if (!r) return "";
-      return '<a class="card rcard" href="' + r.url + '">' + shot(r) + '<span class="body"><span class="chips"><span class="chip a">' + T("Sample data", "示例数据") +
-        "</span></span><b>" + esc(L(r.title)) + "</b><em>" + esc(L(r.problem)) +
-        '</em><span class="go">' + T("Try the demo →", "试用演示 →") + "</span></span></a>";
-    }).join("");
+  function learnCard(x, Lr) {
+    var vid = x.kind === "video";
+    return '<a class="card learnCard" href="' + x.url + '"' + (vid ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" +
+      '<span class="kind' + (vid ? "" : " g") + '">' + (vid ? PLAY + T("Video", "视频") : DOC + T("Guide", "指南")) + " · " + esc(L(Lr.cats[x.cat].t)) + "</span>" +
+      "<h3>" + esc(L(x.title)) + "</h3>" + (x.desc ? "<p>" + esc(L(x.desc)) + "</p>" : "") +
+      '<span class="tMeta"><span>' + CLOCK + esc(L(x.time)) + "</span><span>" + esc(L(D.levels[x.level])) + "</span></span>" +
+      '<span class="go">' + (vid ? T("Watch on TikTok ↗", "在 TikTok 观看 ↗") : T("Read the guide →", "阅读指南 →")) + "</span></a>";
   }
+  function learn() {
+    var box = $("hLearn"), Lr = window.LAOYU_LEARN; if (!box || !Lr) return;
+    /* newest two guides and the newest video */
+    var g = Lr.items.filter(function (x) { return x.kind === "guide"; }).slice(0, 2);
+    var v = Lr.items.filter(function (x) { return x.kind === "video"; }).slice(0, 1);
+    box.innerHTML = g.concat(v).map(function (x) { return learnCard(x, Lr); }).join("");
+  }
+  function counts() {
+    document.querySelectorAll("[data-n-tools]").forEach(function (el) { el.textContent = D.resources.length; });
+  }
+  window.LAOYU_HOME = { toolCard: toolCard, learnCard: learnCard };
 
   /* ---------- Subscribe: email me when a new free resource is released ---------- */
   var LOG_URL = "https://script.google.com/macros/s/AKfycbyjk02ceJcMxwfuGGsnkwafQwP0tEkjoy7OWDhbnd3D_WUiu32qRJobGCNj2Tco__s6zg/exec";
@@ -106,7 +139,7 @@
 
   function fail(msg, email) { subError = msg; subDraft = email; subscribe(); var i = $("subEmail"); if (i) i.focus(); }
 
-  function all() { featured(); lessons(); demos(); subscribe(); }
+  function all() { popular(); areas(); cases(); learn(); counts(); subscribe(); }
 
   document.addEventListener("DOMContentLoaded", function () {
     var box = $("hSubscribe");

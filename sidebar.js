@@ -22,13 +22,14 @@
   /* Site pages, so the search covers the whole site and not only the tools */
   var PAGES = [
     ["index.html", ["Home", "首页"], "home start homepage 主页"],
-    ["learn.html", ["Learn with LAOYU", "跟老鱼学习"], "learn video videos lesson tiktok topic 视频 课程 学习 话题"],
-    ["ai-lab.html", ["ASK LAOYU · AI Lab", "问老鱼 · AI 实验室"], "ai lab assistant ask laoyu chat manufacturing quality management 助手 提问 实验室"],
+    ["learn.html", ["Learning centre", "学习中心"], "learn guide guides article video videos lesson tiktok topic excel sheets oee 指南 视频 课程 学习 话题"],
+    ["case-studies.html", ["Case studies", "实战案例"], "case study studies example dashboard 6s audit training analytics automation digitalisation digitalization 案例 看板 稽核 培训 数字化"],
+    ["ai-lab.html", ["ASK LAOYU · AI Lab", "问老鱼 · AI 实验室"], "ai lab assistant ask laoyu chat manufacturing quality management data excel formula kpi 助手 提问 实验室 数据 公式"],
     ["automation.html", ["Automation Lab", "自动化实验室"], "automation workflow apps script google sheets forms appsheet looker report email document 自动化 工作流程 表格 报告"],
-    ["resources.html", ["Resource library", "资源库"], "resources library all tools templates 全部 资源 模板"],
+    ["resources.html", ["Resources Hub", "资源中心"], "resources library all tools templates finder recommend 全部 资源 模板 推荐"],
     ["ai-tools.html", ["AI Tools", "AI 工具"], "ai tools roadmap 工具"],
     ["about.html#watch", ["LAOYUTALKS videos", "LAOYUTALKS 视频"], "videos tiktok channel 视频 频道"],
-    ["about.html", ["Our Story", "品牌故事"], "about story mission vision founder 关于 故事 使命"],
+    ["about.html", ["About LAOYU", "关于老鱼"], "about story mission vision founder laoyu experience 关于 故事 使命 老鱼"],
     ["contact.html", ["Contact", "联系"], "contact email message feedback 联系 邮箱 留言"],
     ["privacy.html", ["Privacy policy", "隐私政策"], "privacy data 隐私 数据"],
     ["terms.html", ["Terms of use", "使用条款"], "terms conditions 条款"]

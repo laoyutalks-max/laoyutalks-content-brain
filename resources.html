@@ -21,7 +21,10 @@
 
 
 
-<link rel="stylesheet" href="shell3.css?v=20261118c"><link rel="stylesheet" href="laoyu-31.css?v=20261123a">
+<link rel="stylesheet" href="laoyu-31.css?v=20261123a"><link rel="stylesheet" href="v4.css?v=20261204b">
+
+
+<link rel="stylesheet" href="shell3.css?v=20261204v5">
 <script>try{if(localStorage.getItem("laoyuTheme")!=="dark")document.documentElement.setAttribute("data-theme","light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script></head>
 
 <body>
@@ -33,7 +36,7 @@
       <img class="logo" src="assets/laoyu-logo-dark-mode.svg" alt="LAOYU" width="150" height="56">
     </a>
 
-    <nav class="links" aria-label="Main"><a href="index.html">Home</a><a href="learn.html">Learn</a><a href="resources.html">Resources</a><a href="ai-lab.html">AI Lab</a><a href="automation.html">Automation</a><a href="about.html">Our Story</a></nav>
+    <nav class="links" aria-label="Main"><a href="index.html">Home</a><a href="ai-lab.html">AI Lab</a><a href="resources.html">Resources</a><a href="automation.html">Automation</a><a href="learn.html">Learn</a><a href="case-studies.html">Case Studies</a></nav>
 
   </div>
 </header>
@@ -44,7 +47,7 @@
   <!-- HERO -->
   <section class="hero rlHero">
     <div class="wrap">
-      <div class="eyebrow">LAOYU RESOURCES 3.0</div>
+      <div class="eyebrow">RESOURCES HUB</div>
       <h1>Find the Right Tool. <span>Solve the Right Problem.</span></h1>
       <p>Practical AI tools, automation workflows and productivity solutions for real workplace challenges.</p>
       <form class="rlSearchBig" id="rlHeroForm" role="search">
@@ -71,11 +74,33 @@
           <svg viewBox="0 0 64 64" class="mIco"><rect class="s f" x="8" y="16" width="48" height="32" rx="4"/><path class="o" d="M20 32l6 6 12-12"/><path class="s" d="M44 26h6M44 32h6M44 38h6"/></svg>
         </div>
         <div class="passTxt">
-          <b>One sign-up unlocks 16 of the 24 tools.</b>
-          <span data-pass-msg>The other 8 (AI demos and AI tools) need no sign-up. The 16 ask for your name and email once, then open instantly on this browser.</span>
+          <b>Every tool is free. Sign-up is optional.</b>
+          <span data-pass-msg>Some tools offer a one-time sign-up with your name and email so LAOYU can send you updates. You can skip it and open the tool straight away.</span>
         </div>
         <div class="passStat"><span data-pass-state>100% FREE</span></div>
       </div>
+    </div>
+  </section>
+
+  <!-- SMART RESOURCE FINDER (LAOYUTALKS 4.0) -->
+  <section class="section rlSec v4x" id="finder">
+    <div class="wrap stack">
+      <div class="pair"><h2 class="v4h"><span class="en">Smart Resource Finder</span><span class="zh">智能资源查找</span></h2><p class="v4sub"><span class="en">Describe what you want to improve. The finder recommends tools, workflows, an assistant and a guide.</span><span class="zh">描述你想改善的事情，查找器会推荐工具、工作流程、助手和指南。</span></p></div>
+      <div class="card sFinder">
+        <form id="sfForm" role="search" novalidate><input id="sfIn" type="text" maxlength="200" autocomplete="off"><button class="btn orange" type="submit">FIND TOOLS</button></form>
+        <div class="ex" id="sfEx" data-i18n-block></div>
+        <div class="sfOut" id="sfOut" aria-live="polite" hidden data-i18n-block></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED + STARTING POINTS (editorial picks) -->
+  <section class="section rlSec v4x" id="featured">
+    <div class="wrap stack">
+      <div class="pair"><h2 class="v4h"><span class="en">Featured resources</span><span class="zh">精选资源</span></h2><p class="v4sub"><span class="en">LAOYU's picks for the most common shop-floor problems.</span><span class="zh">老鱼针对最常见车间问题的精选。</span></p></div>
+      <div class="rlRow" id="rlFeatured" data-i18n-block></div>
+      <div class="pair"><h2 class="v4h"><span class="en">Popular starting points</span><span class="zh">热门入门工具</span></h2><p class="v4sub"><span class="en">Quick tools most people begin with. Chosen by LAOYU; the site does not track usage.</span><span class="zh">大多数人最先使用的快速工具，由老鱼挑选；本站不追踪使用数据。</span></p></div>
+      <div class="rlRow" id="rlStarters" data-i18n-block></div>
     </div>
   </section>
 
@@ -102,6 +127,7 @@
       <div class="rlBar">
         <div class="rlSearchSmall"><span aria-hidden="true">⌕</span><input id="rlSearch2" type="search" placeholder="Search resources" aria-label="Search resources" autocomplete="off"></div>
         <button type="button" class="rlToggle" id="rlAi" aria-pressed="false">AI-POWERED ONLY</button>
+        <label class="rlSortWrap"><span id="rlSortLbl">Sort</span><select id="rlSort" class="sortSel"></select></label>
       </div>
       <div class="rlFilters">
         <div class="seg" role="group" aria-label="Category"><span class="segLbl">CATEGORY</span><span id="rlCat" data-i18n-block></span></div>
@@ -153,26 +179,29 @@
     <div>
       <img class="lgD" src="assets/laoyu-logo-dark-mode.svg" alt="LAOYU" width="140" height="34">
       <p>Think First. Improve Always. Build with AI.</p>
+      <p class="footPos">Practical AI × Manufacturing × Workplace Productivity</p>
     </div>
     <div>
-      <h4>NAVIGATION</h4>
-      <a href="index.html">Home</a>
-      <a href="about.html">Our Story</a>
+      <h4>PLATFORM</h4>
+      <a href="ai-lab.html">AI Lab</a>
       <a href="resources.html">Resources</a>
+      <a href="automation.html">Automation</a>
+      <a href="learn.html">Learn</a>
+      <a href="case-studies.html">Case Studies</a>
       <a href="ai-tools.html">AI Tools</a>
-      <a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
     </div>
     <div>
-      <h4>RESOURCES</h4>
-      <a href="resources.html#type-template">Templates</a>
-      <a href="resources.html#type-prompts">AI Prompts</a>
-      <a href="resources.html#type-solver">Problem Solvers</a>
-      <a href="resources.html#type-checklist">Checklists</a>
+      <h4>COMPANY</h4>
+      <a href="about.html">About LAOYU</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
     </div>
     <div>
       <h4>CONNECT</h4>
       <a href="https://www.tiktok.com/@laoyu.talks" target="_blank" rel="noopener noreferrer">TikTok @laoyu.talks</a>
-      <a href="contact.html">Email</a>
+      <a href="mailto:laoyutalks@gmail.com">laoyutalks@gmail.com</a>
+      <a href="contact.html">Contact form</a>
     </div>
   </div>
   <div class="wrap copy">
@@ -182,8 +211,8 @@
 </footer>
 
 
-<script src="i18n.js?v=20261122c"></script><script src="script.js?v=20261110b"></script><script src="twin.js?v=20261114b"></script><script src="ux.js?v=20261117bm"></script><script src="resources-data.js?v=20261118c"></script><script src="workflows-data.js?v=20261118b"></script><script src="resources-v2.js?v=20261117bm"></script><script src="owner.js?v=20261103a"></script><script src="upcoming.js?v=20261117bm"></script><script src="email-check.js?v=20261030"></script><script src="chatbot.js?v=20261122a"></script>
+<script src="i18n.js?v=20261204a"></script><script src="script.js?v=20261110b"></script><script src="twin.js?v=20261114b"></script><script src="ux.js?v=20261117bm"></script><script src="resources-data.js?v=20261204a"></script><script src="workflows-data.js?v=20261204a"></script><script src="learn-data.js?v=20261204a"></script><script src="smart-finder.js?v=20261204a"></script><script src="resources-v2.js?v=20261204a"></script><script src="owner.js?v=20261103a"></script><script src="upcoming.js?v=20261117bm"></script><script src="email-check.js?v=20261030"></script><script src="chatbot.js?v=20261122a"></script>
 
-<script src="sidebar.js?v=20261122a"></script>
+<script src="sidebar.js?v=20261204b"></script>
 </body>
 </html>

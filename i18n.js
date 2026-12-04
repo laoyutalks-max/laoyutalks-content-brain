@@ -765,7 +765,37 @@
     "Skip to free tools ↓": "直接看免费工具 ↓",
     "Guided assistants, a prompt checker and step-by-step demos.": "指引式助手、提示词检查和分步演示。",
     "Everything in this section runs on LAOYU's built-in shop-floor rules and sample data. It is not a live AI, and nothing you type is sent anywhere.": "本区内容全部基于老鱼内置的现场规则和示例数据运行，不是实时 AI，你输入的内容也不会被发送到任何地方。",
-    "Try it now": "马上试试"
+    "Try it now": "马上试试",
+
+    /* LAOYUTALKS 4.0 — shared header and footer */
+    "Case Studies": "实战案例",
+    "PLATFORM": "平台",
+    "COMPANY": "公司",
+    "About LAOYU": "关于老鱼",
+    "Contact form": "联系表单",
+    "Practical AI × Manufacturing × Workplace Productivity": "实用 AI × 制造 × 职场效率",
+    "Skip to content": "跳到正文",
+    /* 4.0 page titles */
+    "Case Studies | LAOYUTALKS": "实战案例 | LAOYUTALKS",
+    "ASK LAOYU AI Lab | LAOYUTALKS": "问老鱼 AI 实验室 | LAOYUTALKS",
+    "Learning Centre | LAOYUTALKS": "学习中心 | LAOYUTALKS",
+    "About LAOYU | LAOYUTALKS": "关于老鱼 | LAOYUTALKS",
+    /* 4.0 AI Lab */
+    "Four specialist assistants for manufacturing, quality, management and data questions. Pick one, ask a question and get a structured answer you can act on.": "四位专业助手，解答制造、质量、管理和数据问题。选择一位助手提问，就能得到可直接行动的结构化回答。",
+    /* 4.0 Automation Lab */
+    "Practical automation for manufacturing and office teams, built with tools most teams already have: Google Sheets, Forms, Apps Script, AppSheet, Make.com and AI.": "面向制造与办公团队的实用自动化，使用大多数团队已有的工具：Google 表格、表单、Apps Script、AppSheet、Make.com 和 AI。",
+    "Decision": "判断",
+    "Below 90%? Flag it": "低于 90%？标出来",
+    "Annual manual hours = number of tasks × minutes per task ÷ 60 × periods per year (240 working days, 48 weeks or 12 months).": "每年手工工时 = 任务数量 × 每个任务分钟数 ÷ 60 × 每年周期数（240 个工作日、48 周或 12 个月）。",
+    "Estimated hours saved = annual manual hours × estimated automation time savings.": "预计节省工时 = 每年手工工时 × 预计自动化节省的时间比例。",
+    "Guides and short videos, including your first automation step by step.": "指南和短视频，包括分步完成你的第一个自动化。",
+    "Open the learning centre →": "打开学习中心 →",
+    "Ask manufacturing, quality, management and data questions.": "提问制造、质量、管理和数据方面的问题。",
+    /* 4.0 Resources Hub */
+    "RESOURCES HUB": "资源中心",
+    "Every tool is free. Sign-up is optional.": "所有工具免费，注册可选。",
+    "Some tools offer a one-time sign-up with your name and email so LAOYU can send you updates. You can skip it and open the tool straight away.": "部分工具提供一次性注册（姓名和邮箱），方便老鱼给你发送更新。你可以跳过，直接打开工具。",
+    "FIND TOOLS": "查找工具"
   };
 
   /* Headings/lines built from several pieces: matched on the whole

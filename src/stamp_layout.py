@@ -11,13 +11,12 @@ class "legacy", which switches on the legacy skin in shell3.css.
 import glob, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHELL_V = "20261117c"     # bump when shell3.css changes
-SIDEBAR_V = "20261117c"   # bump when sidebar.js changes
+SHELL_V = "20261204v5"     # bump when shell3.css changes
+SIDEBAR_V = "20261204b"   # bump when sidebar.js changes
 
-# Menu items. Learn and AI Lab point at homepage sections until their own pages exist.
-NAV = [("index.html", "Home"), ("learn.html", "Learn"), ("resources.html", "Resources"),
-       ("ai-lab.html", "AI Lab"),
-       ("automation.html", "Automation"), ("about.html", "Our Story")]
+# Menu items (LAOYUTALKS 4.0): six sections. About, Contact and social links live in the footer.
+NAV = [("index.html", "Home"), ("ai-lab.html", "AI Lab"), ("resources.html", "Resources"),
+       ("automation.html", "Automation"), ("learn.html", "Learn"), ("case-studies.html", "Case Studies")]
 
 THEME = ('<script>try{if(localStorage.getItem("laoyuTheme")!=="dark")document.documentElement.setAttribute("data-theme","light")}'
          'catch(e){document.documentElement.setAttribute("data-theme","light")}</script>')
@@ -27,27 +26,29 @@ FOOTER = """<footer class="footer on-navy">
     <div>
       <img class="lgD" src="assets/laoyu-logo-dark-mode.svg" alt="LAOYU" width="140" height="34">
       <p>Think First. Improve Always. Build with AI.</p>
+      <p class="footPos">Practical AI × Manufacturing × Workplace Productivity</p>
     </div>
     <div>
-      <h4>NAVIGATION</h4>
-      <a href="index.html">Home</a>
-      <a href="laoyutalks.html">LAOYUTALKS</a>
-      <a href="about.html">Our Story</a>
+      <h4>PLATFORM</h4>
+      <a href="ai-lab.html">AI Lab</a>
       <a href="resources.html">Resources</a>
+      <a href="automation.html">Automation</a>
+      <a href="learn.html">Learn</a>
+      <a href="case-studies.html">Case Studies</a>
       <a href="ai-tools.html">AI Tools</a>
-      <a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
     </div>
     <div>
-      <h4>RESOURCES</h4>
-      <a href="resources.html#type-template">Templates</a>
-      <a href="resources.html#type-prompts">AI Prompts</a>
-      <a href="resources.html#type-solver">Problem Solvers</a>
-      <a href="resources.html#type-checklist">Checklists</a>
+      <h4>COMPANY</h4>
+      <a href="about.html">About LAOYU</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
     </div>
     <div>
       <h4>CONNECT</h4>
       <a href="https://www.tiktok.com/@laoyu.talks" target="_blank" rel="noopener noreferrer">TikTok @laoyu.talks</a>
-      <a href="contact.html">Email</a>
+      <a href="mailto:laoyutalks@gmail.com">laoyutalks@gmail.com</a>
+      <a href="contact.html">Contact form</a>
     </div>
   </div>
   <div class="wrap copy">

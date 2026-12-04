@@ -15,15 +15,15 @@
   <link rel="icon" type="image/png" href="assets/favicon-64.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="sidebar.css?v=20261114u"><link rel="stylesheet" href="shell3.css?v=20261118c"><link rel="stylesheet" href="v3.css?v=20261122b">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="sidebar.css?v=20261114u"><link rel="stylesheet" href="shell3.css?v=20261204v5"><link rel="stylesheet" href="v3.css?v=20261204a"><link rel="stylesheet" href="v4.css?v=20261204b">
 <script>try{if(localStorage.getItem("laoyuTheme")!=="dark")document.documentElement.setAttribute("data-theme","light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script></head>
 <body>
 
 <header class="nav on-navy">
   <div class="wrap navin">
     <a href="index.html"><img class="logo" src="assets/laoyu-logo-dark-mode.svg" alt="LAOYU" width="150" height="56"></a>
-    <nav class="links" aria-label="Main"><a href="index.html">Home</a><a href="learn.html">Learn</a><a href="resources.html">Resources</a><a href="ai-lab.html">AI Lab</a><a href="automation.html">Automation</a><a href="about.html">Our Story</a></nav>
+    <nav class="links" aria-label="Main"><a href="index.html">Home</a><a href="ai-lab.html">AI Lab</a><a href="resources.html">Resources</a><a href="automation.html">Automation</a><a href="learn.html">Learn</a><a href="case-studies.html">Case Studies</a></nav>
   </div>
 </header>
 
@@ -35,7 +35,7 @@
       <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Automation Lab</span></nav>
       <div class="eyebrow">Automation Lab</div>
       <h1>Eliminate repetitive work. Build smarter workflows.</h1>
-      <p class="lede">Practical automation for manufacturing and office teams, built with tools most teams already have: Google Sheets, Forms, Apps Script, AppSheet and AI.</p>
+      <p class="lede">Practical automation for manufacturing and office teams, built with tools most teams already have: Google Sheets, Forms, Apps Script, AppSheet, Make.com and AI.</p>
       <div class="actions">
         <a class="btn pri" href="#advisor">Find My Automation Opportunity</a>
         <a class="btn" href="#library">Explore Automation Library</a>
@@ -44,9 +44,10 @@
     <figure class="heroFlow" aria-label="Example workflow: daily production report">
       <figcaption>How every workflow is built</figcaption>
       <ol class="flowV">
-        <li><small>Input</small><b>Shift numbers</b></li>
         <li><small>Trigger</small><b>Every morning, 06:30</b></li>
+        <li><small>Input</small><b>Shift numbers</b></li>
         <li><small>Process</small><b>Summarise by line</b></li>
+        <li><small>Decision</small><b>Below 90%? Flag it</b></li>
         <li><small>Automation</small><b>Apps Script</b></li>
         <li><small>Output</small><b>Report in every manager's inbox</b></li>
       </ol>
@@ -125,8 +126,8 @@
     <details class="roiHow">
       <summary>How this is calculated</summary>
       <ul class="labList">
-        <li>Annual manual hours = employees × hours per week × working weeks.</li>
-        <li>Estimated hours saved = annual manual hours × automation efficiency.</li>
+        <li>Annual manual hours = number of tasks × minutes per task ÷ 60 × periods per year (240 working days, 48 weeks or 12 months).</li>
+        <li>Estimated hours saved = annual manual hours × estimated automation time savings.</li>
         <li>Remaining manual hours = annual manual hours − hours saved.</li>
         <li>Estimated labour value saved = hours saved × hourly labour cost.</li>
         <li>Productivity improvement = annual manual hours ÷ remaining hours − 1: the same work done in fewer hours means more output per hour on this task.</li>
@@ -138,7 +139,7 @@
 <section class="sec alt" id="cases">
   <div class="wrap">
     <div id="csList">
-      <div class="secHead"><div><h2>Real-world case studies</h2><p>Six manufacturing examples, from the manual process to the automation, with what to expect and what was learned.</p></div></div>
+      <div class="secHead"><div><h2>Real-world case studies</h2><p class="pair"><span class="en">Six manufacturing examples, from the manual process to the automation, with what to expect and what was learned. More in the <a href="case-studies.html">case study gallery</a>.</span><span class="zh">六个制造业示例，从手工流程到自动化，包括预期效果和经验总结。更多内容见<a href="case-studies.html">实战案例库</a>。</span></p></div></div>
       <p class="notice" id="csNote" data-i18n-block></p>
       <div class="grid3" id="csGrid" data-i18n-block></div>
     </div>
@@ -146,16 +147,90 @@
   </div>
 </section>
 
+<section class="sec" id="guides">
+  <div class="wrap pair">
+    <div class="secHead"><div><h2><span class="en">Implementation guides</span><span class="zh">实施指南</span></h2><p><span class="en">Step-by-step instructions for each kind of automation. Open one, follow the steps on a copy of your data.</span><span class="zh">每类自动化的分步说明。打开一份，在数据副本上按步骤操作。</span></p></div></div>
+    <div class="guideGrid">
+      <details id="guide-sheets"><summary><span class="en">Google Sheets automation</span><span class="zh">Google 表格自动化</span></summary>
+        <p><span class="en">Formulas, validation and conditional formatting do most of the work without any code.</span><span class="zh">公式、数据验证和条件格式无需代码即可完成大部分工作。</span></p>
+        <ol>
+          <li><span class="en">Put the raw data in one tab, one row per record, and never type in it by hand afterwards.</span><span class="zh">原始数据放在一个分页，每条记录一行，之后不要手工改动。</span></li>
+          <li><span class="en">Add drop-downs (Data → Data validation) for lines, causes and status so entries match.</span><span class="zh">为产线、原因和状态添加下拉菜单（数据 → 数据验证），让输入保持一致。</span></li>
+          <li><span class="en">Build a Summary tab with SUMIFS, COUNTIFS or QUERY that reads the raw tab.</span><span class="zh">用 SUMIFS、COUNTIFS 或 QUERY 建一个读取原始数据的汇总页。</span></li>
+          <li><span class="en">Use conditional formatting to colour anything off target.</span><span class="zh">用条件格式把未达标的数据标上颜色。</span></li>
+          <li><span class="en">Share the summary as view-only; keep editing rights for the data tab small.</span><span class="zh">汇总页以只读方式共享；数据页的编辑权限尽量少给。</span></li>
+        </ol>
+        <p><a class="lk" href="#wf-sheets"><span class="en">See the Sheets workflow →</span><span class="zh">查看表格工作流程 →</span></a></p>
+      </details>
+      <details id="guide-script"><summary><span class="en">Google Apps Script</span><span class="zh">Google Apps Script</span></summary>
+        <p><span class="en">Small scripts send emails, build reports and move data on a schedule or when a form is submitted.</span><span class="zh">小脚本可以按计划或在提交表单时发送邮件、生成报告和搬运数据。</span></p>
+        <ol>
+          <li><span class="en">Make a copy of the sheet and work only on the copy until the script is proven.</span><span class="zh">复制一份表格，脚本验证前只在副本上操作。</span></li>
+          <li><span class="en">Open Extensions → Apps Script, paste a library template and read every line.</span><span class="zh">打开“扩展程序 → Apps Script”，粘贴资源库模板，并逐行阅读。</span></li>
+          <li><span class="en">Change the settings at the top (sheet names, email addresses) and run it once to grant access.</span><span class="zh">修改顶部的设置（表格名称、邮箱地址），运行一次以授权。</span></li>
+          <li><span class="en">Add a trigger (clock icon): time-driven for reports, on form submit for requests.</span><span class="zh">添加触发器（时钟图标）：报告用定时触发，申请用表单提交触发。</span></li>
+          <li><span class="en">Check Executions for errors for the first week, and name who maintains it.</span><span class="zh">第一周查看“执行记录”中的错误，并指定维护人。</span></li>
+        </ol>
+        <p><a class="lk" href="#build-code"><span class="en">See the script templates →</span><span class="zh">查看脚本模板 →</span></a></p>
+      </details>
+      <details id="guide-appsheet"><summary><span class="en">AppSheet</span><span class="zh">AppSheet</span></summary>
+        <p><span class="en">Turn a Google Sheet into a phone app for audits, checklists and requests, without code.</span><span class="zh">无需代码，把 Google 表格变成用于稽核、点检和申请的手机应用。</span></p>
+        <ol>
+          <li><span class="en">Design the sheet first: one tab per thing (audits, findings, areas) with clear column names.</span><span class="zh">先设计表格：每类对象一个分页（稽核、问题、区域），列名清楚。</span></li>
+          <li><span class="en">In the sheet, choose Extensions → AppSheet → Create an app.</span><span class="zh">在表格中选择“扩展程序 → AppSheet → 创建应用”。</span></li>
+          <li><span class="en">Set column types: photo, date, enum (drop-down), ref (link to another tab).</span><span class="zh">设置列类型：照片、日期、枚举（下拉）、引用（关联其他分页）。</span></li>
+          <li><span class="en">Add a bot that emails the owner when a finding is added or becomes overdue.</span><span class="zh">添加机器人：新增问题或问题逾期时邮件通知负责人。</span></li>
+          <li><span class="en">Test with one user for a week before sharing with the team.</span><span class="zh">先让一位用户试用一周，再分享给团队。</span></li>
+        </ol>
+        <p><a class="lk" href="#wf-appsheet-6s"><span class="en">See the 6S audit workflow →</span><span class="zh">查看 6S 稽核工作流程 →</span></a></p>
+      </details>
+      <details id="guide-make"><summary><span class="en">Make.com</span><span class="zh">Make.com</span></summary>
+        <p><span class="en">Connect apps visually: when something happens in one app, do something in another.</span><span class="zh">以可视化方式连接应用：一个应用中发生某事时，在另一个应用中执行操作。</span></p>
+        <ol>
+          <li><span class="en">Write the flow on paper: trigger, filter, actions.</span><span class="zh">先在纸上写下流程：触发、筛选、动作。</span></li>
+          <li><span class="en">Create a scenario and add the trigger module (for example Google Sheets 'Watch new rows').</span><span class="zh">新建场景，添加触发模块（如 Google Sheets“Watch new rows”）。</span></li>
+          <li><span class="en">Add a filter so only the rows that matter continue.</span><span class="zh">添加筛选器，只让需要处理的行继续。</span></li>
+          <li><span class="en">Add the action modules (chat message, email, new row) and map the fields.</span><span class="zh">添加动作模块（聊天消息、邮件、新增行）并映射字段。</span></li>
+          <li><span class="en">Run once with test data, check the operations count against your plan, then schedule it.</span><span class="zh">先用测试数据运行一次，核对操作次数是否在套餐范围内，再设置定时运行。</span></li>
+        </ol>
+        <p><a class="lk" href="#wf-make-alerts"><span class="en">See the Make.com workflow →</span><span class="zh">查看 Make.com 工作流程 →</span></a></p>
+      </details>
+      <details id="guide-ai"><summary><span class="en">AI-powered automation</span><span class="zh">AI 驱动的自动化</span></summary>
+        <p><span class="en">Use AI for the reading and writing steps (summaries, classification, drafts), and keep a person on the decision.</span><span class="zh">让 AI 负责阅读和写作步骤（摘要、分类、草稿），决策仍由人来做。</span></p>
+        <ol>
+          <li><span class="en">Pick a step that is text-heavy and low-risk: meeting notes, email drafts, sorting requests.</span><span class="zh">挑一个文字多、风险低的步骤：会议纪要、邮件草稿、申请分类。</span></li>
+          <li><span class="en">Write a fixed prompt that asks for a fixed format (a table or JSON).</span><span class="zh">写一个固定提示词，要求固定格式的输出（表格或 JSON）。</span></li>
+          <li><span class="en">Test it on 20 real examples and note where it is wrong.</span><span class="zh">用 20 个真实例子测试，记录出错的地方。</span></li>
+          <li><span class="en">Keep a human check before anything is sent or decided.</span><span class="zh">发送或决定之前，保留人工检查。</span></li>
+          <li><span class="en">Never send confidential or personal data to an AI tool your company has not approved.</span><span class="zh">不要把机密或个人数据发送给公司未批准的 AI 工具。</span></li>
+        </ol>
+        <p><a class="lk" href="#wf-make-ai-triage"><span class="en">See the AI triage workflow →</span><span class="zh">查看 AI 分拣工作流程 →</span></a></p>
+      </details>
+      <details id="guide-rollout"><summary><span class="en">Rolling out a workflow safely</span><span class="zh">安全地推广工作流程</span></summary>
+        <p><span class="en">Most automations fail on adoption, not on technology. Plan the change as well as the build.</span><span class="zh">大多数自动化失败在推广，而不是技术。既要规划搭建，也要规划变革。</span></p>
+        <ol>
+          <li><span class="en">Measure the 'before' for two weeks: time spent, errors, delays.</span><span class="zh">用两周测量“改善前”：耗时、错误、延误。</span></li>
+          <li><span class="en">Pilot with one team that wants it, alongside the old way.</span><span class="zh">选一个愿意尝试的团队试点，与旧方式并行。</span></li>
+          <li><span class="en">Write a one-page how-to and who to call when it breaks.</span><span class="zh">写一页使用说明，以及出问题时找谁。</span></li>
+          <li><span class="en">Compare with the baseline, fix the gaps, then roll out team by team.</span><span class="zh">与基线对比，补上缺口，再逐个团队推广。</span></li>
+          <li><span class="en">Review it every quarter: is it still used, still right, still owned?</span><span class="zh">每季度回顾：还在用吗？还正确吗？还有人负责吗？</span></li>
+        </ol>
+        <p><a class="lk" href="#roi"><span class="en">Estimate the savings first →</span><span class="zh">先估算节省 →</span></a></p>
+      </details>
+    </div>
+  </div>
+</section>
+
 <section class="sec" id="learning">
   <div class="wrap">
     <div class="secHead"><div><h2>Learning resources</h2><p>Keep going with the rest of LAOYUTALKS.</p></div></div>
     <div class="grid3 learnGrid">
-      <a class="card wfCard" href="learn.html"><h3>Learn</h3><p>Short videos on practical AI and automation, each paired with a tool.</p><span class="go">Watch the lessons →</span></a>
+      <a class="card wfCard" href="learn.html#guide-first-automation"><h3>Learn</h3><p>Guides and short videos, including your first automation step by step.</p><span class="go">Open the learning centre →</span></a>
       <a class="card wfCard" href="resources.html"><h3>Resources library</h3><p>Templates, calculators, checklists and problem solvers for the shop floor.</p><span class="go">Browse resources →</span></a>
       <a class="card wfCard" href="#build-code"><h3>Apps Script templates</h3><p>Five ready-to-paste scripts for reports, reminders, documents and approvals.</p><span class="go">See the scripts →</span></a>
       <a class="card wfCard" href="production-kpi-dashboard.html"><h3>Production KPI dashboard</h3><p>An Excel dashboard template for daily output, scrap and downtime.</p><span class="go">Get the template →</span></a>
       <a class="card wfCard" href="ai-prompt-pack.html"><h3>AI prompt pack</h3><p>Tested prompts for reports, emails, root cause and meetings.</p><span class="go">Open the prompt pack →</span></a>
-      <a class="card wfCard" href="ai-lab.html"><h3>AI Lab</h3><p>Ask manufacturing, quality and management questions.</p><span class="go">Open the AI Lab →</span></a>
+      <a class="card wfCard" href="ai-lab.html"><h3>AI Lab</h3><p>Ask manufacturing, quality, management and data questions.</p><span class="go">Open the AI Lab →</span></a>
     </div>
   </div>
 </section>
@@ -197,26 +272,29 @@
     <div>
       <img class="lgD" src="assets/laoyu-logo-dark-mode.svg" alt="LAOYU" width="140" height="34">
       <p>Think First. Improve Always. Build with AI.</p>
+      <p class="footPos">Practical AI × Manufacturing × Workplace Productivity</p>
     </div>
     <div>
-      <h4>NAVIGATION</h4>
-      <a href="index.html">Home</a>
-      <a href="about.html">Our Story</a>
+      <h4>PLATFORM</h4>
+      <a href="ai-lab.html">AI Lab</a>
       <a href="resources.html">Resources</a>
+      <a href="automation.html">Automation</a>
+      <a href="learn.html">Learn</a>
+      <a href="case-studies.html">Case Studies</a>
       <a href="ai-tools.html">AI Tools</a>
-      <a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
     </div>
     <div>
-      <h4>RESOURCES</h4>
-      <a href="resources.html#type-template">Templates</a>
-      <a href="resources.html#type-prompts">AI Prompts</a>
-      <a href="resources.html#type-solver">Problem Solvers</a>
-      <a href="resources.html#type-checklist">Checklists</a>
+      <h4>COMPANY</h4>
+      <a href="about.html">About LAOYU</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
     </div>
     <div>
       <h4>CONNECT</h4>
       <a href="https://www.tiktok.com/@laoyu.talks" target="_blank" rel="noopener noreferrer">TikTok @laoyu.talks</a>
-      <a href="contact.html">Email</a>
+      <a href="mailto:laoyutalks@gmail.com">laoyutalks@gmail.com</a>
+      <a href="contact.html">Contact form</a>
     </div>
   </div>
   <div class="wrap copy">
@@ -225,16 +303,16 @@
   </div>
 </footer>
 
-<script src="i18n.js?v=20261122c"></script>
+<script src="i18n.js?v=20261204a"></script>
 <script src="v3.js?v=20261117bm"></script>
-<script src="resources-data.js?v=20261118c"></script>
-<script src="workflows-data.js?v=20261118b"></script>
+<script src="resources-data.js?v=20261204a"></script>
+<script src="workflows-data.js?v=20261204a"></script>
 <script src="automation.js?v=20261118j"></script>
-<script src="auto-builder.js?v=20261118g"></script>
-<script src="auto-roi.js?v=20261118g"></script>
-<script src="auto-advisor.js?v=20261118g"></script>
-<script src="auto-cases.js?v=20261118k"></script>
+<script src="auto-builder.js?v=20261204a"></script>
+<script src="auto-roi.js?v=20261204a"></script>
+<script src="auto-advisor.js?v=20261204a"></script>
+<script src="auto-cases.js?v=20261204b"></script>
 <script src="chatbot.js?v=20261122a"></script>
-<script src="sidebar.js?v=20261122a"></script>
+<script src="sidebar.js?v=20261204b"></script>
 </body>
 </html>

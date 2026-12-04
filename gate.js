@@ -18,14 +18,14 @@
   function zh() { return document.documentElement.getAttribute("data-lang") === "zh"; }
 
   var T = {
-    title: ["Get it free", "免费领取"],
-    sub: ["Leave your name and email and it opens right here. One step, no payment.", "留下姓名和邮箱，马上在这里打开。只需一步，完全免费。"],
+    title: ["Get updates from LAOYU", "订阅老鱼的更新"],
+    sub: ["Leave your name and email to hear about new free tools, or skip this and open the tool now.", "留下姓名和邮箱，第一时间收到新的免费工具；也可以跳过，直接打开工具。"],
     name: ["Your name", "你的名字"],
     email: ["Work or personal email", "工作或个人邮箱"],
     role: ["Your role (optional)", "你的职位（选填）"],
     roles: [["Supervisor / Team lead", "主管 / 组长"], ["Engineer", "工程师"], ["Manager", "经理"], ["Planner / QA / other", "计划 / 质量 / 其他"]],
     updates: ["Email me when LAOYU releases a new free resource", "有新的免费资源时通知我"],
-    btn: ["UNLOCK NOW →", "立即解锁 →"],
+    btn: ["SIGN UP AND OPEN →", "注册并打开 →"],
     privacy: ["Your details are only used for LAOYU resources and updates. No spam, unsubscribe any time. ", "你的信息只用于老鱼的资源与更新。不发垃圾邮件，可随时退订。"],
     privacyLink: ["Privacy policy", "隐私政策"],
     badEmail: ["Please enter a valid email address.", "请输入有效的邮箱地址。"],
@@ -39,7 +39,9 @@
     back: ["Welcome back, {name}", "欢迎回来，{name}"],
     backSub: ["You already signed up. Unlock this one with {email}.", "你已经注册过了。用 {email} 一键解锁这份资源。"],
     oneClick: ["UNLOCK WITH ONE CLICK →", "一键解锁 →"],
-    notMe: ["Use a different email", "使用其他邮箱"]
+    notMe: ["Use a different email", "使用其他邮箱"],
+    skip: ["Skip and open the tool", "跳过，直接打开工具"],
+    skipNote: ["Sign-up is optional. Every tool is free either way.", "注册是可选的，无论是否注册，所有工具都免费。"]
   };
   function t(k) { var I = window.LAOYU_I18N; return I && I.pick ? I.pick(T[k][0], T[k][1]) : T[k][zh() ? 1 : 0]; } /* EN+中: both, see i18n.js */
 
@@ -93,6 +95,13 @@
     document.documentElement.classList.add("isUnlocked");
   }
 
+  /* LAOYUTALKS 4.0: sign-up is optional. Skipping opens the tool and records nothing;
+     it is remembered for this browser tab only, so the offer shows again next visit. */
+  var SKEY = "laoyuGateSkip";
+  function skipped() { try { return sessionStorage.getItem(SKEY) === "1"; } catch (e) { return false; } }
+  function skip(gate) { try { sessionStorage.setItem(SKEY, "1"); } catch (e) {} open(gate); }
+  function skipHtml() { return '<p class="gatePriv"><button type="button" class="gateSwap" data-skip>' + t("skip") + "</button> · " + t("skipNote") + "</p>"; }
+
   function unlock(gate, res, p, quiet) {
     send({
       type: "lead",
@@ -121,9 +130,10 @@
           "<h2>" + esc(t("back").split("{name}").join(p.name)) + "</h2>" +
           "<p>" + esc(t("backSub")).split("{email}").join("<b>" + esc(p.email) + "</b>") + "</p>" +
           '<button type="button" class="btn orange" data-one>' + t("oneClick") + "</button> " +
-          '<button type="button" class="gateSwap" data-swap>' + t("notMe") + "</button>" +
+          '<button type="button" class="gateSwap" data-swap>' + t("notMe") + "</button>" + skipHtml() +
           '<p class="gatePriv">' + t("privacy") + '<a href="privacy.html">' + t("privacyLink") + "</a></p>" +
         "</div>";
+      gate.querySelector("[data-skip]").addEventListener("click", function () { skip(gate); });
       gate.querySelector("[data-one]").addEventListener("click", function () { unlock(gate, res, p); });
       gate.querySelector("[data-swap]").addEventListener("click", function () { full = true; render(gate); var n = gate.querySelector("#gName"); if (n) n.focus(); });
       return;
@@ -142,9 +152,10 @@
         "</div>" +
         '<label class="gateCheck" for="gUpd"><input id="gUpd" type="checkbox"> ' + t("updates") + "</label>" +
         '<p class="gateErr" role="alert" hidden></p>' +
-        '<button type="submit" class="btn orange">' + t("btn") + "</button>" +
+        '<button type="submit" class="btn orange">' + t("btn") + "</button>" + skipHtml() +
         '<p class="gatePriv">' + t("privacy") + '<a href="privacy.html">' + t("privacyLink") + "</a></p>" +
       "</form>";
+    gate.querySelector("[data-skip]").addEventListener("click", function () { skip(gate); });
 
     gate.querySelector("form").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -183,7 +194,7 @@
     var gate = document.querySelector(".gate");
     if (!gate) return;
     var res = gate.getAttribute("data-resource");
-    if (unlocked()[res]) { open(gate); return; }
+    if (unlocked()[res] || skipped()) { open(gate); return; }
     // One sign-up unlocks every tool: a visitor who already signed up gets straight in
     var p = profile();
     if (p && p.email) { unlock(gate, res, p, true); return; }

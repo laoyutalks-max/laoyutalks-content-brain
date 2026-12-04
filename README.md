@@ -12,3 +12,5 @@ Live: https://laoyutalks-max.github.io/laoyutalks-content-brain/
 - Never commit keys, owner keys or real company data.
 
 - Full 3.0 notes (architecture, common tasks, deployment, known limits): `docs/LAOYUTALKS-3.0.md`.
+- 4.0 notes (new design system, AI Lab, finder, case studies, learning centre, deployment, tests): `docs/LAOYUTALKS-4.0.md`.
+- `v4.css` holds the 4.0 components and loads after `v3.css` (and on Resources).

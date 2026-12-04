@@ -184,8 +184,8 @@ a.card .go { margin-top: auto; padding-top: 4px; font-size: 14px; font-weight: 6
   display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid #24374f; border-radius: 999px;
   background: #0b1626; color: #e8eef5; font-weight: 600; font-size: 14px; cursor: pointer; box-shadow: var(--shadow);
 }
-.lyLaunch:hover { border-color: #3ddc84; }
-.lyCore { width: 10px; height: 10px; border-radius: 50%; background: #3ddc84; }
+.lyLaunch:hover { border-color: var(--teal); }
+.lyCore { width: 10px; height: 10px; border-radius: 50%; background: var(--teal); }
 .lyCore i { display: none; }
 .lyChat.open .lyLaunch { display: none; }
 .lyPanel {

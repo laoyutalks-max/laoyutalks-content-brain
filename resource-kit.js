@@ -208,7 +208,7 @@
         '<p class="gpProb">' + b(R.problem) + "</p>" +
         '<h3 class="gpH">' + b(["What you get", "你将获得"]) + "</h3>" +
         '<ul class="gpList">' + R.kit.inc.map(function (i) { return "<li>" + b(i) + "</li>"; }).join("") + "</ul>" +
-        '<p class="gpMeta">' + b(["Free · Time needed: " + R.setup[0] + " · One sign-up opens all 16 tools", "免费 · 所需时间：" + R.setup[1] + " · 注册一次，16 个工具全部开放"]) + "</p>" +
+        '<p class="gpMeta">' + b(["Free · Time needed: " + R.setup[0] + " · Sign-up optional", "免费 · 所需时间：" + R.setup[1] + " · 注册可选"]) + "</p>" +
       "</aside>";
     gate.parentNode.insertBefore(row, gate);
     row.appendChild(gate);

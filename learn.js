@@ -1,84 +1,107 @@
 /* =========================================================
-   LAOYUTALKS 3.0 — Learn page
-   Real videos on @laoyu.talks (same list as chatbot.js), grouped
-   by topic, each paired with a free tool where one fits.
-   Topic grouping is editorial, by video subject.
-   Shareable links: learn.html#topic-people
-   To add a video: add one row to VIDEOS.
+   LAOYUTALKS 4.0 — Learning centre (learn.html)
+   Guides and videos from learn-data.js, in seven categories,
+   with category, difficulty and format filters. A guide opens
+   on this page; a video opens on TikTok.
+   Shareable links: learn.html#cat-excel, learn.html#guide-<id>,
+   and the 3.0 links learn.html#topic-<ai|mfg|people|mindset>.
    ========================================================= */
 (function () {
   "use strict";
-  var D = window.LAOYU_DATA || { resources: [] };
+  var D = window.LAOYU_DATA || { resources: [], levels: {} };
+  var G = window.LAOYU_LEARN;
+  if (!G) return;
   function zh() { return document.documentElement.getAttribute("data-lang") === "zh"; }
-  function biPick(en, cn) { var I = window.LAOYU_I18N; return I && I.pick ? I.pick(en, cn) : (zh() ? cn : en); } /* EN+中: both, see i18n.js */
-  function L(a) { return a ? biPick(a[0], a[1]) : ""; }
-  function T(en, cn) { return biPick(en, cn); }
+  function T(en, cn) { var I = window.LAOYU_I18N; return I && I.pick ? I.pick(en, cn) : (zh() ? cn : en); }
+  function L(a) { return a ? T(a[0], a[1]) : ""; }
+  function O(en, cn) { return zh() ? cn : en; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function $(id) { return document.getElementById(id); }
   function res(id) { return D.resources.filter(function (r) { return r.id === id; })[0]; }
+  var OLD = { ai: "aimfg", mfg: "mfg", people: "mgmt", mindset: "mgmt" }; /* 3.0 topic links */
 
-  var TOPICS = {
-    ai: ["AI at work", "职场中的 AI"],
-    mfg: ["Manufacturing & data", "制造与数据"],
-    people: ["Leading people", "带团队"],
-    mindset: ["Career & mindset", "职业与心态"]
-  };
-  /* [video id, title, topic, related resource id or ""] */
-  var VIDEOS = [
-    ["7699481900641029397", ["What if AI could do more than answer questions?", "如果 AI 不只是回答问题？"], "ai", "wf-ai-email"],
-    ["7697773201727737108", ["Still spending hours turning lab data into reports?", "还在花几个小时把实验数据做成报告？"], "ai", "wf-production-report"],
-    ["7697574703711653140", ["Your production line is running. But is it productive?", "生产线在运转，但真的有效率吗？"], "mfg", "oee-loss-calculator"],
-    ["7697970844294991124", ["You can have ten dashboards and still miss the real problem", "十个仪表板，也可能错过真正的问题"], "mfg", "production-kpi-dashboard"],
-    ["7697787843640429844", ["Three samples, three records, too many checks", "三个样品、三份记录、太多检查"], "mfg", "wf-doc-generation"],
-    ["7700187298062781716", ["Same mistake again?", "又犯同样的错误？"], "people", "repeated-mistake-worksheet"],
-    ["7681167224157179157", ["Your best employee still works… but no longer cares?", "最好的员工还在工作，却已不在乎？"], "people", "checklist-quiet-quitting"],
-    ["7682751500170513684", ["Your best employee suddenly stopped giving ideas", "最好的员工突然不再提想法"], "people", "difficult-conversation"],
-    ["7699102838835711253", ["A department can be busy every day and still fail its business objectives", "部门每天都很忙，却仍可能达不成业务目标"], "people", "weekly-action-tracker"],
-    ["7698852824586669333", ["Your best employee may not be your best leader", "最好的员工不一定是最好的领导"], "people", "skills-matrix"],
-    ["7697988772431957254", ["A good team makes work easier", "好团队让工作更轻松"], "people", ""],
-    ["7693410922819325204", ["The higher you go, the fewer people you can talk to honestly", "职位越高，能坦诚交流的人越少"], "people", ""],
-    ["7698310964525026580", ["Success isn't only how hard you work, but how deeply you think", "成功不只看多努力，更看想得多深"], "mindset", "decision-matrix"],
-    ["7698229823495294229", ["If your position disappeared tomorrow, what skills would you take with you?", "如果你的职位明天消失，你能带走哪些能力？"], "mindset", ""],
-    ["7698899592061996308", ["Doing what you're unwilling to do is called change", "去做你不愿做的事，才叫改变"], "mindset", ""],
-    ["7683467041931562261", ["Stop overthinking what people think of you", "别再过度在意别人怎么看你"], "mindset", ""],
-    ["7686723112175553812", ["You can't control everything, only your response", "无法掌控一切，但能掌控你的反应"], "mindset", ""]
-  ];
-  var PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.500v13l11-6.500z"/></svg>';
-  var topic = "all";
+  var S = { cat: "all", level: "all", kind: "all" }, guide = null;
+  var CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  var PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg>';
+  var DOC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h4"/></svg>';
 
-  function render() {
-    $("lnFilter").innerHTML = [["all", ["All topics", "全部话题"]]].concat(Object.keys(TOPICS).map(function (k) { return [k, TOPICS[k]]; }))
-      .map(function (x) {
-        var n = x[0] === "all" ? VIDEOS.length : VIDEOS.filter(function (v) { return v[2] === x[0]; }).length;
-        return '<button type="button" class="labChip" data-topic="' + x[0] + '" aria-pressed="' + (topic === x[0]) + '">' + esc(L(x[1])) + " (" + n + ")</button>";
-      }).join("");
-    var list = VIDEOS.filter(function (v) { return topic === "all" || v[2] === topic; });
-    $("lnCount").textContent = T(list.length + (list.length === 1 ? " video" : " videos"), list.length + " 个视频");
-    $("lnGrid").innerHTML = list.map(function (v) {
-      var r = v[3] ? res(v[3]) : null;
-      var tool = r
-        ? '<a class="tool" href="' + r.url + '"><small>' + (r.type === "workflow" ? T("Workflow for this problem", "解决这个问题的工作流程") : T("Free tool for this problem", "解决这个问题的免费工具")) + "</small>" + esc(L(r.title)) + " →</a>"
-        : "";
-      return '<div class="card lesson"><a class="vid" href="https://www.tiktok.com/@laoyu.talks/video/' + v[0] + '" target="_blank" rel="noopener noreferrer">' +
-        '<i class="play">' + PLAY + "</i><span><small>" + esc(L(TOPICS[v[2]])) + "</small><b>" + esc(L(v[1])) + "</b><small>" + T("Watch on TikTok ↗", "在 TikTok 观看 ↗") + "</small></span></a>" + tool + "</div>";
-    }).join("");
+  function match(x) {
+    return (S.cat === "all" || x.cat === S.cat) && (S.level === "all" || x.level === S.level) && (S.kind === "all" || x.kind === S.kind);
   }
+  function card(x) {
+    var vid = x.kind === "video", r = x.tool ? res(x.tool) : null;
+    return '<div class="card learnCard">' +
+      '<span class="kind' + (vid ? "" : " g") + '">' + (vid ? PLAY + T("Video", "视频") : DOC + T("Guide", "指南")) + " · " + esc(L(G.cats[x.cat].t)) + "</span>" +
+      '<h3><a href="' + (vid ? x.url : "#guide-" + x.id) + '"' + (vid ? ' target="_blank" rel="noopener noreferrer"' : "") + ' style="color:inherit;text-decoration:none">' + esc(L(x.title)) + "</a></h3>" +
+      (x.desc ? "<p>" + esc(L(x.desc)) + "</p>" : "") +
+      '<span class="tMeta"><span>' + CLOCK + esc(L(x.time)) + "</span><span>" + esc(L(D.levels[x.level])) + "</span></span>" +
+      '<span class="tFoot">' + (vid ? '<a class="lk" href="' + x.url + '" target="_blank" rel="noopener noreferrer">' + T("Watch on TikTok ↗", "在 TikTok 观看 ↗") + "</a>"
+        : '<a class="lk" href="#guide-' + x.id + '">' + T("Read the guide →", "阅读指南 →") + "</a>") +
+        (r ? '<a class="lk" href="' + r.url + '">' + T("Tool: ", "工具：") + esc(L(r.title)) + "</a>" : "") + "</span></div>";
+  }
+  function filters() {
+    var n = function (k) { return G.items.filter(function (x) { return k === "all" || x.cat === k; }).length; };
+    $("lnFilter").innerHTML = [["all", ["All categories", "全部分类"]]].concat(Object.keys(G.cats).map(function (k) { return [k, G.cats[k].t]; }))
+      .map(function (x) { return '<button type="button" class="fChip" data-cat="' + x[0] + '" aria-pressed="' + (S.cat === x[0]) + '">' + esc(L(x[1])) + " (" + n(x[0]) + ")</button>"; }).join("");
+    var opt = function (v, cur, label) { return '<option value="' + v + '"' + (cur === v ? " selected" : "") + ">" + esc(label) + "</option>"; };
+    $("lnSel").innerHTML =
+      '<label for="lnLevel">' + T("Difficulty", "难度") + '</label><select id="lnLevel">' + opt("all", S.level, O("All levels", "全部难度")) +
+        Object.keys(D.levels).map(function (k) { return opt(k, S.level, O(D.levels[k][0], D.levels[k][1])); }).join("") + "</select>" +
+      '<label for="lnKind">' + T("Format", "形式") + '</label><select id="lnKind">' + opt("all", S.kind, O("Guides and videos", "指南和视频")) + opt("guide", S.kind, O("Guides", "指南")) + opt("video", S.kind, O("Videos", "视频")) + "</select>";
+  }
+  function grid() {
+    var list = G.items.filter(match);
+    /* guides first, then videos, newest first within each */
+    list.sort(function (a, b) { return a.kind === b.kind ? (a.date < b.date ? 1 : -1) : a.kind === "guide" ? -1 : 1; });
+    $("lnCount").textContent = T(list.length + (list.length === 1 ? " item" : " items"), list.length + " 项内容");
+    $("lnGrid").innerHTML = list.map(card).join("");
+    var e = $("lnEmpty");
+    e.hidden = !!list.length;
+    e.innerHTML = list.length ? "" : T("Nothing matches these filters yet. ", "暂无符合这些筛选条件的内容。") + '<button type="button" class="tryLink" data-reset>' + T("Clear filters", "清除筛选") + "</button>";
+  }
+  function showGuide() {
+    var box = $("lnGuide"), g = guide && G.guides.filter(function (x) { return x.id === guide; })[0];
+    if (!g) { box.hidden = true; box.innerHTML = ""; return; }
+    var tools = (g.tools || []).map(res).filter(Boolean);
+    box.hidden = false;
+    box.innerHTML = '<div class="guideNav"><span class="kind g">' + DOC + T("Guide", "指南") + " · " + esc(L(G.cats[g.cat].t)) + " · " + esc(L(g.time)) + " · " + esc(L(D.levels[g.level])) + '</span><button type="button" class="btn" data-close>' + T("Close", "关闭") + "</button></div>" +
+      "<h2>" + esc(L(g.title)) + '</h2><p class="intro">' + esc(L(g.intro)) + "</p>" +
+      "<ol>" + g.steps.map(function (s) { return "<li>" + esc(L(s)) + "</li>"; }).join("") + "</ol>" +
+      '<p class="tip"><b>' + T("Tip: ", "提示：") + "</b>" + esc(L(g.tip)) + "</p>" +
+      (tools.length ? '<div class="csFoot"><b>' + T("Use it now:", "马上用起来：") + "</b>" + tools.map(function (r) { return '<a class="lk" href="' + r.url + '">' + esc(L(r.title)) + " →</a>"; }).join("") + "</div>" : "");
+  }
+  function render() { filters(); grid(); showGuide(); }
+  function setHash(h) { try { history.replaceState(null, "", h ? "#" + h : location.pathname); } catch (e) {} }
 
-  function fromHash() {
-    var m = (location.hash || "").match(/^#topic-(\w+)$/);
-    topic = m && TOPICS[m[1]] ? m[1] : "all";
+  function fromHash(scroll) {
+    var h = (location.hash || "").slice(1), m;
+    guide = null;
+    if ((m = h.match(/^guide-([\w-]+)$/)) && G.guides.some(function (g) { return g.id === m[1]; })) guide = m[1];
+    else if ((m = h.match(/^cat-(\w+)$/)) && G.cats[m[1]]) S.cat = m[1];
+    else if ((m = h.match(/^topic-(\w+)$/)) && OLD[m[1]]) S.cat = OLD[m[1]];
     render();
+    if (scroll && guide) { var b = $("lnGuide"); b.scrollIntoView({ block: "start" }); b.focus({ preventScroll: true }); }
   }
 
   document.addEventListener("DOMContentLoaded", function () {
     if (!$("lnGrid")) return;
     $("lnFilter").addEventListener("click", function (e) {
-      var b = e.target.closest("[data-topic]"); if (!b) return;
-      topic = b.dataset.topic; render();
-      try { history.replaceState(null, "", topic === "all" ? location.pathname : "#topic-" + topic); } catch (er) {}
+      var b = e.target.closest("[data-cat]"); if (!b) return;
+      S.cat = b.dataset.cat; setHash(S.cat === "all" ? "" : "cat-" + S.cat); guide = null; render();
     });
-    window.addEventListener("hashchange", fromHash);
+    $("lnSel").addEventListener("change", function (e) {
+      if (e.target.id === "lnLevel") S.level = e.target.value;
+      if (e.target.id === "lnKind") S.kind = e.target.value;
+      grid();
+    });
+    $("lnEmpty").addEventListener("click", function (e) { if (e.target.closest("[data-reset]")) { S = { cat: "all", level: "all", kind: "all" }; setHash(""); render(); } });
+    $("lnGuide").addEventListener("click", function (e) {
+      if (!e.target.closest("[data-close]")) return;
+      var was = guide; guide = null; setHash(S.cat === "all" ? "" : "cat-" + S.cat); showGuide();
+      var a = document.querySelector('#lnGrid a[href="#guide-' + was + '"]'); if (a) a.focus();
+    });
+    window.addEventListener("hashchange", function () { fromHash(true); });
     document.addEventListener("laoyu:lang", render);
-    fromHash();
+    fromHash(true);
   });
 })();
