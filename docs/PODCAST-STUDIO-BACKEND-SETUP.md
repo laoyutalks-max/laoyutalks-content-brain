@@ -7,10 +7,19 @@ GitHub Pages is public static hosting and cannot protect a private creator works
 
 ## Supabase
 1. Create a dedicated Supabase project.
-2. Review and apply supabase/migrations/202612040001_podcast_studio.sql.
+2. Disable public sign-ups in Supabase Auth. Create the one approved owner account through the Supabase dashboard; the frontend requests magic links only for existing accounts.
+3. Review and apply supabase/migrations/202612040001_podcast_studio.sql.
 3. Enable approved sign-in methods and configure redirect URLs for the authenticated creator app.
 4. Configure private storage buckets for audio, video, thumbnails and exports. Do not make buckets public.
 5. Test RLS with two separate user accounts. The initial auth trigger creates one workspace per new user; invitations and shared workspaces require a separately reviewed feature.
+
+## Creator frontend configuration
+The page uses `podcast-studio-config.js` for public browser configuration. Populate only these values after creating the services:
+- `supabaseUrl`: Supabase project URL
+- `supabaseAnonKey`: Supabase publishable/anon key (this is public by design; database RLS and the Worker owner allowlist provide access control)
+- `apiBaseUrl`: deployed Worker API origin, for example `https://your-worker.example.workers.dev`
+
+Never place a Supabase service-role key, voice/video provider key or other privileged secret in this file. It is served to every browser visitor. The page stays locked when any configuration value is missing.
 
 ## Cloudflare Worker
 1. Install Wrangler in your development environment.
