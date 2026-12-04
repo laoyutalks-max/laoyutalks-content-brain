@@ -34,6 +34,7 @@ The Worker validates access tokens through Supabase Auth's /auth/v1/user endpoin
 - GET /api/v1/episodes
 - POST /api/v1/episodes
 - PATCH /api/v1/episodes/:id
+- GET /api/v1/episodes/:id/script
 - PUT /api/v1/episodes/:id/script
 
 All require a valid Supabase access token in the Authorization header.
