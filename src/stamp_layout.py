@@ -11,8 +11,9 @@ class "legacy", which switches on the legacy skin in shell3.css.
 import glob, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHELL_V = "20261204v5"     # bump when shell3.css changes
+SHELL_V = "20261204v6"     # bump when shell3.css changes
 SIDEBAR_V = "20261204b"   # bump when sidebar.js changes
+SITE = "https://laoyutalks-max.github.io/laoyutalks-content-brain/"  # GitHub Pages address, for canonical links
 
 # Menu items (LAOYUTALKS 4.0): six sections. About, Contact and social links live in the footer.
 NAV = [("index.html", "Home"), ("ai-lab.html", "AI Lab"), ("resources.html", "Resources"),
@@ -84,11 +85,14 @@ def stamp(path):
     if not n: notes.append("no theme script")
 
     # shell stylesheet: before v3.css on new pages, otherwise last in <head>
-    s = re.sub(r"<link rel=\"stylesheet\" href=\"shell3\.css\?v=[^\"]*\">", "", s)
+    old_link = r"<link rel=\"stylesheet\" href=\"shell3\.css\?v=[^\"]*\">"
     link = '<link rel="stylesheet" href="shell3.css?v=%s">' % SHELL_V
     if new_style:
+        s = re.sub(old_link, "", s)
         s = re.sub(r"(<link rel=\"stylesheet\" href=\"v3\.css)", lambda m: link + m.group(1), s, count=1)
     else:
+        # the link sits on its own line: remove its line breaks too, or every run adds a blank line
+        s = re.sub(r"\n*" + old_link + r"\n*", "\n", s)
         s = s.replace(THEME, link + "\n" + THEME, 1)
     if "shell3.css" not in s: notes.append("shell3.css not linked")
 
@@ -101,6 +105,19 @@ def stamp(path):
     # footer
     s, n = re.subn(r"<footer class=\"footer[^\"]*\">.*?</footer>", lambda m: FOOTER, s, count=1, flags=re.S)
     if not n: notes.append("no footer")
+
+    # 4.1 accessibility: one visible-on-focus skip link per page, first thing in <body>, aimed at <main id="main">
+    s = re.sub(r"\n?<a class=\"(?:sr|skipLink)\" href=\"#main\">Skip to content</a>", "", s)
+    if "<main" in s:
+        s = re.sub(r"<main(?![^>]*\bid=)([^>]*)>", r'<main id="main"\1>', s, count=1)
+        s, n = re.subn(r"(<body[^>]*>)", r'\1\n<a class="skipLink" href="#main">Skip to content</a>', s, count=1)
+        if not n: notes.append("no <body> for skip link")
+
+    # 4.1 SEO: canonical URL (og:url, else the page's own address) on indexable pages that have none
+    if 'rel="canonical"' not in s and "noindex" not in s and "</title>" in s:
+        m = re.search(r'<meta property="og:url" content="([^"]+)">', s)
+        url = m.group(1) if m else SITE + page
+        s = s.replace("</title>", '</title><link rel="canonical" href="%s">' % url, 1)
 
     # cache-bust the drawer script
     s = re.sub(r"sidebar\.js\?v=[0-9a-z]+", "sidebar.js?v=" + SIDEBAR_V, s)

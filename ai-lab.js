@@ -6,7 +6,7 @@
    Two modes, chosen by ENDPOINT below:
    · ENDPOINT empty  -> PROTOTYPE. Answers come from the built-in
      guidance in this file, matched by keywords. Nothing leaves the
-     browser. Every answer is labelled "Prototype".
+     browser. Every answer is labelled "Demo mode".
    · ENDPOINT set    -> LIVE. Questions go to the LAOYU server proxy
      (server/ai-lab-worker), which holds the AI key and the system
      instructions. No key is ever in this file.
@@ -378,8 +378,8 @@
     if (!best) {
       var a = asst(aid);
       return { matched: false,
-        summary: T("This prototype only covers a few common topics for this assistant, and your question did not match one. Try one of the suggested questions, or rephrase with a key word such as those below.",
-                   "这个原型只覆盖该助手的几个常见话题，你的问题没有匹配到。可以试试推荐问题，或用下面的关键词换个说法。"),
+        summary: T("Demo mode only covers a few common topics for this assistant, and your question did not match one. Try one of the suggested questions, or rephrase with a key word such as those below.",
+                   "演示模式只覆盖该助手的几个常见话题，你的问题没有匹配到。可以试试推荐问题，或用下面的关键词换个说法。"),
         steps: a.ask.map(function (x) { return L(x); }), checks: [], cautions: [], related: a.tools };
     }
     function pick(list) { return (list || []).map(L); }
@@ -452,12 +452,12 @@
   function renderMode() {
     $("labMode").innerHTML = live()
       ? '<span class="chip g">' + T("Live AI", "实时 AI") + "</span> " + T("Answers are written by an AI model through the LAOYU server. Check them before acting.", "回答由 AI 模型通过 LAOYU 服务器生成，行动前请核实。")
-      : '<span class="chip a">' + T("Prototype", "原型") + "</span> " + T("This is a prototype. Answers come from built-in guidance for common topics, not from a live AI. Nothing you type leaves your browser.", "这是原型版本。回答来自常见话题的内置指引，不是实时 AI。你输入的内容不会离开你的浏览器。");
+      : '<span class="chip a">' + T("Demo mode", "演示模式") + "</span> " + T("Answers come from built-in guidance written by LAOYU for common topics, not from a live AI. Nothing you type leaves your browser.", "回答来自老鱼为常见话题编写的内置指引，不是实时 AI。你输入的内容不会离开你的浏览器。");
     var how = live()
       ? [T("Your question and this conversation are sent to the LAOYU server, which forwards them to the AI provider (Anthropic) to write the answer.", "你的问题和本次对话会发送到 LAOYU 服务器，再转给 AI 服务商（Anthropic）生成回答。"),
          T("LAOYU does not store your questions. Your chat history is saved only in this browser, and you can delete it at any time.", "LAOYU 不保存你的问题。聊天记录只保存在本浏览器中，可随时删除。"),
          T("There is a limit on how many questions can be asked per minute to keep the service fair.", "为保证公平使用，每分钟可提问的次数有限制。")]
-      : [T("In this prototype, answers are matched from fixed guidance written by LAOYU. No AI model is used.", "在原型中，回答来自 LAOYU 编写的固定指引并按关键词匹配，没有使用 AI 模型。"),
+      : [T("In demo mode, answers are matched from fixed guidance written by LAOYU. No AI model is used.", "在演示模式下，回答来自 LAOYU 编写的固定指引并按关键词匹配，没有使用 AI 模型。"),
          T("Nothing you type is sent anywhere. Your chat history is saved only in this browser, so you can come back to it; delete it at any time.", "你输入的内容不会被发送到任何地方。聊天记录只保存在本浏览器中，方便你回来查看，可随时删除。"),
          T("When live AI is switched on, this notice will change and explain where questions are sent.", "接入实时 AI 后，这里的说明会更新，并告诉你问题会发送到哪里。")];
     $("labHow").innerHTML = how.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("");
@@ -495,7 +495,7 @@
   function exportChat() {
     var a = asst(current), one = function (x) { return window.LAOYU_I18N && LAOYU_I18N.one ? LAOYU_I18N.one(x) : x; };
     var lines = ["# ASK LAOYU · " + one(L(a.name)), "", "_" + new Date().toLocaleString() + " · " +
-      (live() ? one(T("Answers written by an AI model. Check them before acting.", "回答由 AI 模型生成，行动前请核实。")) : one(T("Prototype: built-in guidance, not a live AI.", "原型：内置指引，非实时 AI。"))) + "_", ""];
+      (live() ? one(T("Answers written by an AI model. Check them before acting.", "回答由 AI 模型生成，行动前请核实。")) : one(T("Demo mode: built-in guidance, not a live AI.", "演示模式：内置指引，非实时 AI。"))) + "_", ""];
     convo[current].forEach(function (m) {
       if (m.role === "user") lines.push("## " + one(T("Question", "问题")), "", m.text, "");
       else if (m.role === "bot") lines.push("## " + one(T("Answer", "回答")), "", one(asText(m.answer)), "");
@@ -517,7 +517,7 @@
   function answerHTML(m, i) {
     var a = m.answer;
     var rel = (a.related || []).map(res).filter(Boolean).slice(0, 3);
-    var src = m.source === "live" ? T("AI answer · check before acting", "AI 回答 · 行动前请核实") : T("Prototype · built-in guidance, not live AI", "原型 · 内置指引，非实时 AI");
+    var src = m.source === "live" ? T("AI answer · check before acting", "AI 回答 · 行动前请核实") : T("Demo mode · built-in guidance, not live AI", "演示模式 · 内置指引，非实时 AI");
     return '<div class="labMsg bot"><div class="ansCard">' +
       '<div class="ansTop"><span class="chip ' + (m.source === "live" ? "g" : "a") + '">' + esc(src) + '</span><button type="button" class="ansCopy" data-copy="' + i + '">' + T("Copy", "复制") + "</button></div>" +
       '<p class="ansSum">' + esc(a.summary) + "</p>" +
@@ -672,6 +672,13 @@
     hist = loadHist();
     var params = new URLSearchParams(location.search);
     if (params.get("a") && asst(params.get("a"))) current = params.get("a");
+    /* ?q= from the homepage: fill the box; the visitor presses Send (nothing is asked automatically) */
+    var preQ = params.get("q") || "";
+    try { /* a question typed on the homepage arrives here, never in the address */
+      var draft = sessionStorage.getItem("laoyuAskDraft");
+      if (draft) { preQ = draft; sessionStorage.removeItem("laoyuAskDraft"); }
+    } catch (e) { /* storage blocked */ }
+    preQ = String(preQ).trim().slice(0, MAX_CHARS);
 
     $("labAssistants").addEventListener("click", function (e) {
       var b = e.target.closest("[data-asst]"); if (!b || busy) return;
@@ -709,6 +716,7 @@
     });
     document.addEventListener("laoyu:lang", renderAll);
     renderAll();
+    if (preQ) { $("labInput").value = preQ; renderForm(); $("labInput").focus(); }
   });
 
   /* Test hook: lets a test point the page at a stub server. Not used by the site. */
