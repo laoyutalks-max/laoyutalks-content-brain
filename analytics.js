@@ -100,7 +100,7 @@
 
   /* ---------- built-in events ---------- */
   function linkPage(a) { var h = a.getAttribute("href") || ""; return /^[a-z0-9-]+\.html/.test(h) ? h.split(/[?#]/)[0] : ""; }
-  var SCOPES = ".rCard, .tCard, .sfItem, .sbBody, .kitRel, .pvRel, #rlPrev, #hPopular, #hProblems, .meShelf, .pathStep, .paths";
+  var SCOPES = ".rCard, .tCard, .sfItem, .sbBody, .kitRel, .pvRel, #rlPrev, #hPopular, #hProblems, .meShelf, .pathStep, .paths, .r3Card, .r3SfItem, .r3TplCol, .r3Map, #rDemos";
   function wire() {
     document.addEventListener("click", function (e) {
       var c = e.target.closest("[data-consent]");
