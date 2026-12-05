@@ -1,0 +1,145 @@
+/* =========================================================
+   About / Our Story (about.html) — page-specific styles.
+   Builds on shell3.css tokens (navy #142B3D, blue #2563EB,
+   teal #14B8A6) and works in light and dark themes.
+   Everything is scoped to .storyPage so no other page changes.
+   ========================================================= */
+
+/* ---------- Hero ---------- */
+.storyPage .abHero { position: relative; overflow: hidden; padding-block: 72px 64px; }
+.storyPage .abHero::after { /* soft brand glow, decorative only */
+  content: ""; position: absolute; inset: auto -10% -60% 45%; height: 140%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(20, 184, 166, .18), transparent 70%);
+}
+.storyPage .abHero .wrap { position: relative; z-index: 1; }
+.storyPage .abHero h1 { max-width: 21ch; font-size: clamp(34px, 5vw, 58px); letter-spacing: -.02em; }
+.storyPage .abHero h1 .hl { color: var(--green); }
+.storyPage .abHero .lede { max-width: 60ch; font-size: clamp(17px, 1.6vw, 19px); line-height: 1.6; }
+.abCtas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.abCtas .btn { min-height: 44px; }
+.abHeroMore { margin-top: 18px; font-size: 15px; }
+.abHeroMore a { color: var(--muted); text-underline-offset: 3px; }
+.abHeroMore a:hover { color: var(--ink); }
+
+/* ---------- Brand philosophy (centerpiece) ---------- */
+.abPhilo { padding-block: 72px; text-align: center; }
+.abPhilo .eyebrow { display: block; }
+.abPhilo h2 { margin: 12px auto 0; max-width: none; font-size: clamp(28px, 4vw, 44px); letter-spacing: -.02em; }
+.abPhilo h2 .t1, .abPhilo h2 .t2, .abPhilo h2 .t3 { white-space: nowrap; }
+.abPhilo h2 .t1 { color: var(--ink); }
+.abPhilo h2 .t2 { color: var(--blue); }
+.abPhilo h2 .t3 { color: var(--teal-ink); }
+.abPhilo .sub { margin: 14px auto 0; max-width: 56ch; color: var(--muted); font-size: 17px; }
+.abPillars { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: left; counter-reset: pil; }
+.abPillars li {
+  counter-increment: pil; position: relative; display: flex; flex-direction: column; gap: 10px; padding: 26px 24px 24px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden;
+}
+.abPillars li::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--pc, var(--blue)); }
+.abPillars li::after {
+  content: "0" counter(pil); position: absolute; right: 18px; top: 12px;
+  font: 700 40px/1 var(--font-display); color: var(--line); pointer-events: none;
+}
+.abPillars li:nth-child(1) { --pc: #142b3d; }
+.abPillars li:nth-child(2) { --pc: var(--blue); }
+.abPillars li:nth-child(3) { --pc: var(--teal); }
+html:not([data-theme="light"]) .abPillars li:nth-child(1) { --pc: #6b8aa8; }
+.abPillars .pIco { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--green-soft); color: var(--pc); }
+.abPillars li:nth-child(3) .pIco { background: var(--teal-soft); color: var(--teal-ink); }
+.abPillars .pIco svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.abPillars h3 { font-size: 22px; }
+.abPillars p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.55; }
+.abPillars p.how { color: var(--ink); font-size: 15px; }
+
+/* ---------- Experience → digital innovation ---------- */
+.abCases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.abCase { display: flex; flex-direction: column; gap: 12px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.abCase header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.abCase h3 { font-size: 18px; }
+.abCase dl { margin: 0; display: grid; gap: 10px; }
+.abCase dt { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+.abCase dt.o { color: var(--teal-ink); }
+.abCase dd { margin: 2px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+.abCase .tech { display: flex; flex-wrap: wrap; gap: 6px; }
+.abCase .tech .chip { white-space: normal; }
+.abCase > a { margin-top: auto; font-size: 14px; font-weight: 600; text-decoration: none; }
+.abCase > a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.abNote { margin-top: 16px; font-size: 13.5px; color: var(--muted); }
+
+/* ---------- Founder ---------- */
+.abFounder { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 48px; align-items: start; }
+.abProfile { position: sticky; top: 90px; display: flex; flex-direction: column; gap: 16px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.abPortrait { /* reserved for an authorised founder photograph; shows the brand mark until one is supplied */
+  display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 10px;
+  background: linear-gradient(140deg, #142b3d, #1b3850 60%, #0f766e); overflow: hidden;
+}
+.abPortrait img { width: 72%; height: auto; }
+.abPortrait img.photo { width: 100%; height: 100%; object-fit: cover; }
+.abProfile h3 { font-size: 22px; }
+.abProfile .role { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+.abFocus { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.abFocus li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+.abFocus li b { display: block; color: var(--ink); font-weight: 600; }
+.abFocus svg { width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: var(--teal-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.abProfile .links { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; border-top: 1px solid var(--line); }
+.abProfile .links a { font-size: 14px; font-weight: 600; text-decoration: none; padding-top: 10px; margin-right: 10px; }
+
+.abLetter { display: flex; flex-direction: column; gap: 18px; max-width: 64ch; }
+.abLetter h2 { font-size: clamp(26px, 3.2vw, 36px); letter-spacing: -.015em; }
+.abLetter p { margin: 0; font-size: 17.5px; line-height: 1.75; }
+.abLetter .lead { font: 600 clamp(20px, 2.2vw, 24px)/1.45 var(--font-display); }
+.abQuote { margin: 6px 0; padding: 18px 22px; border-left: 4px solid var(--teal); border-radius: 0 var(--r-card) var(--r-card) 0; background: var(--teal-soft); }
+.abQuote p { font: 600 clamp(18px, 2vw, 21px)/1.5 var(--font-display); color: var(--ink); }
+.abMission { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
+.abMission small { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+.abMission p { font-size: 17px; line-height: 1.6; }
+.abSign { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 15px; font-style: normal; }
+.abSign::before { content: ""; width: 32px; height: 2px; background: var(--teal); }
+
+/* ---------- Community ---------- */
+.abFollow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; padding: 18px 20px; border: 1px dashed var(--line); border-radius: var(--r-card); }
+.abFollow p { margin: 0; color: var(--muted); }
+
+/* ---------- Final CTA: three pathways ---------- */
+.abFinal { padding-block: 72px; }
+.abFinal h2 { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -.02em; max-width: 28ch; }
+.abFinal .sub { margin: 12px 0 0; color: var(--muted); font-size: 17px; max-width: 58ch; }
+.abPaths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 32px; }
+.abPath {
+  display: flex; flex-direction: column; gap: 10px; padding: 22px; border: 1px solid var(--line); border-radius: var(--r-card);
+  background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color .2s, transform .2s;
+}
+.abPath:hover, .abPath:focus-visible { border-color: var(--green); transform: translateY(-2px); }
+.abPath .k { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--green); }
+.abPath h3 { font-size: 20px; }
+.abPath p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.abPath .go { margin-top: auto; padding-top: 6px; font-weight: 600; color: var(--green); }
+.abFinal .actions { margin-top: 24px; }
+
+/* ---------- Subtle reveal (only when JS runs and motion is allowed) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html.abJs .abReveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+  html.abJs .abReveal.in { opacity: 1; transform: none; }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .abCases { grid-template-columns: repeat(2, 1fr); }
+  .abFounder { grid-template-columns: 1fr; gap: 28px; }
+  .abProfile { position: static; }
+  .abPortrait { max-width: 420px; aspect-ratio: 16 / 9; }
+}
+@media (max-width: 720px) {
+  .storyPage .abHero { padding-block: 48px 44px; }
+  .abCtas .btn { flex: 1 1 100%; justify-content: center; }
+  .abPhilo, .abFinal { padding-block: 52px; }
+  .abPillars, .abCases, .abPaths { grid-template-columns: 1fr; }
+  .abLetter p { font-size: 16.5px; }
+}
+
+/* Touch targets: standalone text links get at least 24px height (WCAG 2.5.8) */
+.abCase > a, .storyPage .stations li a, .abHeroMore a, .abProfile .links a, .storyPage .secHead > a { display: inline-block; padding-block: 6px; }
+
+/* Final CTA stacks vertically (overrides the shared .storyCta row layout) */
+.storyCta.abFinal .wrap { flex-direction: column !important; align-items: stretch; justify-content: flex-start; gap: 0; }
+.storyCta.abFinal .actions { margin-top: 24px; }
