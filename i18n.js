@@ -781,6 +781,7 @@
     "ASK LAOYU AI Lab | LAOYUTALKS": "问老鱼 AI 实验室 | LAOYUTALKS",
     "Learning Centre | LAOYUTALKS": "学习中心 | LAOYUTALKS",
     "About LAOYU | LAOYUTALKS": "关于老鱼 | LAOYUTALKS",
+    "About LAOYUTALKS | Practical AI for Manufacturing & Work": "关于 LAOYUTALKS | 面向制造与工作的实用 AI",
     /* 4.0 AI Lab */
     "Four specialist assistants for manufacturing, quality, management and data questions. Pick one, ask a question and get a structured answer you can act on.": "四位专业助手，解答制造、质量、管理和数据问题。选择一位助手提问，就能得到可直接行动的结构化回答。",
     /* 4.0 Automation Lab */
