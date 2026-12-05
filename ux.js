@@ -31,7 +31,7 @@
     saidFail: ["Copy failed. Select the text and copy it manually.", "复制失败，请手动选择并复制文本。"],
     saidCsv: ["CSV file downloaded", "CSV 文件已下载"],
     saidEmpty: ["The table is empty, nothing to export", "表格是空的，没有可导出的内容"],
-    trust: ["Client-side execution: Your data stays secure in your browser.", "本地运行：你的数据安全地保留在你的浏览器中。"]
+    trust: ["Runs in your browser. What you enter in this tool is not sent anywhere.", "在你的浏览器中运行。你在本工具中输入的内容不会被发送到任何地方。"]
   };
   function tx(k) { return L(TXT[k][0], TXT[k][1]); }
 
@@ -117,6 +117,8 @@
       $$(sel, main).forEach(function (box) {
         if (box.__uxTrust && main.contains(box.__uxTrust)) return;
         if (!hasFields(scope ? box.closest(scope) : box)) return;
+        var near = where === "beforebegin" ? box.previousElementSibling : where === "afterend" ? box.nextElementSibling : box.firstElementChild;
+        if (near && near.classList.contains("trustNote")) { box.__uxTrust = near; trustText(near); return; }   /* 5.0: stamped in the HTML */
         box.__uxTrust = trustNote();
         box.insertAdjacentElement(where, box.__uxTrust);
       });
@@ -126,6 +128,8 @@
       if (g.__uxTrust && main.contains(g.__uxTrust)) return;
       if (!hasFields(g)) return;
       var bar = g.querySelector(".resTools");
+      var near = bar && bar.parentNode === g ? bar.nextElementSibling : g.firstElementChild;
+      if (near && near.classList.contains("trustNote")) { g.__uxTrust = near; trustText(near); return; }   /* 5.0: stamped in the HTML */
       g.__uxTrust = trustNote();
       if (bar && bar.parentNode === g) bar.insertAdjacentElement("afterend", g.__uxTrust);
       else g.insertAdjacentElement("afterbegin", g.__uxTrust);

@@ -1,4 +1,4 @@
-"""LAOYUTALKS 4.2 quality checks (standard library only).
+"""LAOYUTALKS 4.2 / 5.0 quality checks (standard library only).
 
     python src/qa_check.py          # from the repo root
 
@@ -161,6 +161,43 @@ for p in ["ai-lab.html", "demo-daily-report.html", "demo-root-cause.html", "demo
     s = html[p] + (read(p.replace(".html", ".js")) if os.path.exists(os.path.join(ROOT, p.replace(".html", ".js"))) else "")
     if not re.search(r"(?i)demo|simulat|not (a )?live", s): bad.append(p + ": no demo / simulated label found")
 check("Honesty: AI demos labelled as demo / simulated", bad)
+
+# 13. 5.0 tool first: the sign-up never hides a tool, and no visible text says tools are locked
+import facts as FX  # noqa: E402
+bad = []
+g = read("gate.js")
+if "openTool();" not in g or "placeAfterTool(gate);" not in g: bad.append("gate.js: tool is not opened on page load")
+if re.search(r"data-skip|SIGN UP AND OPEN", g): bad.append("gate.js: still offers 'skip' / 'sign up and open'")
+for f in ["chatbot.js", "finder.js", "resources-v2.js"] + [x for x in real]:
+    txt = read(f) if f.endswith(".js") else html[f]
+    for m in re.finditer(r"(?i)unlock (?:them|a free|all|with)|one sign-up unlocks|pass is active", txt):
+        bad.append("%s: '%s'" % (f, m.group(0)))
+check("Tool first: tools open without sign-up; sign-up is an optional card after the tool", bad)
+
+# 14. 5.0 fact strip: every tool page with a resource hero shows the same facts as its Resources card
+bad = []
+F = FX.load_facts()
+for p in real:
+    if 'class="hero resHero"' not in html[p] or p not in F: continue
+    m = re.search(r'<ul class="v5Facts".*?</ul>', html[p], flags=re.S)
+    if not m: bad.append(p + ": no fact strip (run python src/stamp_layout.py)"); continue
+    if m.group(0) != FX.facts_html(p): bad.append(p + ": fact strip out of date (run python src/stamp_layout.py)")
+    if F[p]["ai"] and "Simulated AI" not in m.group(0): bad.append(p + ": AI tool without 'Simulated AI' label")
+check("Tool pages: fact strip (free, category, level, time, needs, AI label) matches resources-data.js", bad)
+
+# 15. 5.0 performance hygiene: older pages load no unused 3.0 web fonts
+bad = [p for p in real if "Space+Grotesk" in html[p] or "JetBrains+Mono" in html[p]]
+check("Performance: no unused 3.0 web fonts (Space Grotesk, JetBrains Mono)", bad)
+
+# 16. 5.0 layout stability: numbers that scripts fill in already show the right value in the HTML,
+#     and web fonts never swap in after first paint
+bad = []
+n_res = len(ids) + len(wf)
+for p in real:
+    for k, v in re.findall(r"data-n-(tools|all|open)>(\d+)<", html[p]):
+        if int(v) != n_res: bad.append("%s: data-n-%s shows %s, data has %d" % (p, k, v, n_res))
+    if "display=swap" in html[p]: bad.append(p + ": web font uses display=swap (layout shift)")
+check("Layout stability: static counts match the data (%d); fonts use display=optional" % n_res, bad)
 
 for name, probs in passes: print("PASS  " + name)
 for name, probs in warns:

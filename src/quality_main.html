@@ -1,0 +1,161 @@
+<main id="main" class="pair">
+
+<section class="pageHero">
+  <div class="wrap">
+    <div class="eyebrow">Quality</div>
+    <h1>Quality Dashboard</h1>
+    <p class="lede">How LAOYUTALKS scores against the seven quality categories of the V5 brief, the evidence behind each score, and what is still open. Scores are earned against defined acceptance criteria and measured tests, not given for looks.</p>
+    <p class="zhOnly langNote">本页仅提供英文版。</p>
+    <ul class="qMeta">
+      <li><b>Last review</b> 5 December 2026</li>
+      <li><b>Release</b> 5.0 (branch feature/laoyutalks-v5)</li>
+      <li><b>Compared with</b> 4.2 (live site, main)</li>
+      <li><b>Scale</b> 10 = all acceptance criteria met with evidence</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <h2>Scorecard</h2>
+    <div class="qTableWrap" role="region" aria-label="Scorecard" tabindex="0">
+      <table class="qTable">
+        <thead><tr><th scope="col">Category</th><th scope="col">4.2</th><th scope="col">5.0</th><th scope="col">Main evidence</th><th scope="col">Gap to 10</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1. Brand positioning</th><td>9.0</td><td><b>9.0</b></td><td>One title form on all 40 pages; tagline and positioning line in hero and footer; brief's colour tokens in use; tool pages now share the 4.0 look.</td><td>Logo reads "LAOYU"; a 老鱼 LAOYUTALKS lock-up needs a logo file from the owner.</td></tr>
+          <tr><th scope="row">2. Resource discovery</th><td>9.0</td><td><b>9.0</b></td><td>43 resources; search, 6 combinable filters; Smart Finder returns real pages for the brief's example; Access filter now means "Browser only / Uses your own software".</td><td>Finder is keyword rules; "Popular" stays editorial until analytics runs.</td></tr>
+          <tr><th scope="row">3. Navigation &amp; structure</th><td>9.0</td><td><b>9.0</b></td><td>Same 7-item menu on every page with section highlight; breadcrumbs on 32 pages; 1,376 internal links, 0 broken.</td><td>No independent usability test of the menu yet.</td></tr>
+          <tr><th scope="row">4. User experience</th><td>8.0</td><td><b>9.0</b></td><td>No sign-up wall before any tool; tool pages restyled on 4.0 components; 117 page loads at 375/768/1280 px with 0 sideways scroll and 0 script errors.</td><td>Not tested on real phones, Safari, Firefox or with a screen reader; some older tool labels are still in capitals.</td></tr>
+          <tr><th scope="row">5. Resource presentation</th><td>8.5</td><td><b>9.0</b></td><td>Fact strip (free, category, level, time, needs, Simulated AI) on 24 tool pages, built from the same data as the Resources cards and checked automatically.</td><td>5 AI tools have no screenshot; Training Matrix has its own layout without the strip.</td></tr>
+          <tr><th scope="row">6. Conversion strategy</th><td>8.0</td><td><b>8.5</b></td><td>Try → value → optional subscribe: the tool comes first and the email form sits after it; no hidden lead sending on return visits; Save and Recently opened kept.</td><td>Nothing is measured until the owner adds a GoatCounter code; no premium tier exists, so "Upgrade" has nothing honest to point to.</td></tr>
+          <tr><th scope="row">7. Technical completeness</th><td>9.0</td><td><b>9.0</b></td><td>9 site checks + 15 QA checks pass; layout-shift causes on tool pages and the homepage fixed at the source; unused web fonts removed; no keys in code.</td><td>No Lighthouse run (Node not installed); live AI waits for the owner's Worker deployment.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="qNote">No category is claimed at 10. Each gap above needs either an owner decision, owner material, or testing on devices this review could not use.</p>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap">
+    <h2>Evidence by category</h2>
+    <div class="qCats">
+      <details class="card qCat" open>
+        <summary><span>4. User experience</span><b>8.0 → 9.0</b></summary>
+        <dl>
+          <dt>Criteria</dt><dd>No usability barriers on core journeys; no clipped content; clear feedback; keyboard access; works at phone width.</dd>
+          <dt>Test method</dt><dd>Every page loaded at 375, 768 and 1280 px in Chromium; sideways-scroll and script-error check per load. Sign-up form driven with empty, invalid, mistyped and valid input in English and 中文, with network calls intercepted.</dd>
+          <dt>Results</dt><dd>117 loads, 0 overflow, 0 errors. Tool visible on load on all 17 former sign-up pages; card placed after the tool; errors announced; focus moves to the confirmation.</dd>
+          <dt>Limitations</dt><dd>Real phones, Safari, Firefox and screen readers not tested.</dd>
+        </dl>
+      </details>
+      <details class="card qCat">
+        <summary><span>5. Resource presentation</span><b>8.5 → 9.0</b></summary>
+        <dl>
+          <dt>Criteria</dt><dd>Every resource shows title, description, category, difficulty, time, access and launch; tool pages match the cards that open them.</dd>
+          <dt>Test method</dt><dd>src/qa_check.py compares each page's fact strip with resources-data.js; visual check in English and 中文.</dd>
+          <dt>Results</dt><dd>24 of 24 resource-hero tool pages carry a matching strip; 8 AI pages carry the Simulated AI label.</dd>
+          <dt>Limitations</dt><dd>AI tool screenshots missing; Training Matrix has no strip.</dd>
+        </dl>
+      </details>
+      <details class="card qCat">
+        <summary><span>6. Conversion strategy</span><b>8.0 → 8.5</b></summary>
+        <dl>
+          <dt>Criteria</dt><dd>Visitor reaches value without registration; sign-up is optional and explained; engagement can be measured with consent.</dd>
+          <dt>Test method</dt><dd>Journey walk-through Home → Resources → tool → subscribe; network log checked for sends on page load.</dd>
+          <dt>Results</dt><dd>0 sign-up walls; 0 requests to the sign-up endpoint on page load (4.2 sent one on every tool visit by a returning subscriber).</dd>
+          <dt>Limitations</dt><dd>No numbers can be shown until analytics is switched on by the owner.</dd>
+        </dl>
+      </details>
+      <details class="card qCat">
+        <summary><span>7. Technical completeness</span><b>9.0 → 9.0</b></summary>
+        <dl>
+          <dt>Criteria</dt><dd>0 critical script errors, 0 broken links, no exposed credentials, Core Web Vitals in the good range.</dd>
+          <dt>Test method</dt><dd>Automated checks; link crawl of all pages; layout-shift and largest-paint observers on 8 pages, 4.2: 3 runs, 5.0: 4 runs per page and width, at 1280 and 375 px, served side by side.</dd>
+          <dt>Results</dt><dd data-perf>CLS before → after, worst run: OEE Loss Calculator 0.42 / 0.86 → 0.002 / 0.081; Shift Handover 0.42 → 0.009; Home 0.267 → 0; AI Lab 0.196 → 0.056. All 16 page-width pairs ≤ 0.1 after the last font fix (one re-measured, see note b). LCP 76–184 ms. 0 broken links of 1,376; 0 script errors in 117 page loads.</dd>
+          <dt>Limitations</dt><dd>Lab measurements on a local server, not field data; Lighthouse not run.</dd>
+        </dl>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <h2>Performance (lab)</h2>
+    <p class="qNote">Chromium in the Claude app, local server, no throttling, 5 December 2026. Worst run shown (4.2: 3 runs; 5.0: 4 runs). CLS good ≤ 0.1; LCP good ≤ 2.5 s.</p>
+    <div class="qTableWrap" role="region" aria-label="Performance" tabindex="0">
+      <table class="qTable qPerf">
+        <thead><tr><th scope="col">Page</th><th scope="col">Width</th><th scope="col">CLS 4.2</th><th scope="col">CLS 5.0</th><th scope="col">LCP 5.0</th></tr></thead>
+        <tbody data-perf-rows><tr><td>Home</td><td>1280 px</td><td><span class="qWarn">0.267</span></td><td>0.000</td><td>184 ms</td></tr><tr><td>Resources</td><td>1280 px</td><td><span class="qOk">0.008</span></td><td>0.000</td><td>176 ms</td></tr><tr><td>OEE Loss Calculator</td><td>1280 px</td><td><span class="qWarn">0.420</span></td><td>0.002</td><td>128 ms</td></tr><tr><td>Shift Handover</td><td>1280 px</td><td><span class="qWarn">0.420</span></td><td>0.009</td><td>144 ms</td></tr><tr><td>Email Writer</td><td>1280 px</td><td><span class="qOk">0.068</span></td><td>0.008</td><td>80 ms</td></tr><tr><td>Training Matrix</td><td>1280 px</td><td><span class="qOk">0.071</span></td><td>0.000</td><td>112 ms</td></tr><tr><td>AI Lab</td><td>1280 px</td><td><span class="qWarn">0.121</span></td><td>0.050</td><td>80 ms</td></tr><tr><td>Automation</td><td>1280 px</td><td><span class="qOk">0.000</span></td><td>0.000</td><td>108 ms</td></tr><tr><td>Home</td><td>375 px</td><td><span class="qOk">0.000</span></td><td>0.000</td><td>92 ms</td></tr><tr><td>Resources</td><td>375 px</td><td><span class="qOk">0.039</span></td><td>0.024</td><td>160 ms</td></tr><tr><td>OEE Loss Calculator</td><td>375 px</td><td><span class="qWarn">0.860</span></td><td>0.081 <sup>b</sup></td><td>96 ms</td></tr><tr><td>Shift Handover</td><td>375 px</td><td><span class="qOk">0.043</span></td><td>0.001</td><td>96 ms</td></tr><tr><td>Email Writer</td><td>375 px</td><td><span class="qWarn">0.199</span></td><td>0.115 → 0.000 <sup>a</sup></td><td>76 ms</td></tr><tr><td>Training Matrix</td><td>375 px</td><td><span class="qOk">0.000</span></td><td>0.023</td><td>96 ms</td></tr><tr><td>AI Lab</td><td>375 px</td><td><span class="qWarn">0.196</span></td><td>0.056</td><td>80 ms</td></tr><tr><td>Automation</td><td>375 px</td><td><span class="qOk">0.000</span></td><td>0.000</td><td>96 ms</td></tr></tbody>
+      </table>
+    </div>
+    <p class="qNote"><sup>a</sup> Measured again after the weight-matched Arial fallback: 0.000 in 5 of 5 runs. <sup>b</sup> Same cause (fact strip re-wrapping when the web font arrives), fixed by the same change, but not re-measured: a final full run could not be taken because the browser window was not on screen. Re-check on the deployed preview.</p>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap">
+    <h2>Defects</h2>
+    <div class="qTableWrap" role="region" aria-label="Defects" tabindex="0">
+      <table class="qTable">
+        <thead><tr><th scope="col">Defect</th><th scope="col">Severity</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          <tr><td>17 tools hidden behind a sign-up form (Skip button needed)</td><td>High</td><td><span class="qOk">Fixed in 5.0</span></td></tr>
+          <tr><td>Returning subscribers sent a lead to the sheet on every tool visit, without notice</td><td>High (privacy)</td><td><span class="qOk">Fixed in 5.0</span></td></tr>
+          <tr><td>Tool pages and homepage shifted after first paint (CLS up to 0.88)</td><td>High (Core Web Vitals)</td><td><span class="qOk">Fixed in 5.0</span></td></tr>
+          <tr><td>Chatbot described 16 resources that needed a sign-up; the site has 43 and none need one</td><td>Medium</td><td><span class="qOk">Fixed in 5.0</span></td></tr>
+          <tr><td>Access filter values described sign-up, which no longer exists</td><td>Medium</td><td><span class="qOk">Fixed in 5.0</span></td></tr>
+          <tr><td>Two unused web fonts downloaded on 31 older pages</td><td>Low</td><td><span class="qOk">Fixed in 5.0</span></td></tr>
+          <tr><td>"Your data stays secure" note overstated what the page guarantees</td><td>Low</td><td><span class="qOk">Fixed in 5.0</span></td></tr>
+          <tr><td>404 page loads files from /laoyutalks-content-brain/ (fails on localhost only)</td><td>None on the live site</td><td><span class="qInfo">By design</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <h2>Open improvement tasks</h2>
+    <div class="qTableWrap" role="region" aria-label="Open tasks" tabindex="0">
+      <table class="qTable">
+        <thead><tr><th scope="col">Task</th><th scope="col">Raises</th><th scope="col">Who</th></tr></thead>
+        <tbody>
+          <tr><td>Add a GoatCounter code in analytics.js to start consent-based measurement</td><td>Conversion, Discovery</td><td>Owner (5 min)</td></tr>
+          <tr><td>Deploy server/ai-lab-worker with the AI key as a Worker secret</td><td>Technical, AI Lab</td><td>Owner</td></tr>
+          <tr><td>Supply a 老鱼 LAOYUTALKS logo lock-up</td><td>Brand</td><td>Owner</td></tr>
+          <tr><td>One or two real, approved, anonymised case studies with figures</td><td>Brand, Conversion</td><td>Owner</td></tr>
+          <tr><td>Test on a real phone, Safari, Firefox and a screen reader</td><td>UX</td><td>Owner or tester</td></tr>
+          <tr><td>Screenshots for the 5 AI tools; fact strip for Training Matrix</td><td>Presentation</td><td>Developer</td></tr>
+          <tr><td>Rewrite remaining all-capital button labels on older tool pages</td><td>UX</td><td>Developer</td></tr>
+          <tr><td>Run Lighthouse on the deployed preview</td><td>Technical</td><td>Developer (needs Node or PageSpeed Insights)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap">
+    <h2>Test status</h2>
+    <div class="qTableWrap" role="region" aria-label="Test status" tabindex="0">
+      <table class="qTable">
+        <thead><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          <tr><td>Site checks (.claude/tests/run_checks.py): secrets, files, catalogue, links, sitemap, syntax, cache-busting, i18n</td><td><span class="qOk">9 / 9 pass</span></td></tr>
+          <tr><td>Quality checks (src/qa_check.py), incl. 3 new 5.0 checks: tool first, fact strip, fonts</td><td data-qa><span class="qOk">15 pass</span> · 1 warning (analytics off, intended)</td></tr>
+          <tr><td>Internal link crawl, all pages</td><td><span class="qOk">1,376 links, 0 broken</span></td></tr>
+          <tr><td>Responsive and script-error sweep, 39 pages × 3 widths</td><td><span class="qOk">0 overflow, 0 errors</span></td></tr>
+          <tr><td>Sign-up card: empty, invalid, typo, valid, returning, English and 中文</td><td><span class="qOk">Pass</span></td></tr>
+          <tr><td>AI Lab question, demo label, copy, related tools; empty question</td><td><span class="qOk">Pass</span></td></tr>
+          <tr><td>Automation ROI calculator: example, weekly with cost, invalid inputs</td><td><span class="qOk">Pass (480 h → 288 h saved; 96 h → 58 h, MYR 1,440)</span></td></tr>
+          <tr><td>Smart Finder: "My production output is below target."</td><td><span class="qOk">6 real resources + assistant + guide</span></td></tr>
+          <tr><td>Real devices, Safari, Firefox, screen reader, Lighthouse</td><td><span class="qWarn">Not run</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</main>

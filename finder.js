@@ -2,7 +2,7 @@
    LAOYU — Tool Finder (Resources page)
    Problem chips + role/type filters over the tool cards,
    shareable links (#problem-mistake, #type-template, #role-manager)
-   and the "one sign-up unlocks all" pass banner.
+   and the pass banner (5.0: "every tool opens straight away").
    ========================================================= */
 (function () {
   "use strict";
@@ -73,8 +73,8 @@
       var msg = pass.querySelector("[data-pass-msg]"), st = pass.querySelector("[data-pass-state]");
       if (p && p.email) {
         pass.classList.add("on");
-        msg.textContent = t("Welcome back, {name}. Your pass is active, so every tool opens instantly.").replace("{name}", p.name || "");
-        st.textContent = t("✓ PASS ACTIVE");
+        msg.textContent = t("Welcome back, {name}. You are subscribed to new-tool emails. Every tool opens straight away.").replace("{name}", p.name || "");
+        st.textContent = t("✓ SUBSCRIBED");
       }
     }
     renderPass();

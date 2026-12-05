@@ -275,3 +275,39 @@ html[data-bi] .pair :is(.btn, a, small, .eyebrow, b) > span.en + span.zh::before
   .labHeadAct .btn { flex: 1 1 0; min-width: 0; padding: 6px 8px; font-size: 13px; white-space: nowrap; }
   .labHist .hEmpty { display: none; }
 }
+
+/* 5.0 layout stability: the Quick OEE check (#hOee) is built by script; hold its final size
+   while it is empty so the hero does not jump after the first paint (measured CLS 0.62-0.75 before) */
+#hOee:empty { min-height: 794px; }
+@media (min-width: 600px) { #hOee:empty { min-height: 440px; } }
+@media (min-width: 1024px) { #hOee:empty { min-height: 474px; } }
+
+/* 5.0 Quality Dashboard (quality.html) */
+.qMeta { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; }
+.qMeta li { padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13.5px; color: var(--ink); }
+.qMeta b { color: var(--muted); font-weight: 600; margin-right: 4px; }
+.qTableWrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
+.qTableWrap:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.qTable { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 640px; }
+.qTable th, .qTable td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.qTable thead th { font-size: 12.5px; font-weight: 600; color: var(--muted); background: var(--bg); white-space: nowrap; }
+.qTable tbody tr:last-child > * { border-bottom: 0; }
+.qTable tbody th { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.qTable td { color: var(--ink); }
+.qTable td:nth-child(2), .qTable td:nth-child(3) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.qPerf td { font-variant-numeric: tabular-nums; }
+.qNote { color: var(--muted); font-size: 14px; margin: 0; max-width: 75ch; }
+.qOk, .qWarn, .qInfo { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.qOk { background: var(--teal-soft); color: var(--teal-ink); }
+.qWarn { background: var(--amber-soft); color: var(--amber); }
+.qInfo { background: var(--green-soft); color: var(--green); }
+.qCats { display: grid; gap: 12px; }
+.qCat summary { display: flex; justify-content: space-between; gap: 12px; cursor: pointer; font-weight: 600; font-size: 16px; list-style: none; min-height: 32px; align-items: center; }
+.qCat summary::-webkit-details-marker { display: none; }
+.qCat summary::after { content: "+"; color: var(--muted); font-weight: 400; margin-left: 8px; }
+.qCat[open] summary::after { content: "−"; }
+.qCat summary b { margin-left: auto; color: var(--green); font-variant-numeric: tabular-nums; }
+.qCat dl { display: grid; grid-template-columns: 140px 1fr; gap: 8px 16px; margin: 12px 0 0; font-size: 14.5px; }
+.qCat dt { color: var(--muted); font-weight: 600; }
+.qCat dd { margin: 0; color: var(--ink); }
+@media (max-width: 640px) { .qCat dl { grid-template-columns: 1fr; } .qCat dd { margin-bottom: 6px; } }

@@ -9,9 +9,11 @@ Pages that load v3.css are new-style pages (class "v3"); all others also get the
 class "legacy", which switches on the legacy skin in shell3.css.
 """
 import glob, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from facts import facts_html   # 5.0 tool fact strip
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHELL_V = "20261204q9c"     # bump when shell3.css changes
+SHELL_V = "20261205v5g"     # bump when shell3.css changes
 SIDEBAR_V = "20261204q9"   # bump when sidebar.js changes
 SITE = "https://laoyutalks-max.github.io/laoyutalks-content-brain/"  # GitHub Pages address, for canonical links
 
@@ -37,6 +39,12 @@ for _p in ["tool-capa-planner", "tool-downtime-analysis", "tool-email-writer", "
     SECTION[_p + ".html"] = "ai-lab.html"; PARENTS[_p + ".html"] = [P_LAB, P_AIT]
 BRAND = " | LAOYUTALKS"
 Q9_V = "20261204a"         # bump when analytics.js or me.js changes
+
+# 5.0: static copy of the note ux.js shows beside interactive tools (English; ux.js sets the language)
+TRUST = ('<p class="trustNote" data-static><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">'
+         '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
+         'd="M12 3l7 3v5c0 4.6-2.9 8.3-7 10-4.1-1.7-7-5.4-7-10V6l7-3zM9 12l2 2 4-4"/></svg>'
+         '<span>Runs in your browser. What you enter in this tool is not sent anywhere.</span></p>')
 
 
 def zh_titles():
@@ -186,6 +194,37 @@ def stamp(path):
     s = re.sub(r'<script src="(?:analytics|me)\.js\?v=[^"]*" defer></script>', "", s)
     if "</body>" in s and "http-equiv=\"refresh\"" not in s:
         s = s.replace("</body>", '<script src="analytics.js?v=%s" defer></script><script src="me.js?v=%s" defer></script></body>' % (Q9_V, Q9_V), 1)
+
+    # 5.0: fact strip under the hero title of every tool page (replaced on each run)
+    s = re.sub(r'<ul class="v5Facts".*?</ul>', "", s, flags=re.S)
+    fh = facts_html(page)
+    if fh and 'class="hero resHero"' in s:
+        hero = re.search(r'<section class="hero resHero">.*?</section>', s, flags=re.S)
+        if hero and '<ul class="resMeta">' in hero.group(0):   # after the description, before the audience line
+            s, n = re.subn(r'(<section class="hero resHero">.*?)(<ul class="resMeta">)', lambda m: m.group(1) + fh + m.group(2), s, count=1, flags=re.S)
+        else:   # after the description paragraph(s) that follow the title
+            s, n = re.subn(r'(<section class="hero resHero">.*?</h1>\s*(?:<p[^>]*>.*?</p>\s*)*)', lambda m: m.group(1) + fh, s, count=1, flags=re.S)
+        if not n: notes.append("no hero title for facts")
+
+    # 5.0 tool first: tool markup is visible from the first paint (no "hidden" that a script removes later,
+    # which moved the whole page and the footer: CLS up to 0.88)
+    s = re.sub(r'(<(?:div|section)\b[^>]*\bclass="[^"]*\bgated\b[^"]*"[^>]*?)\s+hidden(?=[\s>])', r"\1", s)
+
+    # 5.0 layout stability: the "runs in your browser" note is in the HTML from the start
+    # (ux.js adopts it instead of inserting one after the first paint, which shifted the tool down)
+    s = re.sub(r'<p class="trustNote" data-static>.*?</p>', "", s, flags=re.S)
+    def has_fields(at): return re.search(r"<(?:input|textarea|select)\b", s[at:s.find("</main>", at)]) is not None
+    m = re.search(r'<div class="gated">(\s*<div class="resTools">.*?</div>)?', s, flags=re.S)
+    if m and has_fields(m.start()):
+        s = s[:m.end()] + TRUST + s[m.end():]
+    s = re.sub(r'(<div class="toolWrap")', lambda mm: TRUST + mm.group(1), s) if 'class="toolWrap"' in s and has_fields(s.find('class="toolWrap"')) else s
+
+    # 5.0 layout stability: web fonts never swap in after the first paint (no layout shift); the
+    # "Inter Fallback" face in shell3.css keeps first-visit text close to Inter's size
+    s = s.replace("&display=swap", "&display=optional")
+
+    # 5.0: older pages only need Inter + Noto Sans SC (shell3.css sets every font token to Inter)
+    s = s.replace("family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&", "family=Inter:wght@400;500;600;700&")
 
     # cache-bust the drawer script
     s = re.sub(r"sidebar\.js\?v=[0-9a-z]+", "sidebar.js?v=" + SIDEBAR_V, s)

@@ -39,7 +39,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     if (!$("#rlGrid")) return;
     var demos = D.resources.filter(function (r) { return r.type === "demo"; }).length;
-    var open = D.resources.filter(function (r) { return !r.gated; }).length;
+    var open = D.resources.length; /* 5.0: no tool needs a sign-up */
     function count(k) { return D.resources.filter(function (r) { return r.cat3 === k; }).length; }
 
     /* ---------- category tiles ---------- */
@@ -194,7 +194,7 @@
       var inc = r.kit && r.kit.inc ? "<h3>" + T("What you get", "包含内容") + "</h3><ul class=\"pvInc\">" + r.kit.inc.map(function (x) { return "<li>" + esc(L(x)) + "</li>"; }).join("") + "</ul>" : "";
       var who = r.kit && r.kit.who ? '<p class="pvWho"><b>' + T("For:", "适合：") + "</b> " + esc(L(r.kit.who)) + "</p>" : "";
       var lim = r.sim || r.type === "demo" ? '<p class="pvNote">' + T("Simulated AI: fixed rules in your browser, not a live AI. Nothing you type is sent anywhere.", "模拟 AI：在你的浏览器中按固定规则运行，不是真正的 AI。你输入的内容不会被发送到任何地方。") + "</p>" : "";
-      var gate = r.gated ? '<p class="pvNote">' + T("Offers an optional one-time sign-up for updates. You can skip it and open the tool straight away.", "提供可选的一次性注册以接收更新，也可以跳过，直接打开工具。") + "</p>" : "";
+      var gate = '<p class="pvNote">' + T("Opens straight away, no sign-up. Needs: ", "直接打开，无需注册。所需：") + esc(L(r.software || ["Web browser", "网页浏览器"])) + "</p>";
       var rel = r.related.map(byId).filter(Boolean);
       return '<div class="pvHead"><div><div class="rBadges"><span class="bLv">' + esc(L(D.types[r.type])) + "</span>" + badges(r) + "</div>" +
           '<h2 id="rlPrevTitle" tabindex="-1">' + esc(L(r.title)) + "</h2></div>" +
@@ -373,8 +373,8 @@
       if (p && p.email && pass) {
         pass.classList.add("on");
         var upd = function () {
-          pass.querySelector("[data-pass-msg]").textContent = T("Welcome back, " + p.name + ". You are signed up for updates, and every tool opens instantly.", "欢迎回来，" + p.name + "。你已订阅更新，每个工具都能直接打开。");
-          pass.querySelector("[data-pass-state]").textContent = T("✓ PASS ACTIVE", "✓ 通行证已生效");
+          pass.querySelector("[data-pass-msg]").textContent = T("Welcome back, " + p.name + ". You are subscribed to new-tool emails. Every tool opens straight away.", "欢迎回来，" + p.name + "。你已订阅新工具邮件。每个工具都能直接打开。");
+          pass.querySelector("[data-pass-state]").textContent = T("✓ SUBSCRIBED", "✓ 已订阅");
         };
         upd(); document.addEventListener("laoyu:lang", upd);
       }

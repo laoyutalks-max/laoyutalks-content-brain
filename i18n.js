@@ -310,8 +310,8 @@
     "Leave your name and email once and every tool opens instantly on this browser. Free, no payment.": "只需留下一次姓名和邮箱，在这个浏览器上每个工具都能立即打开。完全免费。",
     "8 FREE TOOLS": "8 个免费工具",
     "FIND YOUR TOOL →": "找到你的工具 →",
-    "Welcome back, {name}. Your pass is active, so every tool opens instantly.": "欢迎回来，{name}。你的通行证已生效，每个工具都能直接打开。",
-    "✓ PASS ACTIVE": "✓ 通行证已生效",
+    "Welcome back, {name}. You are subscribed to new-tool emails. Every tool opens straight away.": "欢迎回来，{name}。你已订阅新工具邮件。每个工具都能直接打开。",
+    "✓ SUBSCRIBED": "✓ 已订阅",
     "TOOL FINDER": "工具查找",
     "STEP 1": "第 1 步",
     "What's your problem today?": "你今天遇到什么问题？",
@@ -794,8 +794,8 @@
     "Ask manufacturing, quality, management and data questions.": "提问制造、质量、管理和数据方面的问题。",
     /* 4.0 Resources Hub */
     "RESOURCES HUB": "资源中心",
-    "Every tool is free. Sign-up is optional.": "所有工具免费，注册可选。",
-    "Some tools offer a one-time sign-up with your name and email so LAOYU can send you updates. You can skip it and open the tool straight away.": "部分工具提供一次性注册（姓名和邮箱），方便老鱼给你发送更新。你可以跳过，直接打开工具。",
+    "Every tool is free and opens straight away.": "所有工具免费，直接打开。",
+    "No sign-up, no install. Your numbers stay in your browser. If you want to hear about new tools, there is an optional email sign-up at the end of each tool.": "无需注册，无需安装。你的数据只保存在你的浏览器中。如果想收到新工具通知，每个工具末尾都有可选的邮件订阅。",
     "FIND TOOLS": "查找工具"
   };
 
@@ -858,8 +858,8 @@
     "This Privacy Policy may be updated from time to time. The updated version will be published on this website.":
       "本隐私政策可能会不时更新。更新后的版本将发布在本网站上。",
     "9. Free Resource Sign-ups": "9. 免费资源注册",
-    "When you unlock a free resource on this website (for example a checklist or prompt pack), we collect the name, email address and optional job role you enter, plus whether you want to hear about new resources. These details are stored in a private Google Sheet owned by LAOYU and are used only to send LAOYU resources and updates. We do not sell them. Answers you type inside a resource are saved only in your own browser and are never sent to us. To be removed, email laoyutalks@gmail.com.":
-      "当你在本网站解锁免费资源（例如清单或提示词包）时，我们会收集你填写的姓名、邮箱地址和选填的职位，以及你是否希望收到新资源通知。这些信息保存在老鱼所有的私人 Google 表格中，仅用于发送老鱼的资源与更新。我们不会出售这些信息。你在资源中输入的内容只保存在你自己的浏览器中，绝不会发送给我们。如需删除你的信息，请发邮件至 <a href=\"mailto:laoyutalks@gmail.com\">laoyutalks@gmail.com</a>。",
+    "Every tool on this website opens without a sign-up. If you choose to subscribe to emails about new free tools (the optional form at the end of each tool page), or ask for a Training Matrix Excel download, we collect the name, email address and optional job role you enter. These details are stored in a private Google Sheet owned by LAOYU and are used only to send LAOYU resources and updates. We do not sell them. Answers you type inside a resource are saved only in your own browser and are never sent to us. To be removed, email laoyutalks@gmail.com.":
+      "本网站的所有工具都无需注册即可打开。如果你选择订阅新免费工具的邮件（每个工具页面末尾的可选表单），或申请下载培训矩阵 Excel，我们会收集你填写的姓名、邮箱地址和选填的职位。这些信息保存在老鱼所有的私人 Google 表格中，仅用于发送老鱼的资源与更新。我们不会出售这些信息。你在资源中输入的内容只保存在你自己的浏览器中，绝不会发送给我们。如需删除你的信息，请发邮件至 <a href=\"mailto:laoyutalks@gmail.com\">laoyutalks@gmail.com</a>。",
     "10. Contact": "10. 联系方式",
     "11. Contact": "11. 联系方式",
     "10. Analytics and Saved Tools": "10. 访问统计与收藏的工具",

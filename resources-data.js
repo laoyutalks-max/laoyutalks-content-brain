@@ -480,7 +480,8 @@ window.LAOYU_DATA.status = {
   D.starters = ["shift-handover", "manpower-gap-calculator", "tool-excel-formula", "demo-root-cause", "weekly-action-tracker", "production-kpi-dashboard"];
 
   D.langs = { en: ["English", "English"], zh: ["中文", "中文"] };
-  D.access = { open: ["No sign-up", "免注册"], signup: ["Optional sign-up", "可选注册"] };
+  /* 5.0: every tool opens without sign-up, so "access" now says what you need to use it */
+  D.access = { open: ["Browser only", "仅需浏览器"], own: ["Uses your own software", "需用你自己的软件"] };
 
   /* The five AI tools that work today (fixed rules in the browser, no live AI) */
   var browser = ["Web browser", "网页浏览器"];
@@ -524,8 +525,8 @@ window.LAOYU_DATA.status = {
   D.resources.forEach(function (r) {
     r.cat3 = where[r.id] || "productivity";
     r.lang = ["en", "zh"];
-    r.gated = r.gated !== false; /* older records only mark the open ones (gated: false) */
-    r.access = r.gated ? "signup" : "open";
+    r.gated = false; /* 5.0: tool first, sign-up is an optional card after the tool */
+    r.access = r.software && /^Web browser/.test(r.software[0]) ? "open" : "own";
   });
   /* related: same category first, then anything sharing a goal; three at most */
   D.resources.forEach(function (r) {
