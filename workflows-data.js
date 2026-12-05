@@ -489,7 +489,7 @@
       cats: ["ops", "time"], level: w.level, version: "1.0", updated: "2026-11-17",
       title: w.title, problem: w.problem, desc: w.solution, setup: w.time || setup[w.level],
       software: [w.tools.map(function (t) { return D.tools[t][0]; }).join(", "), w.tools.map(function (t) { return D.tools[t][1]; }).join("、")],
-      formats: ["web", "copy"], cat3: CAT3W[w.id] || "automation", lang: ["en", "zh"], access: "open"
+      formats: ["web", "copy"], cat3: CAT3W[w.id] || "automation", lang: ["en", "zh"], access: "own" /* runs in your own Excel, Sheets, Apps Script or Power Automate */
     };
     r.related = w.related.slice(0, 3);
     D.resources.push(r);

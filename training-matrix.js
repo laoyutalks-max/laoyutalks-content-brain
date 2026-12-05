@@ -357,7 +357,7 @@
   function myRequest(email) { try { var r = JSON.parse(localStorage.getItem(RKEY) || "null"); return r && r.email === email ? r : null; } catch (e) { return null; } }
   function openExcel() {
     var p = profile();
-    if (!p) { dlg('<h3 id="tmDlgT">' + T("Download Excel", "下载 Excel") + '</h3><p class="tmNote">' + T("Sign up at the top of the page first.", "请先在页面上方登记。") + "</p>"); return; }
+    if (!p) { dlg('<h3 id="tmDlgT">' + T("Download Excel", "下载 Excel") + '</h3><p class="tmNote">' + T("Excel downloads are for subscribers. Subscribe with the form at the end of this page first.", "Excel 下载仅限订阅用户。请先在本页末尾的表单订阅。") + ' <a href="#signup">' + T("Go to the form", "前往表单") + "</a>" + "</p>"); return; }
     dlg('<h3 id="tmDlgT">' + T("Download Excel", "下载 Excel") + '</h3><p class="tmNote" id="tmXlState">' + T("Checking your approval…", "正在检查审批状态…") + "</p>");
     approved(p.email).then(function (ok) { xlState(p, ok ? "ok" : myRequest(p.email) ? "wait" : "ask"); }, function () { xlState(p, "err"); });
   }
@@ -445,6 +445,7 @@
       if ((x = t.closest("[data-pg]"))) { ui.page = +x.getAttribute("data-pg"); renderMatrix(); $("tmMxBox").scrollIntoView({ block: "start" }); return; }
       if (t.closest("#tmGapsOnly")) { ui.gapsOnly = !ui.gapsOnly; ui.page = 0; renderMatrix(); $("tmGapsOnly").focus(); return; }
       if (t.closest("#tmByTeam")) { ui.byTeam = !ui.byTeam; renderMatrix(); $("tmByTeam").focus(); return; }
+      if (t.closest('#tmDlg a[href="#signup"]')) { closeDlg(); return; }
       if (t.closest("#tmXlOpen")) { openExcel(); return; }
       if (t.closest("#tmXlAsk")) { sendRequest(); return; }
       if (t.closest("#tmXlCheck")) { openExcel(); return; }

@@ -1,9 +1,9 @@
 /* =========================================================
-   LAOYU free-resource sign-up gate
-   Visitors leave name + email to unlock a resource. Details go
-   to the same Google Sheet recorder as the chatbot (Leads tab).
-   Unlock is remembered in this browser so returning visitors
-   are not asked again.
+   LAOYU optional sign-up ("Get new free tools by email")
+   LAOYUTALKS 5.0: tool first. The tool is open as soon as the page
+   loads; the sign-up is an optional card placed after the tool.
+   Details go to the same Google Sheet recorder as the chatbot
+   (Leads tab), only when the visitor presses Subscribe.
 
    Usage on a page:
      <div class="gate" data-resource="Checklist name"></div>
@@ -18,14 +18,13 @@
   function zh() { return document.documentElement.getAttribute("data-lang") === "zh"; }
 
   var T = {
-    title: ["Get updates from LAOYU", "订阅老鱼的更新"],
-    sub: ["Leave your name and email to hear about new free tools, or skip this and open the tool now.", "留下姓名和邮箱，第一时间收到新的免费工具；也可以跳过，直接打开工具。"],
+    title: ["Get new free tools by email", "订阅新的免费工具"],
+    sub: ["Optional. This tool is free and already open. Leave your name and email to hear when LAOYU publishes a new one.", "选填。本工具免费且已打开。留下姓名和邮箱，老鱼发布新工具时通知你。"],
     name: ["Your name", "你的名字"],
     email: ["Work or personal email", "工作或个人邮箱"],
     role: ["Your role (optional)", "你的职位（选填）"],
     roles: [["Supervisor / Team lead", "主管 / 组长"], ["Engineer", "工程师"], ["Manager", "经理"], ["Planner / QA / other", "计划 / 质量 / 其他"]],
-    updates: ["Email me when LAOYU releases a new free resource", "有新的免费资源时通知我"],
-    btn: ["SIGN UP AND OPEN →", "注册并打开 →"],
+    btn: ["Subscribe", "订阅"],
     privacy: ["Your details are only used for LAOYU resources and updates. No spam, unsubscribe any time. ", "你的信息只用于老鱼的资源与更新。不发垃圾邮件，可随时退订。"],
     privacyLink: ["Privacy policy", "隐私政策"],
     badEmail: ["Please enter a valid email address.", "请输入有效的邮箱地址。"],
@@ -33,15 +32,12 @@
     useIt: ["Yes, use it", "是，使用这个"],
     disposable: ["Temporary or test email addresses can't be used. Please use your work or personal email.", "不能使用临时或测试邮箱。请使用你的工作或个人邮箱。"],
     noMail: ["This email domain can't receive mail. Please check the spelling.", "这个邮箱域名无法收信，请检查拼写。"],
-    checking: ["CHECKING…", "正在检查…"],
+    checking: ["Checking…", "正在检查…"],
     badName: ["Please enter your name.", "请输入你的名字。"],
-    done: ["Unlocked. Thanks, {name}!", "已解锁，谢谢你，{name}！"],
-    back: ["Welcome back, {name}", "欢迎回来，{name}"],
-    backSub: ["You already signed up. Unlock this one with {email}.", "你已经注册过了。用 {email} 一键解锁这份资源。"],
-    oneClick: ["UNLOCK WITH ONE CLICK →", "一键解锁 →"],
-    notMe: ["Use a different email", "使用其他邮箱"],
-    skip: ["Skip and open the tool", "跳过，直接打开工具"],
-    skipNote: ["Sign-up is optional. Every tool is free either way.", "注册是可选的，无论是否注册，所有工具都免费。"]
+    done: ["Thanks, {name}! You are on the list.", "谢谢你，{name}！订阅成功。"],
+    back: ["You are subscribed, {name}", "你已订阅，{name}"],
+    backSub: ["LAOYU will email {email} when a new free tool is published.", "老鱼发布新的免费工具时会发邮件到 {email}。"],
+    notMe: ["Use a different email", "使用其他邮箱"]
   };
   function t(k) { var I = window.LAOYU_I18N; return I && I.pick ? I.pick(T[k][0], T[k][1]) : T[k][zh() ? 1 : 0]; } /* EN+中: both, see i18n.js */
 
@@ -89,37 +85,48 @@
     q.forEach(function (d) { send(d); });
   }
 
-  function open(gate) {
-    gate.hidden = true;
+  /* 5.0: the tool is always open. Shows every .gated part and marks the page unlocked
+     (other scripts read html.isUnlocked). */
+  function openTool() {
     document.querySelectorAll(".gated").forEach(function (el) { el.hidden = false; });
     document.documentElement.classList.add("isUnlocked");
   }
 
-  /* LAOYUTALKS 4.0: sign-up is optional. Skipping opens the tool and records nothing;
-     it is remembered for this browser tab only, so the offer shows again next visit. */
-  var SKEY = "laoyuGateSkip";
-  function skipped() { try { return sessionStorage.getItem(SKEY) === "1"; } catch (e) { return false; } }
-  function skip(gate) { try { sessionStorage.setItem(SKEY, "1"); } catch (e) {} open(gate); }
-  function skipHtml() { return '<p class="gatePriv"><button type="button" class="gateSwap" data-skip>' + t("skip") + "</button> · " + t("skipNote") + "</p>"; }
+  /* Moves the sign-up card after the last part of the tool, so the tool comes first. */
+  function placeAfterTool(gate) {
+    var all = document.querySelectorAll(".gated"), last = all[all.length - 1];
+    if (!last) return;
+    var host = last.parentNode, ref = last.nextSibling;
+    if (host.tagName === "MAIN") {   /* full-width sections (Training Matrix): give the card its own section */
+      var sec = document.createElement("section");
+      sec.className = "section gateSection";
+      sec.innerHTML = '<div class="wrap"></div>';
+      host.insertBefore(sec, ref);
+      host = sec.firstChild; ref = null;
+    }
+    host.insertBefore(gate, ref);
+    var note = document.querySelector(".gateDone");
+    if (note) gate.parentNode.insertBefore(note, gate.nextSibling);
+  }
 
-  function unlock(gate, res, p, quiet) {
-    if (!quiet && window.LAOYU_TRACK) window.LAOYU_TRACK("signup", { from: "tool" });
+  function subscribe(gate, res, p) {
+    if (window.LAOYU_TRACK) window.LAOYU_TRACK("signup", { from: "tool" });
     send({
       type: "lead",
       name: p.name,
       email: p.email,
-      message: (quiet ? "Auto-unlock (returning visitor) · " : "") + "Free resource: " + res + " · Role: " + (p.role || "not given") + " · New resources by email: " + (p.updates ? "yes" : "no"),
+      message: "Subscribed from: " + res + " · Role: " + (p.role || "not given") + " · New resources by email: yes",
       page: location.pathname.split("/").pop() || "index.html",
       lang: zh() ? "zh" : "en",
       session: "res-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       hp: ""
     });
     remember(res, p.name);
+    full = false;
+    render(gate);
     var note = document.querySelector(".gateDone");
     if (note) { note.dataset.name = p.name; note.textContent = t("done").split("{name}").join(p.name); note.hidden = false; }
-    open(gate);
-    var first = document.querySelector(".gated");
-    if (first && !quiet) first.scrollIntoView({ behavior: "smooth", block: "start" });
+    var h = gate.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus(); }
   }
 
   function render(gate) {
@@ -130,12 +137,9 @@
         '<div class="gateForm gateBack">' +
           "<h2>" + esc(t("back").split("{name}").join(p.name)) + "</h2>" +
           "<p>" + esc(t("backSub")).split("{email}").join("<b>" + esc(p.email) + "</b>") + "</p>" +
-          '<button type="button" class="btn orange" data-one>' + t("oneClick") + "</button> " +
-          '<button type="button" class="gateSwap" data-swap>' + t("notMe") + "</button>" + skipHtml() +
+          '<button type="button" class="gateSwap" data-swap>' + t("notMe") + "</button>" +
           '<p class="gatePriv">' + t("privacy") + '<a href="privacy.html">' + t("privacyLink") + "</a></p>" +
         "</div>";
-      gate.querySelector("[data-skip]").addEventListener("click", function () { skip(gate); });
-      gate.querySelector("[data-one]").addEventListener("click", function () { unlock(gate, res, p); });
       gate.querySelector("[data-swap]").addEventListener("click", function () { full = true; render(gate); var n = gate.querySelector("#gName"); if (n) n.focus(); });
       return;
     }
@@ -151,13 +155,10 @@
           "</select>" +
           '<input class="gateHp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
         "</div>" +
-        '<label class="gateCheck" for="gUpd"><input id="gUpd" type="checkbox"> ' + t("updates") + "</label>" +
         '<p class="gateErr" role="alert" hidden></p>' +
-        '<button type="submit" class="btn orange">' + t("btn") + "</button>" + skipHtml() +
+        '<button type="submit" class="btn orange">' + t("btn") + "</button>" +
         '<p class="gatePriv">' + t("privacy") + '<a href="privacy.html">' + t("privacyLink") + "</a></p>" +
       "</form>";
-    gate.querySelector("[data-skip]").addEventListener("click", function () { skip(gate); });
-
     gate.querySelector("form").addEventListener("submit", function (e) {
       e.preventDefault();
       var f = e.target, err = f.querySelector(".gateErr");
@@ -180,9 +181,9 @@
       btn.disabled = true; btn.textContent = t("checking");
       (EC ? EC.check(email) : Promise.resolve({ ok: true })).then(function (r) {
         if (!r.ok) return fail(t(r.reason === "format" ? "badEmail" : r.reason === "disposable" ? "disposable" : "noMail"));
-        var p = { name: name, email: email, role: f.role.value, updates: f.querySelector("#gUpd").checked };
+        var p = { name: name, email: email, role: f.role.value, updates: true };
         keepProfile(p);
-        unlock(gate, res, p);
+        subscribe(gate, res, p);
       });
     });
   }
@@ -194,14 +195,14 @@
     flushQueue();
     var gate = document.querySelector(".gate");
     if (!gate) return;
-    var res = gate.getAttribute("data-resource");
-    if (unlocked()[res] || skipped()) { open(gate); return; }
-    // One sign-up unlocks every tool: a visitor who already signed up gets straight in
-    var p = profile();
-    if (p && p.email) { unlock(gate, res, p, true); return; }
+    openTool();
+    placeAfterTool(gate);
+    gate.id = gate.id || "signup";
+    gate.classList.add("gateCard");
+    gate.setAttribute("aria-label", t("title"));
     render(gate);
     document.addEventListener("laoyu:lang", function () {
-      if (!gate.hidden) render(gate);
+      render(gate);
       var note = document.querySelector(".gateDone");
       if (note && note.dataset.name) note.textContent = t("done").split("{name}").join(note.dataset.name);
     });

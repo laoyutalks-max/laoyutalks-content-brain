@@ -8,6 +8,12 @@
    Load this file after every other stylesheet except v3.css.
    ========================================================= */
 
+/* 5.0 layout stability: while Inter downloads, text uses Arial resized to Inter's metrics,
+   so lines break in the same places before and after the swap (no layout shift from fonts). */
+@font-face { font-family: "Inter Fallback"; src: local("Arial"), local("ArialMT"), local("Helvetica"); font-weight: 100 549;
+  size-adjust: 106.2%; ascent-override: 91.2%; descent-override: 22.8%; line-gap-override: 0%; }
+@font-face { font-family: "Inter Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"); font-weight: 550 900;
+  size-adjust: 101.9%; ascent-override: 95.1%; descent-override: 23.8%; line-gap-override: 0%; }   /* widths measured 5 Dec 2026: Inter/Arial = 106.2% regular, 101.9% bold */
 /* ---------- 1. Tokens (dark) ----------
    LAOYUTALKS 4.0 palette: deep navy #142B3D, professional blue #2563EB,
    teal accent #14B8A6, light grey #F5F7FA. "--green" is kept as the
@@ -24,8 +30,8 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .28);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .25);
   --r-card: 12px; --r-ctl: 8px;
-  --font-display: "Inter", "Noto Sans SC", system-ui, sans-serif;
-  --font-body: "Inter", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-display: "Inter", "Inter Fallback", Arial, "Noto Sans SC", system-ui, sans-serif;
+  --font-body: "Inter", "Inter Fallback", Arial, "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-body);
   /* names the older stylesheets and the tools drawer read */
   --bg-2: #0f1b29; --panel: #12202f; --panel-solid: #12202f; --line-strong: #37506b;
@@ -255,3 +261,76 @@ html[data-bi] .crumbs .zh { margin-left: 4px; opacity: .8; }
 .consentAct { display: flex; gap: 8px; flex: none; }
 .consentAct .btn { min-height: 40px; }
 .consentStatus { font-weight: 600; }
+
+/* ---------- 5.0: tool pages on the 4.0 design system ----------
+   The 25 tool pages and 5 AI tools keep their markup and scripts; these rules
+   retire the 3.0 HUD look (corner brackets, glow, all-caps mono labels, square
+   inputs) so a tool page looks like the Resources card that opened it. */
+html.legacy .panel, html.legacy .card, html.legacy .resource, html.legacy .intro, html.legacy .cta, html.legacy .kitBox, html.legacy .toolWrap {
+  border: 1px solid var(--line) !important; border-radius: var(--r-card) !important; background: var(--surface) !important;
+  box-shadow: var(--shadow-sm) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html.legacy .featureGrid::before, html.legacy .card::before, html.legacy .resource::before, html.legacy .panel::before,
+html.legacy .intro::before, html.legacy .brain::before, html.legacy .cta::before, html.legacy .feature::before,
+html.legacy .panel::after, html.legacy .card::after { display: none !important; }
+html.legacy .eyebrow::before { content: none !important; }
+html.legacy .eyebrow { font: 600 13px/1.3 var(--font-body) !important; letter-spacing: .04em; text-transform: none; color: var(--green); }
+html.legacy h1, html.legacy h2, html.legacy h3, html.legacy h4 { font-family: var(--font-body) !important; letter-spacing: -.01em; }
+html.legacy main h2, html.legacy main h3 { text-transform: none !important; }
+html.legacy h1 { font-weight: 700; }
+html.legacy .resNum, html.legacy .kitBox h2 small { font-family: var(--font-body) !important; letter-spacing: .04em; }
+html.legacy main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.gateHp), html.legacy main select, html.legacy main textarea {
+  border-radius: var(--r-ctl) !important; background: var(--surface) !important; color: var(--ink) !important;
+  border: 1px solid var(--line-strong) !important; font-family: var(--font-body) !important; min-height: 44px; box-shadow: none !important;
+}
+html.legacy main textarea { min-height: 96px; }
+html.legacy main input:focus-visible, html.legacy main select:focus-visible, html.legacy main textarea:focus-visible {
+  outline: 2px solid var(--green) !important; outline-offset: 1px; border-color: var(--green) !important;
+}
+html.legacy main label { color: var(--muted); font-family: var(--font-body); }
+html.legacy .btn { font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+html.legacy .resMeta li { border-radius: 999px !important; font-family: var(--font-body) !important; letter-spacing: 0 !important; }
+html.legacy .gpTag, html.legacy .gpH { font-family: var(--font-body) !important; }
+
+/* fact strip under the title (stamped by src/stamp_layout.py from resources-data.js) */
+.v5Facts { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; }
+.v5Facts li { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink); font: 500 13.5px/1.3 var(--font-body); }
+.v5Facts li b { font-weight: 600; color: var(--muted); margin-right: 4px; }
+.v5Facts .vfFree { background: var(--teal-soft); border-color: transparent; color: var(--teal-ink); font-weight: 600; }
+.v5Facts .vfAi { background: var(--amber-soft); border-color: transparent; color: var(--amber); font-weight: 600; }
+html:not([data-bi]):not([data-lang="zh"]) .v5Facts .zh, html:not([data-bi])[data-lang="zh"] .v5Facts .en { display: none; }
+html[data-bi] .v5Facts .zh::before { content: " · "; }
+
+/* optional sign-up card after the tool (gate.js) */
+.gate.gateCard { margin: 32px 0 0; padding: 24px; border: 1px solid var(--line) !important; border-radius: var(--r-card);
+  background: var(--surface) !important; box-shadow: none !important; }
+.gateCard .gateForm h2 { color: var(--ink) !important; font: 700 20px/1.3 var(--font-body) !important; margin: 0 0 6px; text-transform: none; letter-spacing: 0; }
+.gateCard .gateForm > p { color: var(--muted); margin: 0; max-width: 62ch; }
+.gateCard .gateFields { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); column-gap: 14px; max-width: none; align-items: end; }
+.gateCard .gateFields label { grid-row: 1; margin-top: 0; }
+.gateCard .gateFields input, .gateCard .gateFields select { grid-row: 2; }
+@media (max-width: 640px) { .gateCard .gateFields { grid-template-columns: 1fr; } .gateCard .gateFields label, .gateCard .gateFields input, .gateCard .gateFields select { grid-row: auto; } }
+.gateCard .gateErr { color: var(--bad); }
+.gateCard .gateSwap { margin-left: 0; color: var(--green); font-size: 14px; padding: 8px 0; }
+.gateDone:not([hidden]) { margin: 12px 0 0; padding: 10px 14px; border-radius: var(--r-ctl); background: var(--teal-soft); color: var(--teal-ink) !important;
+  font: 600 15px/1.4 var(--font-body) !important; letter-spacing: 0 !important; }
+.gateSection { padding-top: 0 !important; }
+/* the older audience/time line sits under the fact strip as plain text */
+html.legacy .resHero .resMeta { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 10px 0 0; padding: 0; list-style: none; }
+html.legacy .resHero .resMeta li { border: 0 !important; background: none !important; padding: 0 !important; color: var(--muted) !important; font: 400 14px/1.5 var(--font-body) !important; }
+html.legacy .resHero .resMeta li.en ~ li.en::before, html.legacy .resHero .resMeta li.zh ~ li.zh::before { content: "·"; margin: 0 8px; }
+html:not([data-bi]):not([data-lang="zh"]) .resHero .resMeta li.zh, html:not([data-bi])[data-lang="zh"] .resHero .resMeta li.en { display: none !important; }
+
+/* 5.0 layout stability (CLS): space that scripts fill later is reserved up front */
+.crumbs ol { min-height: 56px; }                                   /* me.js adds a 36px Save button */
+html.legacy main > .hero.resHero { position: relative; overflow: hidden; }   /* = .subHero, which twin.js adds after load */
+.gate:not(.gateCard) { display: none !important; }                 /* empty sign-up slot until gate.js moves it below the tool */
+/* Save sits at the right of the breadcrumb bar without taking part in its wrapping,
+   so adding it after load never changes the bar's height (375 px: CLS 0.14 before) */
+.crumbs ol { position: relative; padding-right: 96px; }
+.crumbs .meSaveLi { position: absolute; right: 0; top: 50%; transform: translateY(-50%); margin: 0; }
+.crumbs li[aria-current] { max-width: min(60vw, 100%); }
+/* twin.js adds .subHero to the first hero after load; give older pages its layout up front */
+html.legacy main > .hero:first-of-type { position: relative; overflow: hidden; }
+html.legacy .resLib > .hero.rlHero { padding-bottom: 40px !important; }

@@ -117,8 +117,8 @@
       v: ["overthinking", "control", "change", "success", "skills"] },
 
     { id: "resources", kw: ["resource", "resources", "template", "templates", "download", "checklist", "checklists", "prompt library", "free", "tools", "planner", "handover", "tracker", "excel", "oee", "calculator", "worksheet"], zh: ["资源", "模板", "下载", "清单", "免费", "提示词库", "计划表", "交接", "追踪", "仪表板", "计算器", "工作表"],
-      a: { en: "LAOYU has 16 free resources, including the <b>AI Prompt Pack for Operations Managers</b>, <b>Shift Handover Template</b>, <b>OEE Loss Calculator</b>, <b>Production KPI Dashboard</b> (Excel), <b>Fishbone + 5-Why Builder</b>, <b>8D Report Builder</b>, <b>Difficult Conversation Planner</b> and <b>Quiet Quitting Early-Warning Checklist</b>. Leave your name and email once to unlock them all.",
-           zh: "老鱼有 16 份免费资源，包括<b>运营经理 AI 提示词包</b>、<b>交接班模板</b>、<b>OEE 损失计算器</b>、Excel <b>生产 KPI 仪表板</b>、<b>鱼骨图 + 5 个为什么</b>、<b>8D 报告生成器</b>、<b>困难对话准备表</b>和<b>员工躺平预警清单</b>。留下一次姓名和邮箱即可全部解锁。" },
+      a: { en: "LAOYU has 43 free resources (25 tools and 18 automation workflows), including the <b>AI Prompt Pack for Operations Managers</b>, <b>Shift Handover Template</b>, <b>OEE Loss Calculator</b>, <b>Production KPI Dashboard</b> (Excel), <b>Fishbone + 5-Why Builder</b>, <b>8D Report Builder</b>, <b>Difficult Conversation Planner</b> and <b>Quiet Quitting Early-Warning Checklist</b>. Every tool opens straight away, with no sign-up.",
+           zh: "老鱼有 43 份免费资源（25 个工具和 18 个自动化流程），包括<b>运营经理 AI 提示词包</b>、<b>交接班模板</b>、<b>OEE 损失计算器</b>、Excel <b>生产 KPI 仪表板</b>、<b>鱼骨图 + 5 个为什么</b>、<b>8D 报告生成器</b>、<b>困难对话准备表</b>和<b>员工躺平预警清单</b>。每个工具都能直接打开，无需注册。" },
       links: [{ en: "All free resources →", zh: "全部免费资源 →", url: "resources.html" }, { en: "KPI Dashboard →", zh: "KPI 仪表板 →", url: "production-kpi-dashboard.html" }, { en: "Manpower calculator →", zh: "人力计算器 →", url: "manpower-gap-calculator.html" }] },
 
 
@@ -137,8 +137,8 @@
       chips: ["leave_contact", "website"] },
 
     { id: "account", kw: ["login", "log in", "sign in", "signin", "sign up", "signup", "register", "password", "forgot password", "my account", "account login", "unlock", "locked"], zh: ["登录", "登入", "注册", "密码", "忘记密码", "我的账号", "解锁"],
-      a: { en: "There's no account or password on this site. Free resources unlock when you leave your name and email once — this browser then remembers you. On a new device or browser, just enter them again.",
-           zh: "本网站没有账号和密码。留下一次姓名和邮箱即可解锁免费资源，这个浏览器会记住你。换了设备或浏览器，再输入一次即可。" },
+      a: { en: "There's no account or password on this site, and no tool needs a sign-up. If you want emails about new free tools, use the optional form at the end of any tool page.",
+           zh: "本网站没有账号和密码，所有工具都无需注册。如果想收到新免费工具的邮件，可以使用任何工具页面末尾的可选表单。" },
       links: [{ en: "Free resources →", zh: "免费资源 →", url: "resources.html" }],
       chips: ["resources", "contact"] },
 
