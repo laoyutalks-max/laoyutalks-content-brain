@@ -362,51 +362,84 @@ window.LAOYU_DATA = {
     }
   ],
 
-  /* ---------------- SOLUTION PATHS ---------------- */
+  /* ---------------- SOLUTION PATHS (Resources 6.0) ----------------
+     Five guided journeys. Ids "daily", "solve" and "people" are kept from
+     4.x so old #path-… links still work; #path-losses opens "solve".
+     aud / ch / out are shown on the Resources page; time is worked out
+     from each step's setup time, so it is never typed in by hand. */
   paths: [
     {
-      id: "daily", icon: "🏭", t: ["Daily Production Management", "日常生产管理"],
-      d: ["Run a shift from plan to report, and close the loop every week.", "从计划到汇报管好一个班，并每周闭环。"],
+      id: "daily", n: "01", icon: "🏭", t: ["AI for Manufacturing Supervisors", "制造主管的 AI 工作法"],
+      d: ["Daily management, shift handover, reporting and team productivity.", "日常管理、交接班、报告与团队效率。"],
+      aud: ["Supervisors, team leads and shift leaders", "主管、组长和班长"],
+      ch: [["The shift starts without clear priorities", "开班时没有明确的优先事项"], ["Handovers lose information", "交接班时信息丢失"], ["The daily report takes too long", "写日报太花时间"]],
+      out: ["A repeatable daily routine: plan, hand over, report and follow up, with AI doing the writing.", "一套可重复的日常节奏：计划、交接、汇报、跟进，写作部分交给 AI。"],
       steps: [
         ["supervisor-daily-planner", "Set the 3 priorities before the shift starts.", "开班前定下最重要的 3 件事。"],
-        ["manpower-gap-calculator", "Cover absences so the priorities are protected.", "补齐缺勤人员，保住优先事项。"],
-        ["production-kpi-dashboard", "Record output, scrap and downtime every day.", "每天记录产量、报废和停机。"],
+        ["demo-shift-handover", "Turn rough notes into a structured handover.", "把零散笔记整理成结构化交接。"],
+        ["shift-handover", "Use the handover template every shift.", "每个班次都用交接模板。"],
+        ["demo-daily-report", "Write the daily report in minutes and spot missing information.", "几分钟写好日报，并发现缺失信息。"],
         ["weekly-action-tracker", "Turn the biggest losses into owned actions.", "把最大损失变成有负责人的行动。"],
-        ["demo-daily-report", "Write the daily report in minutes and spot missing information.", "几分钟写好日报，并发现缺失信息。"]
+        ["tool-meeting-minutes", "Close the week's meeting with decisions and owners.", "用决定和负责人结束每周会议。"]
       ]
     },
     {
-      id: "solve", icon: "🔍", t: ["Problem Solving", "问题解决"],
-      d: ["Go from 'it happened again' to a verified fix that holds.", "从“又发生了”走到经过验证、能持续的解决方案。"],
+      id: "planning", n: "02", icon: "📅", t: ["Production Planning & Scheduling", "生产计划与排程"],
+      d: ["Capacity planning, manpower allocation and production scheduling.", "产能规划、人力分配与生产排程。"],
+      aud: ["Production planners and production managers", "生产计划员和生产经理"],
+      ch: [["The plan assumes capacity the line does not have", "计划假设了产线并不具备的产能"], ["Absences break the schedule", "缺勤打乱排程"], ["Plan and actual are never compared", "计划与实际从不对比"]],
+      out: ["A plan based on real capacity and real headcount, checked against actual output every day.", "一份基于真实产能和真实人数的计划，并每天与实际产出对比。"],
+      steps: [
+        ["oee-loss-calculator", "Measure real capacity: where the planned minutes go.", "测出真实产能：计划时间都去了哪里。"],
+        ["manpower-gap-calculator", "Match headcount to the plan and cover the gaps.", "让人数匹配计划，补上缺口。"],
+        ["wf-manpower", "Automate the daily manpower check.", "把每日人力核对自动化。"],
+        ["production-kpi-dashboard", "Compare plan and actual every day.", "每天对比计划与实际。"],
+        ["decision-matrix", "Choose between schedule options objectively.", "客观地在几个排程方案之间做选择。"]
+      ]
+    },
+    {
+      id: "solve", n: "03", icon: "🔍", t: ["Manufacturing Problem Solving", "制造问题解决"],
+      d: ["Root cause analysis, corrective action and continuous improvement.", "根本原因分析、纠正措施与持续改善。"],
+      aud: ["Quality engineers, process engineers and CI leads", "质量工程师、工艺工程师和持续改善负责人"],
+      ch: [["The same defect keeps coming back", "同样的缺陷反复出现"], ["People jump to a cause before checking facts", "还没核实事实就下结论"], ["Corrective actions are never verified", "纠正措施从未验证"]],
+      out: ["Verified root causes and corrective actions that hold, documented for customers when needed.", "经过验证的根本原因和能持续的纠正措施，需要时可向客户提交记录。"],
       steps: [
         ["demo-root-cause", "Write a clear problem statement and plan the 5 Whys.", "写清问题描述，规划 5 个为什么。"],
         ["fishbone-5why", "List causes under the 6Ms and drill the suspects.", "按 6M 列出原因，深挖嫌疑原因。"],
+        ["tool-downtime-analysis", "For stoppages, find the cause that costs the most time.", "如果是停机问题，找出损失时间最多的原因。"],
         ["repeated-mistake-worksheet", "Choose a strong control and verify it for 30 days.", "选择强有力的控制措施，并验证 30 天。"],
-        ["weekly-action-tracker", "Track every corrective action to closure.", "追踪每个纠正措施直到关闭。"],
+        ["tool-capa-planner", "Plan the CAPA through to the effectiveness check.", "把 CAPA 规划到有效性验证。"],
         ["8d-report", "If a customer was affected, document it as an 8D.", "如果影响到客户，用 8D 记录。"]
       ]
     },
     {
-      id: "losses", icon: "📉", t: ["Downtime & Losses", "停机与损失"],
-      d: ["Find where capacity is leaking and get support to fix it.", "找出产能流失之处，并争取支持来解决。"],
+      id: "people", n: "04", icon: "👥", t: ["Workforce & Manpower Optimization", "人力与团队优化"],
+      d: ["Resource utilization, training matrices and workforce planning.", "人员利用、培训矩阵与人力规划。"],
+      aud: ["Production managers, supervisors and HR partners", "生产经理、主管和 HR 伙伴"],
+      ch: [["One person is the only one who can run a process", "某个工序只有一个人会做"], ["Certifications expire unnoticed", "资格证书过期无人察觉"], ["Engagement drops before anyone acts", "投入度下降却没人行动"]],
+      out: ["Cover for every critical process, training that stays current and staffing issues raised with numbers.", "每个关键工序都有人补位，培训保持有效，人员问题用数据来反映。"],
       steps: [
-        ["downtime-troubleshooter", "Restart safely and log the cause of each stop.", "安全恢复生产，记录每次停机的原因。"],
-        ["oee-loss-calculator", "See which loss costs the most minutes.", "看清哪项损失占用最多时间。"],
-        ["production-kpi-dashboard", "Watch the trend and the downtime Pareto.", "观察趋势和停机柏拉图。"],
-        ["decision-matrix", "Compare fix options objectively.", "客观比较各个解决方案。"],
-        ["escalation-report", "Ask management for the decision or budget you need.", "向管理层争取你需要的决定或预算。"]
+        ["manpower-gap-calculator", "See today's gap in people and hours.", "看清今天的人数和工时缺口。"],
+        ["skills-matrix", "Build cover so no job depends on one person.", "建立补位能力，让任何岗位都不依赖一个人。"],
+        ["training-matrix", "Track who is certified for each process and what expires next.", "跟踪每个工序谁已认证、什么快到期。"],
+        ["checklist-quiet-quitting", "Spot early signs of disengagement.", "发现投入度下降的早期信号。"],
+        ["difficult-conversation", "Plan the conversation with facts, not labels.", "用事实而不是标签来准备谈话。"],
+        ["escalation-report", "Escalate structural staffing issues with numbers.", "用数据向上反映结构性的人员问题。"]
       ]
     },
     {
-      id: "people", icon: "👥", t: ["Leading People", "带领团队"],
-      d: ["Spot problems early, talk about them well and build cover.", "及早发现问题，好好沟通，并建立补位能力。"],
+      id: "digital", n: "05", icon: "⚙️", t: ["Digital Manufacturing Transformation", "制造数字化转型"],
+      d: ["Digital dashboards, automation and AI adoption.", "数字化看板、自动化与 AI 应用。"],
+      aud: ["Operations managers, engineers and digital champions", "运营经理、工程师和数字化推动者"],
+      ch: [["Data lives on paper and in many spreadsheets", "数据散落在纸上和许多表格里"], ["Reports are built by hand every week", "每周都要手工做报告"], ["Teams are unsure where AI really helps", "团队不确定 AI 在哪里真正有用"]],
+      out: ["Paper checks replaced with forms, reports that build themselves and AI used where it is safe.", "用表单替代纸质检查，报告自动生成，在安全的地方使用 AI。"],
       steps: [
-        ["checklist-quiet-quitting", "Spot early signs of disengagement.", "发现投入度下降的早期信号。"],
-        ["difficult-conversation", "Plan the conversation with facts, not labels.", "用事实而不是标签来准备谈话。"],
-        ["skills-matrix", "Build cover so no job depends on one person.", "建立补位能力，让任何岗位都不依赖一个人。"],
-        ["training-matrix", "Track who is certified for each process and what expires next.", "跟踪每个工序谁已认证、什么快到期。"],
-        ["manpower-gap-calculator", "Balance people on the day with qualified moves.", "当天用合格人员调动来平衡人力。"],
-        ["escalation-report", "Escalate structural staffing issues with numbers.", "用数据向上反映结构性的人员问题。"]
+        ["wf-forms-checklist", "Replace one paper checklist with a form.", "用表单替代一份纸质检查表。"],
+        ["production-kpi-dashboard", "Put daily output, scrap and downtime on one dashboard.", "把每日产量、报废和停机放到一个看板上。"],
+        ["wf-production-report", "Send the production report automatically every morning.", "每天早上自动发送生产报告。"],
+        ["wf-appsheet-6s", "Run 6S audits from a phone app.", "用手机应用做 6S 稽核。"],
+        ["ai-prompt-pack", "Give the team prompts that work for daily tasks.", "给团队提供日常可用的提示词。"],
+        ["wf-make-ai-triage", "Let AI sort requests, with people checking the result.", "让 AI 分拣申请，由人来核对结果。"]
       ]
     }
   ]
@@ -527,6 +560,25 @@ window.LAOYU_DATA.status = {
     r.lang = ["en", "zh"];
     r.gated = false; /* 5.0: tool first, sign-up is an optional card after the tool */
     r.access = r.software && /^Web browser/.test(r.software[0]) ? "open" : "own";
+  });
+
+  /* Resources 6.0: industry, price and sign-up, so the library can filter on them.
+     Industry is LAOYU's judgement of who a resource is written for; a resource can be both.
+     Price and sign-up come from the record, so a paid or gated resource added later is counted correctly. */
+  D.inds = { mfg: ["Manufacturing", "制造业"], any: ["Any workplace", "各类职场"] };
+  D.prices = { free: ["Free", "免费"], paid: ["Paid", "付费"] };
+  D.signups = { none: ["No sign-up", "无需注册"], required: ["Sign-up required", "需要注册"] };
+  var IND = {
+    mfg: ["demo-daily-report", "demo-root-cause", "demo-shift-handover", "supervisor-daily-planner", "shift-handover", "production-kpi-dashboard", "manpower-gap-calculator",
+      "downtime-troubleshooter", "oee-loss-calculator", "fishbone-5why", "8d-report", "skills-matrix", "training-matrix", "repeated-mistake-worksheet", "tool-downtime-analysis", "tool-capa-planner"],
+    any: ["demo-root-cause", "ai-prompt-pack", "weekly-action-tracker", "repeated-mistake-worksheet", "checklist-quiet-quitting", "fishbone-5why", "skills-matrix", "training-matrix",
+      "difficult-conversation", "escalation-report", "decision-matrix", "tool-meeting-minutes", "tool-excel-formula", "tool-email-writer"]
+  };
+  D.resources.forEach(function (r) {
+    r.ind = ["mfg", "any"].filter(function (k) { return IND[k].indexOf(r.id) > -1; });
+    if (!r.ind.length) r.ind = ["mfg"];
+    r.price = r.price || "free";
+    r.signup = r.gated ? "required" : "none";
   });
   /* related: same category first, then anything sharing a goal; three at most */
   D.resources.forEach(function (r) {

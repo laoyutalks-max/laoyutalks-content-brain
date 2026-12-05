@@ -40,9 +40,11 @@
   function pathHTML() {
     var p = D.paths.filter(function (p) { return p.steps.some(function (s) { return s[0] === R.id; }); })[0];
     if (!p) return "";
-    var i = p.steps.map(function (s) { return s[0]; }).indexOf(R.id), next = p.steps[i + 1];
-    return box("", T("Solution path: ", "解决路径：") + esc(L(p.t)) + " · " + T("step " + (i + 1) + " of " + p.steps.length, "第 " + (i + 1) + " 步，共 " + p.steps.length + " 步"),
-      "<ol>" + p.steps.map(function (s, j) { var r = byId(s[0]); return j === i ? '<li class="cur"><span>' + (j + 1) + ". " + esc(L(r.title)) + "</span></li>" : '<li><a href="' + r.url + '">' + (j + 1) + ". " + esc(L(r.title)) + "</a></li>"; }).join("") + "</ol>" +
+    /* 6.0: paths may include workflows, which tool pages do not load; show only steps this page knows */
+    var steps = p.steps.filter(function (s) { return byId(s[0]); });
+    var i = steps.map(function (s) { return s[0]; }).indexOf(R.id), next = steps[i + 1];
+    return box("", T("Solution path: ", "解决路径：") + esc(L(p.t)) + " · " + T("step " + (i + 1) + " of " + steps.length, "第 " + (i + 1) + " 步，共 " + steps.length + " 步"),
+      "<ol>" + steps.map(function (s, j) { var r = byId(s[0]); return j === i ? '<li class="cur"><span>' + (j + 1) + ". " + esc(L(r.title)) + "</span></li>" : '<li><a href="' + r.url + '">' + (j + 1) + ". " + esc(L(r.title)) + "</a></li>"; }).join("") + "</ol>" +
       (next ? '<a class="btn orange" href="' + byId(next[0]).url + '">' + T("NEXT STEP: ", "下一步：") + esc(L(byId(next[0]).title)) + " →</a>" : '<a class="btn outline" href="resources.html#paths">' + T("SEE ALL PATHS →", "查看全部路径 →") + "</a>"), "kitPath");
   }
   function bottomHTML(startNum) {
