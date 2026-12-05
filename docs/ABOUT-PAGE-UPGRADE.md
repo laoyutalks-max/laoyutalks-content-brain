@@ -17,8 +17,8 @@ All existing copy is still on the page: hero headline, "Why LAOYUTALKS exists", 
 Replaced: the old hero lede (superseded by the brief's supporting message).
 
 ## Honesty and verification notes (owner action needed)
-- **"20 years of experience in manufacturing"** is carried over unchanged from the live page. Please confirm it.
-- **"Workforce development"** is a new area of practice, added because the brief asked for it. It is not a credential. Please confirm or remove it.
+- **"20 years of experience in manufacturing"**: confirmed by the owner (2026-12-05).
+- **"Workforce development"** as an area of practice: confirmed by the owner (2026-12-05).
 - **No founder photo** is in the repo, so the profile shows the LAOYU logo. No portrait was generated. To add an authorised photo, swap the logo in `.abPortrait` for an `img class="photo"` (the HTML comment there explains how).
 - **Manufacturing examples** reuse the six existing `cases-data.js` cases word for word. They are labelled *Illustrative* (anonymised composites). "Outcome" is shown as **Outcome to measure**, not as invented results.
 - No qualifications, employers, achievements or metrics were added.
@@ -61,7 +61,7 @@ In `.agent-work/about-shots/` (git-ignored): `before-desktop.png`, `before-mobil
 | Hero clarity and CTAs | 10 | Brief's message, three paths |
 | Page architecture | 10 | Follows the brief's 10-step order |
 | Founder story readability | 9 | Short paragraphs, quote, mission |
-| Founder credibility | 7 | Capped until a photo and verified facts are added |
+| Founder credibility | 8 | Facts confirmed by the owner; capped until an authorised photo is added |
 | Experience and proof | 8 | Illustrative, not measured results, by design |
 | Visual design | 9 | Uses the house tokens, light and dark |
 | Conversion | 9 | Three pathways twice, plus prompt pack |
@@ -70,4 +70,4 @@ In `.agent-work/about-shots/` (git-ignored): `before-desktop.png`, `before-mobil
 | SEO | 9 | Metadata and JSON-LD complete |
 | Performance | 10 | Minimal added weight |
 
-The two items below 9 can only reach 10 with owner input: an authorised photo and verified achievements.
+The two items below 9 can only reach 10 with owner input: an authorised photo and verified, permission-cleared results.
