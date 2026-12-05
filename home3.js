@@ -113,7 +113,7 @@
 
   function cases() {
     var box = $("hCases"), C = window.LAOYU_CASES; if (!box || !C) return;
-    box.innerHTML = C.items.slice(0, 3).map(function (c) {
+    box.innerHTML = C.items.slice(0, 6).map(function (c) {
       return '<a class="card caseCard" href="case-studies.html#' + c.id + '"><span class="chips"><span class="chip">' + esc(L(C.areas[c.area])) + '</span><span class="chip a">' + T("Illustrative", "示例") + "</span></span>" +
         "<h3>" + esc(L(c.title)) + "</h3><p>" + esc(L(c.summary)) + '</p><span class="go">' + T("Read the case →", "阅读案例 →") + "</span></a>";
     }).join("");
