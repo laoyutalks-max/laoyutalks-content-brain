@@ -1,0 +1,219 @@
+/* =========================================================
+   LAOYUTALKS homepage v1 — presentation layer (index.html only)
+   Loads after v4.css / eco.css and only refines them: hierarchy,
+   rhythm, dark/light contrast, card consistency, the hero finder,
+   section rail, inline recommendations and tool tabs.
+   Uses the site tokens (--ink, --muted, --line, --surface, --green,
+   --navy …) so the light and dark themes both work.
+   ========================================================= */
+
+.home5 { --hv-r: 16px; --hv-ease: cubic-bezier(.2, .7, .2, 1); --hv-teal: #5eead4; --hv-blue: #8fbcff; }
+
+/* ---------- Type and rhythm ---------- */
+.home5 > .sec { padding-block: clamp(56px, 7vw, 104px); }
+.home5 .secHead { margin-bottom: clamp(24px, 3vw, 40px); align-items: flex-end; }
+.home5 .secHead h2, .home5 .askLead h2 { font-size: clamp(28px, 3.4vw, 44px); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; text-wrap: balance; }
+.home5 .secHead p:not(.eyebrow) { max-width: 60ch; font-size: clamp(15.5px, 1.2vw, 17.5px); line-height: 1.6; }
+.home5 .eyebrow, .home5 .askLead .kicker { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.home5 .secHead > a { font-weight: 600; white-space: nowrap; }
+
+/* ---------- Cards: one system ---------- */
+.home5 .card { border-radius: var(--hv-r); transition: transform .28s var(--hv-ease), border-color .2s, box-shadow .28s var(--hv-ease); }
+.home5 a.card:hover { border-color: color-mix(in srgb, var(--green) 55%, var(--line)); box-shadow: 0 18px 40px -18px rgba(15, 28, 43, .28); }
+.home5 a.card:focus-visible, .hvMini:focus-visible, .hvTabs button:focus-visible, .hvRail a:focus-visible, .hvChip:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+/* ---------- Hero ---------- */
+/* the finder tray may hang below the hero: clip sideways only, and sit above the next section */
+.h5Hero { overflow: clip visible; z-index: 3; }
+.h5Hero .lede { margin-top: 16px; }
+.h5Hero .h5Ctas { margin-top: 26px; }
+/* pointer depth: uses the separate rotate/translate properties so it composes with v4.css's entrance animation on transform */
+.h5Scene { perspective: 1400px; }
+.h5Scene svg { rotate: y calc(var(--hvX, 0) * 8deg); translate: calc(var(--hvX, 0) * -16px) calc(var(--hvY, 0) * -10px);
+  transition: rotate .6s var(--hv-ease), translate .6s var(--hv-ease); }
+
+/* floating glass read-outs (sample numbers, decoration) */
+.hvHud { position: absolute; z-index: 2; display: grid; gap: 2px; min-width: 128px; padding: 10px 14px; border: 1px solid rgba(143, 188, 255, .28); border-radius: 12px;
+  background: linear-gradient(150deg, rgba(20, 43, 61, .82), rgba(8, 19, 31, .7)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .55), inset 0 1px rgba(255, 255, 255, .06); color: #e6eef7; font-size: 12px; line-height: 1.3;
+  transform: translate3d(calc(var(--hvX, 0) * var(--z, 20px)), calc(var(--hvY, 0) * var(--z, 20px)), 0); transition: transform .6s var(--hv-ease); }
+.hvHud small { font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #a9b9ca; }
+.hvHud b { font-size: 18px; font-weight: 700; letter-spacing: -.01em; color: #f4f8fc; }
+.hvHud.h3 b { font-size: 13.5px; font-weight: 600; }
+.hvHud svg { width: 80px; height: 22px; fill: none; stroke: var(--hv-teal); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hvHud.h1 { left: 20%; top: 14%; --z: -26px; }
+.hvHud.h2 { right: 15%; top: 30%; --z: 30px; }
+.hvHud.h3 { left: 32%; bottom: 6%; --z: 18px; border-color: rgba(94, 234, 212, .35); }
+.hvBars { display: flex; gap: 4px; align-items: flex-end; height: 18px; margin-top: 2px; }
+.hvBars i { width: 14px; height: calc(var(--v) * 100%); border-radius: 3px 3px 0 0; background: linear-gradient(180deg, #f2c04b, rgba(242, 192, 75, .35)); }
+.hvBars i + i { background: linear-gradient(180deg, var(--hv-blue), rgba(143, 188, 255, .3)); }
+.hvSample { position: absolute; right: 6%; bottom: -2%; z-index: 2; font-size: 11px; letter-spacing: .06em; color: rgba(185, 200, 216, .75); }
+
+/* problem finder */
+.hvFind { position: relative; z-index: 5; margin-top: 26px; max-width: 560px; }
+.hvFindLbl { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: #e6eef7; }
+.hvFindBox { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border: 1px solid rgba(143, 188, 255, .32); border-radius: 14px;
+  background: rgba(6, 16, 27, .72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 18px 50px -20px rgba(0, 0, 0, .6);
+  transition: border-color .2s, box-shadow .2s; }
+.hvFindBox:focus-within { border-color: var(--hv-teal); box-shadow: 0 0 0 4px rgba(94, 234, 212, .14), 0 18px 50px -20px rgba(0, 0, 0, .6); }
+.hvFindIco { flex: none; width: 20px; height: 20px; fill: none; stroke: #a9b9ca; stroke-width: 2; stroke-linecap: round; }
+.hvFindBox input { flex: 1; min-width: 0; min-height: 44px; border: 0; outline: 0; background: transparent; color: #f4f8fc; font: inherit; font-size: 16px; }
+.hvFindBox input::placeholder { color: #8ea6bc; }
+.hvFindBox input::-webkit-search-cancel-button { filter: invert(1) opacity(.6); }
+.hvFindBox .btn { flex: none; min-height: 44px; border-radius: 10px; }
+.hvFindHint { margin: 8px 2px 0; font-size: 12.5px; color: #8ea6bc; }
+.hvFindOut { position: absolute; left: 0; right: 0; top: calc(100% + 8px); max-height: min(62vh, 520px); overflow: auto; padding: 14px; border: 1px solid rgba(143, 188, 255, .26); border-radius: 14px;
+  background: #0c1b2a; box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .7); color: #e6eef7; }
+.hvFindOut .hvFor { margin: 0 2px 10px; font-size: 13px; color: #a9b9ca; }
+.hvFindOut .hvFor b { color: var(--hv-teal); font-weight: 600; }
+
+/* compact result cards (finder tray + problem panel) */
+.hvMiniList { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.hvMini { display: grid; gap: 3px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink) !important; text-decoration: none; transition: border-color .2s, transform .2s var(--hv-ease); }
+.hvMini:hover { border-color: var(--green); transform: translateY(-2px); }
+.hvFindOut .hvMini { --line: rgba(143, 188, 255, .18); --surface: rgba(20, 43, 61, .6); --ink: #eef3f8; --green: var(--hv-teal); }
+.hvMiniTop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.hvMini .chip { font-size: 11px; }
+.hvCat { font-size: 11.5px; color: var(--muted); }
+.hvMini b { font-size: 15px; font-weight: 600; line-height: 1.35; }
+.hvMini em { font-style: normal; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.hvFindOut .hvMini em, .hvFindOut .hvCat, .hvFindOut .hvWhy { color: #a9b9ca; }
+.hvWhy { font-size: 12px; color: var(--muted); }
+.hvFoot { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 2px 0; font-size: 14px; font-weight: 600; }
+.hvFoot a { display: inline-flex; align-items: center; min-height: 36px; color: var(--green); }
+.hvFindOut .hvFoot a { color: var(--hv-teal); }
+.hvEmpty { margin: 0 2px 8px; font-size: 14px; color: #cbd8e5; }
+.hvTry { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: #a9b9ca; }
+.hvChip { min-height: 36px; padding: 4px 12px; border: 1px solid rgba(143, 188, 255, .3); border-radius: 999px; background: rgba(143, 188, 255, .06); color: #e6eef7; font: inherit; font-size: 13px; cursor: pointer; }
+.hvChip:hover { border-color: var(--hv-teal); background: rgba(94, 234, 212, .1); }
+
+/* ---------- Section rail (wide screens) ---------- */
+.hvRail { position: fixed; z-index: 900; right: 18px; top: 50%; transform: translate(12px, -50%); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s var(--hv-ease); }
+.hvRail.show { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
+.hvRail ol { list-style: none; margin: 0; padding: 10px 8px; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 16px 40px -18px rgba(15, 28, 43, .35); }
+.hvRail a { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 2px 8px; border-radius: 8px; color: var(--muted) !important; text-decoration: none; font-size: 12.5px; font-weight: 500; }
+.hvRail a i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong, #c3cfdc); transition: transform .2s, background .2s; }
+.hvRail a span { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .3s var(--hv-ease), opacity .2s; }
+.hvRail:hover a span, .hvRail:focus-within a span { max-width: 160px; opacity: 1; }
+.hvRail a:hover, .hvRail a.on { color: var(--ink) !important; }
+.hvRail a.on i { background: var(--green); transform: scale(1.5); }
+@media (max-width: 1279px) { .hvRail { display: none; } }
+
+/* ---------- Platform pillars ---------- */
+.h5Plats .plat { position: relative; overflow: hidden; }
+.h5Plats .plat::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--green), var(--hv-teal)); opacity: .0; transition: opacity .25s; }
+.h5Plats .plat:hover::before, .h5Plats .plat:focus-visible::before { opacity: 1; }
+.h5Plats .plat .num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Popular tools: tabs ---------- */
+.hvPopCol { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.hvTabs { display: flex; flex-wrap: wrap; gap: 6px; scrollbar-width: none; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.hvTabs::-webkit-scrollbar { display: none; }
+.hvTabs button { flex: none; min-height: 38px; padding: 6px 14px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
+.hvTabs button small { margin-left: 4px; font-size: 11.5px; font-weight: 600; opacity: .7; }
+.hvTabs button:hover { color: var(--ink); background: var(--green-soft); }
+.hvMore { display: flex; flex-direction: column; justify-content: center; gap: 6px; border-style: dashed; color: var(--ink) !important; text-decoration: none; }
+.hvMore b { font-size: 16px; color: var(--green); }
+.hvMore span { font-size: 14px; color: var(--muted); }
+.hvTabs button[aria-selected="true"] { background: var(--green); color: var(--on-green); }
+
+/* ---------- Problems: inline recommendations ---------- */
+.hvProbSec #hProblems .prob { min-height: 100%; }
+.hvProbSec #hProblems .prob.on { border-color: var(--green); box-shadow: 0 0 0 1px var(--green), 0 18px 40px -20px rgba(37, 99, 235, .35); }
+.hvProbPanel { margin-top: 16px; padding: clamp(18px, 2.4vw, 26px); border: 1px solid var(--line); border-radius: var(--hv-r); background: var(--surface); box-shadow: 0 24px 60px -30px rgba(15, 28, 43, .35); outline: 0; }
+.hvProbPanel:not([hidden]) { animation: hvIn .35s var(--hv-ease) both; }
+.hvPanelHead { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 14px; }
+.hvPanelHead h3 { margin-top: 4px; font-size: clamp(18px, 1.8vw, 22px); letter-spacing: -.015em; }
+.hvClose { flex: none; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+.hvClose:hover { border-color: var(--green); }
+.hvProbPanel .hvMiniList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@keyframes hvIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- ASK LAOYU: dark console ---------- */
+.hvAsk { position: relative; overflow: hidden; isolation: isolate; border: 0 !important;
+  background: radial-gradient(70% 90% at 85% 10%, rgba(94, 234, 212, .10), transparent 60%), radial-gradient(60% 80% at 0% 100%, rgba(110, 168, 254, .12), transparent 60%), linear-gradient(160deg, #0e1f2d, #0a1824) !important; }
+.hvAsk::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5; pointer-events: none;
+  background-image: linear-gradient(rgba(143, 188, 255, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(143, 188, 255, .06) 1px, transparent 1px); background-size: 48px 48px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent); }
+/* v3 sets .wrap to flex, which stacked the question form and the examples: restore v4's two columns */
+.hvAsk .askIn { display: grid !important; grid-template-columns: 1.1fr .9fr; gap: clamp(24px, 4vw, 56px); align-items: start; }
+@media (max-width: 900px) { .hvAsk .askIn { grid-template-columns: 1fr; } }
+.hvAsk .askLead .kicker { color: var(--hv-teal); }
+.hvAsk .askForm { padding: 16px; border: 1px solid rgba(143, 188, 255, .22); border-radius: var(--hv-r); background: rgba(6, 16, 27, .55); box-shadow: inset 0 1px rgba(255, 255, 255, .04); }
+.hvAsk .askRow input { min-height: 48px; font-size: 16px; }
+.hvAsk .askEx .card { background: rgba(20, 43, 61, .55); border-color: rgba(143, 188, 255, .18); }
+.hvAsk .askEx .card:hover { border-color: var(--hv-teal); }
+.hvAskRel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.hvAskRel a { display: inline-flex; align-items: center; min-height: 32px; padding: 3px 11px; border: 1px solid rgba(94, 234, 212, .35); border-radius: 999px; color: #e6fffb !important; text-decoration: none; background: rgba(94, 234, 212, .08); }
+.hvAskRel a:hover { background: rgba(94, 234, 212, .16); }
+
+/* ---------- Mid-page nudge ---------- */
+.hvNudge { padding-block: 0; }
+.hvNudgeIn { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; padding: clamp(20px, 2.6vw, 28px) clamp(20px, 3vw, 36px) !important;
+  border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(120deg, var(--green-soft), transparent 70%), var(--surface); }
+.hvNudgeIn p { margin: 0; max-width: 62ch; font-size: 16px; line-height: 1.55; color: var(--muted); }
+.hvNudgeIn p b { color: var(--ink); }
+.hvNudgeIn .btn { min-height: 46px; }
+.home5 > .hvNudge + .sec { margin-top: clamp(40px, 5vw, 72px); }
+
+/* ---------- Manufacturing × AI: dark band ---------- */
+.hvAreas { background: radial-gradient(70% 70% at 100% 0%, rgba(110, 168, 254, .12), transparent 60%), linear-gradient(180deg, #0e1f2d, #0b1925) !important; }
+.hvAreas .h5Method li { background: rgba(20, 43, 61, .6); border-color: rgba(143, 188, 255, .18); }
+.hvAreas .card { background: rgba(20, 43, 61, .5); border-color: rgba(143, 188, 255, .16); }
+.hvAreas a.card:hover, .hvAreas .card:hover { border-color: var(--hv-teal); }
+
+/* ---------- Community and newsletter ---------- */
+.h5News { position: relative; overflow: hidden; border-width: 1px; }
+.h5News::after { content: ""; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, var(--green-soft), transparent 70%); pointer-events: none; }
+.h5News .subForm input { min-height: 46px; font-size: 16px; }
+.h5News .subForm .btn { min-height: 46px; }
+.h5News .subMsg.ok { padding: 12px 14px; border-radius: 12px; background: var(--green-soft); }
+
+/* ---------- Final CTA ---------- */
+.h5Cta h2 { font-size: clamp(30px, 4vw, 52px); letter-spacing: -.03em; text-wrap: balance; }
+.h5Cta .actions .btn { min-height: 48px; padding-inline: 22px; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 900px) {
+  .hvProbPanel .hvMiniList { grid-template-columns: 1fr; }
+  .hvHud.h2 { display: none; }
+}
+@media (max-width: 760px) {
+  .home5 > .sec { padding-block: 48px; }
+  .hvFind { margin-top: 22px; }
+  .hvTabs { flex-wrap: nowrap; overflow-x: auto; }
+  .hvFindBox { flex-wrap: wrap; padding: 6px; }
+  .hvFindIco { display: none; }
+  .hvFindBox input { flex-basis: 100%; padding-inline: 10px; }
+  .hvFindBox .btn { flex: 1; }
+  .hvFindOut { position: static; margin-top: 10px; max-height: none; }
+  .hvHud { min-width: 0; padding: 7px 10px; }
+  .hvHud b { font-size: 15px; }
+  .hvHud.h1 { left: 9%; top: 34%; }
+  .hvHud.h3 { display: none; }
+  .hvSample { bottom: 4%; right: 11%; }
+  .h5Quick a, .hvChip { min-height: 40px; }
+  /* small text links: at least 40px tall to tap */
+  .home5 .secHead > a, .home5 .links4 .lk, .h5Tik .lk { display: inline-flex; align-items: center; min-height: 40px; }
+  .home5 .links4 { gap: 4px 18px; }
+  /* problems: two compact columns */
+  .hvProbSec #hProblems { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .hvProbSec #hProblems .prob { flex-direction: column; gap: 8px; padding: 14px; }
+  .hvProbSec #hProblems .prob h3 { font-size: 14.5px; line-height: 1.3; }
+  .hvProbSec #hProblems .prob p { font-size: 13px; }
+  /* long card grids become swipeable rows to shorten the page */
+  #hCases, #hAreas, #hLearn { display: grid !important; grid-auto-flow: column; grid-auto-columns: 84%; grid-template-columns: none !important; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+    margin-inline: -20px; padding: 4px 20px 14px; scroll-padding-inline: 20px; scrollbar-width: thin; }
+  #hCases > *, #hAreas > *, #hLearn > * { scroll-snap-align: start; }
+  .hvNudgeIn { flex-direction: column; align-items: stretch; }
+}
+
+/* ---------- Motion preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .h5Scene svg { rotate: none; translate: none; }
+  .hvHud, .hvRail, .hvMini, .home5 .card { transition: none !important; }
+  .hvHud { transform: none; }
+  .hvProbPanel:not([hidden]) { animation: none; }
+}
+@media print { .hvRail, .hvFindOut, .hvHud, .hvSample { display: none !important; } }
