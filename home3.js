@@ -171,7 +171,7 @@
     var req;
     try {
       req = fetch(LOG_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ type: "lead", name: name || "(Community)", email: email, message: "Community: notify me of new free resources", page: "index.html", lang: zh() ? "zh" : "en", session: "community-" + Date.now().toString(36), hp: "" }) })
+        body: JSON.stringify({ type: "lead", name: name || "(Community)", email: email, message: "Community: notify me of new free resources", page: (location.pathname.split("/").pop() || "index.html"), lang: zh() ? "zh" : "en", session: "community-" + Date.now().toString(36), hp: "" }) })
         .then(function () { return true; }, function () { return false; });
     } catch (e) { req = Promise.resolve(false); }
     Promise.race([req, new Promise(function (r) { setTimeout(function () { r(false); }, 8000); })]).then(function (ok) {

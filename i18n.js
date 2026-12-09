@@ -770,6 +770,13 @@
 
     /* LAOYUTALKS 4.0 — shared header and footer */
     "Case Studies": "实战案例",
+    /* LAOYUTALKS 12/10 — ecosystem navigation */
+    "Solutions": "行业方案",
+    "Community": "社区",
+    "Explore LAOYU": "探索老鱼生态",
+    "Industry Solutions": "行业解决方案",
+    "Other LAOYU pillars": "老鱼的其他板块",
+    "Solution areas": "解决方案领域",
     "PLATFORM": "平台",
     "COMPANY": "公司",
     "About LAOYU": "关于老鱼",
