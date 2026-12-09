@@ -116,7 +116,7 @@ html.v3 .nav .themeToggle svg { width: 18px; height: 18px; fill: none; stroke: c
 html.v3 .nav .themeToggle:hover, html.v3 .nav .mobileMenu:hover { border-color: var(--green) !important; }
 html.v3 .nav .mobileMenu { order: 5; display: none; gap: 4px; align-content: center; flex-direction: column; }
 html.v3 .nav .mobileMenu span { display: block; width: 18px; height: 2px; background: currentColor; box-shadow: none; transform: none; opacity: 1; }
-@media (max-width: 1139px) { /* 4.2: seven menu items; was 1023px */
+@media (max-width: 1279px) { /* 12/10: eight menu items (six pillars); was 1139px */
   html.v3 .nav .mobileMenu { display: grid; }
   html.v3 .nav .links {
     display: none; position: absolute; top: 100%; left: -16px; right: -16px; margin: 0; padding: 8px 16px 16px;
@@ -334,3 +334,9 @@ html.legacy main > .hero.resHero { position: relative; overflow: hidden; }   /* 
 /* twin.js adds .subHero to the first hero after load; give older pages its layout up front */
 html.legacy main > .hero:first-of-type { position: relative; overflow: hidden; }
 html.legacy .resLib > .hero.rlHero { padding-bottom: 40px !important; }
+
+/* 12/10: on wide screens the logo is the Home link, so the menu shows the pillars only */
+@media (min-width: 1280px) {
+  html.v3 .nav .links a[href="index.html"] { display: none; }
+  html.v3 .nav .links a { padding: 8px 8px; }
+}

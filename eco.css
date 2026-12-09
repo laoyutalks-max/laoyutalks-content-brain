@@ -1,0 +1,117 @@
+/* =========================================================
+   LAOYUTALKS 12/10 — ecosystem layer
+   Six pillars grid, journey, related-pillars strip, Industry
+   Solutions, Community and the ASK LAOYU Prompt Generator.
+   Uses the shared tokens from shell3.css (light and dark).
+   ========================================================= */
+
+/* ---------- Six pillars grid ---------- */
+.ecoGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.ecoGrid > * { min-width: 0; }
+.ecoCard { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 22px; text-decoration: none; color: inherit;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-sm);
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.ecoCard::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, var(--blue), var(--teal)); opacity: .85; }
+.ecoCard:hover, .ecoCard:focus-visible { transform: translateY(-3px); border-color: var(--blue); box-shadow: var(--shadow); }
+.ecoTop { display: flex; align-items: center; justify-content: space-between; }
+.ecoTop .num { font: 700 28px/1 var(--font-display); letter-spacing: -.02em; color: var(--line-strong); }
+.ecoIco { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; background: var(--teal-soft); color: var(--teal-ink); }
+.ecoIco svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ecoCard .kicker { color: var(--teal-ink); letter-spacing: .12em; }
+.ecoCard h3 { font-size: 18px; }
+.ecoCard p { font-size: 14.5px; color: var(--muted); }
+.ecoCard .go { margin-top: auto; padding-top: 6px; font-weight: 600; color: var(--blue); }
+.ecoCard[aria-current="page"] { border-color: var(--teal); }
+
+/* ---------- Journey: discover → measure ---------- */
+.ecoJourney { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: j; }
+.ecoJourney li { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 16px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.ecoJourney li::after { content: "→"; position: absolute; right: -10px; top: 50%; transform: translate(50%, -50%); color: var(--muted); font-weight: 700; }
+.ecoJourney li:last-child::after { content: none; }
+.ecoJourney .n { font: 700 13px/1 var(--font-display); color: var(--teal-ink); letter-spacing: .1em; }
+.ecoJourney b { font-size: 15.5px; }
+.ecoJourney span.d { font-size: 13.5px; color: var(--muted); }
+.ecoJourney a { margin-top: auto; font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.ecoJourney a:hover { text-decoration: underline; }
+
+/* ---------- Related pillars strip (bottom of pillar pages) ---------- */
+.ecoStrip { padding-block: 36px; border-top: 1px solid var(--line); background: var(--bg); }
+.ecoStrip h2 { font-size: 18px; }
+.ecoStrip p.sub { margin-top: 4px; font-size: 14px; color: var(--muted); }
+.ecoStripRow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 14px; }
+.ecoStripRow a { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-ctl); transition: border-color .2s ease; }
+.ecoStripRow a:hover, .ecoStripRow a:focus-visible { border-color: var(--blue); }
+.ecoStripRow .k { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; color: var(--teal-ink); }
+.ecoStripRow b { font-size: 14.5px; }
+.ecoStripRow span.d { font-size: 12.5px; color: var(--muted); }
+
+/* ---------- Industry Solutions ---------- */
+.solNav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.solNav a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; text-decoration: none; color: var(--ink); background: var(--surface); }
+.solNav a:hover { border-color: var(--blue); }
+.solList { display: flex; flex-direction: column; gap: 16px; }
+.sol { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 20px; padding: 24px; scroll-margin-top: 90px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-sm); }
+.sol h2 { font-size: 21px; margin-top: 4px; }
+.sol .kicker { color: var(--teal-ink); }
+.sol p { color: var(--muted); font-size: 14.5px; margin-top: 6px; }
+.sol .pain { margin-top: 10px; font-size: 14px; }
+.sol .pain b { color: var(--ink); }
+.solTools { display: flex; flex-direction: column; gap: 8px; }
+.solTools h3 { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.solTools ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.solTools li a { display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 10px 12px; text-decoration: none; color: inherit; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--bg); }
+.solTools li a:hover, .solTools li a:focus-visible { border-color: var(--blue); }
+.solTools li b { font-size: 14px; }
+.solTools li span.t { font-size: 12px; color: var(--muted); }
+.solCase { margin-top: 4px; font-size: 14px; font-weight: 600; text-decoration: none; }
+.solCase:hover { text-decoration: underline; }
+
+/* ---------- Community ---------- */
+.comGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.comGrid > * { min-width: 0; }
+.comCard .chip.soon { color: var(--amber); border-color: currentColor; }
+.comCard .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
+.comRules { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 14.5px; }
+
+/* ---------- ASK LAOYU Prompt Generator ---------- */
+.pgen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.pgenForm { display: flex; flex-direction: column; gap: 12px; }
+.pgenForm label { display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 600; }
+.pgenForm label small { font-weight: 400; color: var(--muted); }
+.pgenForm select, .pgenForm input, .pgenForm textarea { font: inherit; font-weight: 400; padding: 9px 11px; color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--r-ctl); }
+.pgenForm textarea { resize: vertical; min-height: 84px; }
+.pgenForm select:focus, .pgenForm input:focus, .pgenForm textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+.pgenRow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pgenOut { display: flex; flex-direction: column; gap: 10px; }
+.pgenOut pre { margin: 0; min-height: 220px; max-height: 460px; overflow: auto; padding: 14px; white-space: pre-wrap; word-break: break-word;
+  font: 13.5px/1.55 var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-ctl); }
+.pgenOut pre.empty { color: var(--muted); font-style: italic; }
+.pgenBar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pgenBar .lk { font-size: 13.5px; }
+.pgenWarn { padding: 10px 12px; font-size: 13.5px; color: var(--ink); background: var(--amber-soft); border-radius: var(--r-ctl); }
+.pgenRec h3 { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pgenRec ul { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.pgenRec a { display: inline-block; padding: 6px 11px; font-size: 13.5px; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.pgenRec a:hover { border-color: var(--blue); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1080px) {
+  .ecoJourney { grid-template-columns: repeat(3, 1fr); }
+  .ecoJourney li::after { content: none; }
+  .ecoStripRow { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 860px) {
+  .ecoGrid, .comGrid { grid-template-columns: 1fr 1fr; }
+  .sol, .pgen { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .ecoGrid, .comGrid, .ecoJourney { grid-template-columns: 1fr; }
+  .ecoStripRow { grid-template-columns: 1fr 1fr; }
+  .solTools ul, .pgenRow { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ecoCard, .ecoStripRow a { transition: none; }
+  .ecoCard:hover { transform: none; }
+}
+#prompt-generator .askMode { margin: 14px 0 16px; font-size: 13.5px; color: var(--muted); }
