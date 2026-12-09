@@ -340,3 +340,10 @@ html.legacy .resLib > .hero.rlHero { padding-bottom: 40px !important; }
   html.v3 .nav .links a[href="index.html"] { display: none; }
   html.v3 .nav .links a { padding: 8px 8px; }
 }
+/* 12/10: EN+中 menu — always put the Chinese label on its own line under the English,
+   and never let labels shrink into each other or under the Search button */
+@media (min-width: 1280px) {
+  html.v3[data-bi] .nav .links a { flex: none; white-space: nowrap; }
+  html.v3[data-bi] .nav .links .biWrap, html.v3[data-bi] .nav .sbTabTxt .biWrap { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; }
+  html.v3[data-bi] .nav .links .biZh.biIn, html.v3[data-bi] .nav .sbTabTxt .biZh.biIn { display: block; margin: 0; }
+}
