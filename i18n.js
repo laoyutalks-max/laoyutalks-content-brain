@@ -904,7 +904,19 @@
     "For questions regarding these Terms, please contact the service owner through the contact information provided on this website.":
       "如对本条款有疑问，请通过本网站提供的联系方式联系服务所有者。",
     /* Home — cinematic 3D story: brush-ring title */
-    "Manufacturing × AI": '制造 <em>×</em> AI'
+    "Manufacturing × AI": '制造 <em>×</em> AI',
+    /* Podcast Studio authentication */
+    "Private Podcast Studio": "私人播客工作室",
+    "Sign in with your approved creator account to access your episodes and scripts.": "请使用获准的创作者账户登录，以访问你的节目和脚本。",
+    "Creator email": "创作者邮箱",
+    "Send secure sign-in link": "发送安全登录链接",
+    "Access is restricted by the server to the configured workspace owner. New account registration is disabled.": "服务器仅允许已配置的工作区所有者访问。新账户注册已关闭。",
+    "Workspace setup is incomplete. Add the Supabase project URL, public anon key and Worker API URL to podcast-studio-config.js. No episode data is stored in this browser.": "工作区尚未完成设置。请在 podcast-studio-config.js 中填写 Supabase 项目 URL、公开 anon key 和 Worker API URL。此浏览器不会存储节目数据。",
+    "The sign-in library could not load. Check the network connection and reload.": "无法加载登录组件。请检查网络连接并重新加载。",
+    "If this email belongs to the approved creator account, a secure sign-in link has been sent. Check your inbox.": "如果此邮箱属于获准的创作者账户，系统已发送安全登录链接。请检查收件箱。",
+    "You have signed out.": "你已退出登录。",
+    "Sign out": "退出登录"
+
   };
 
   var KEY = "laoyuLang";
