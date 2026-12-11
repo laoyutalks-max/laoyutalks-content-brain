@@ -5,6 +5,15 @@
    Text is [English, 中文]. Add a resource = add one object.
    ========================================================= */
 window.LAOYU_DATA = {
+  /* 12/10: Excel downloads, [English, 中文]. The last five are built by src/gen_templates.py */
+  files: {
+    "production-kpi-dashboard": ["files/production-kpi-dashboard.xlsx", "files/production-kpi-dashboard-zh.xlsx"],
+    "shift-handover": ["files/shift-handover.xlsx", "files/shift-handover-zh.xlsx"],
+    "weekly-action-tracker": ["files/weekly-action-tracker.xlsx", "files/weekly-action-tracker-zh.xlsx"],
+    "skills-matrix": ["files/skills-matrix.xlsx", "files/skills-matrix-zh.xlsx"],
+    "supervisor-daily-planner": ["files/supervisor-daily-planner.xlsx", "files/supervisor-daily-planner-zh.xlsx"],
+    "8d-report": ["files/8d-report.xlsx", "files/8d-report-zh.xlsx"]
+  },
   cats: {
     time:   { icon: "⏱", t: ["Save Time", "节省时间"], d: ["Plan, hand over and report faster.", "更快地计划、交接和汇报。"] },
     people: { icon: "👥", t: ["Manage People", "管理团队"], d: ["Cover, develop and talk to your team.", "人员补位、培养与沟通。"] },
@@ -106,7 +115,7 @@ window.LAOYU_DATA = {
       title: ["Supervisor Daily Planner", "主管每日计划表"],
       problem: ["The day gets eaten by firefighting before priorities are clear.", "还没理清优先级，一天就被救火吃掉了。"],
       desc: ["Plan the shift in 5 minutes: top 3 priorities, people, risks and a daily summary, plus an AI planning prompt.", "5 分钟做好班次计划：最重要的 3 件事、人员、风险和每日总结，并附 AI 计划提示词。"],
-      setup: ["5 min a day", "每天 5 分钟"], software: ["Web browser", "网页浏览器"], formats: ["web", "print", "pdf"],
+      setup: ["5 min a day", "每天 5 分钟"], software: ["Web browser", "网页浏览器"], formats: ["web", "xlsx", "print", "pdf"],
       kit: {
         who: ["Supervisors and team leads starting a shift.", "开班前的主管与组长。"],
         inc: [["Daily planning sheet", "每日计划表"], ["AI daily planning prompt", "AI 每日计划提示词"], ["Example shift plan", "班次计划示例"], ["End-of-day summary guide", "下班总结指引"]],
@@ -122,7 +131,7 @@ window.LAOYU_DATA = {
       title: ["Shift Handover Template", "交接班模板"],
       problem: ["Open issues get lost between shifts.", "未完成的问题在交接时丢失。"],
       desc: ["Hand over in 10 minutes by topic: safety, quality, equipment, material, people and plan vs actual, with an AI summary prompt.", "10 分钟按主题交接：安全、质量、设备、物料、人员以及计划对比实际，并附 AI 总结提示词。"],
-      setup: ["10 min", "10 分钟"], software: ["Web browser", "网页浏览器"], formats: ["web", "print", "pdf"],
+      setup: ["10 min", "10 分钟"], software: ["Web browser", "网页浏览器"], formats: ["web", "xlsx", "print", "pdf"],
       kit: {
         who: ["Supervisors and shift leads handing over a line or area.", "交接产线或区域的主管与班长。"],
         inc: [["Handover sheet by topic", "按主题的交接表"], ["Issue classification guide", "问题分类指引"], ["AI handover summary prompt", "AI 交接总结提示词"], ["Next-shift priority guide", "下一班优先事项指引"]],
@@ -138,7 +147,7 @@ window.LAOYU_DATA = {
       title: ["Weekly Action Tracker", "每周行动追踪表"],
       problem: ["Actions from meetings and audits never get closed.", "会议和审核里的行动项总是关不掉。"],
       desc: ["Track every action, owner and due date. Overdue items flag themselves; export to Excel and use the AI weekly review prompt.", "追踪每个行动、负责人和期限，逾期自动标出；可导出到 Excel，并使用 AI 每周回顾提示词。"],
-      setup: ["10 min", "10 分钟"], software: ["Web browser", "网页浏览器"], formats: ["web", "csv", "print"],
+      setup: ["10 min", "10 分钟"], software: ["Web browser", "网页浏览器"], formats: ["web", "xlsx", "csv", "print"],
       kit: {
         who: ["Managers and team leads running weekly reviews or corrective actions.", "负责每周回顾或纠正措施的经理与组长。"],
         inc: [["Action tracker with overdue alerts", "带逾期提醒的行动追踪表"], ["CSV export for Excel", "可导出 Excel 的 CSV"], ["AI overdue review prompt", "AI 逾期回顾提示词"], ["Weekly summary format", "每周总结格式"]],
@@ -270,7 +279,7 @@ window.LAOYU_DATA = {
       title: ["8D Report Builder", "8D 报告生成器"],
       problem: ["A customer complaint needs a full, credible response.", "客户投诉需要一份完整、可信的回复。"],
       desc: ["Work through D1 to D8 with a progress bar: containment, both root causes, corrective actions, verification and prevention.", "借助进度条完成 D1 到 D8：围堵、两个根本原因、纠正措施、验证与预防。"],
-      setup: ["1–2 hours over several days", "分几天完成，共 1–2 小时"], software: ["Web browser", "网页浏览器"], formats: ["web", "print", "pdf"],
+      setup: ["1–2 hours over several days", "分几天完成，共 1–2 小时"], software: ["Web browser", "网页浏览器"], formats: ["web", "xlsx", "print", "pdf"],
       kit: {
         who: ["QA, engineers and supervisors answering a customer complaint or quality escape.", "回复客户投诉或质量外流的质量、工程和主管人员。"],
         inc: [["D1–D8 sections with progress", "D1–D8 各部分及进度"], ["Containment table by location", "按位置的围堵表"], ["Occurrence and escape root causes", "产生与流出两个根本原因"], ["Prevention checklist", "预防检查清单"]],
@@ -286,7 +295,7 @@ window.LAOYU_DATA = {
       title: ["Team Skills Matrix", "团队技能矩阵"],
       problem: ["Too few people can run key jobs, so one absence stops the line.", "关键岗位会做的人太少，一人缺勤产线就停。"],
       desc: ["Set skill levels per person, spot single points of failure and get a training plan. Export to Excel.", "设定每人的技能等级，发现单点风险，并得到培训计划。可导出到 Excel。"],
-      setup: ["20 min", "20 分钟"], software: ["Web browser", "网页浏览器"], formats: ["web", "csv", "print"],
+      setup: ["20 min", "20 分钟"], software: ["Web browser", "网页浏览器"], formats: ["web", "xlsx", "csv", "print"],
       kit: {
         who: ["Supervisors and managers planning cover and cross-training.", "规划补位和交叉培训的主管与经理。"],
         inc: [["Tap-to-set skill matrix", "点击设定的技能矩阵"], ["Single-point-of-failure alerts", "单点风险提醒"], ["Automatic training plan", "自动培训计划"], ["CSV export", "CSV 导出"]],

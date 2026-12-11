@@ -81,8 +81,8 @@
 .tmMsg.ok { color: var(--green); }
 .tmSetT td input { width: 70px; min-height: 32px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
 .tmChips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-start; }
-.tmChips span { padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 12.5px; }
-dialog.tmDlg { width: min(520px, 100% - 24px); max-height: min(86vh, 760px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.tmChips span { padding: 2px 8px; border: 1px solid var(--line); border-radius: var(--r-pill); font-size: 12.5px; }
+dialog.tmDlg { width: min(520px, 100% - 24px); max-height: min(86vh, 760px); padding: 0; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
 dialog.tmDlg::backdrop { background: rgba(4, 10, 18, .55); }
 .tmDlgIn { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
 .tmDlgIn h3 { font-size: 19px; padding-right: 30px; }

@@ -57,7 +57,7 @@
 /* Isometric production-line scene */
 .abScene { position: relative; margin: 0; }
 .abScene svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 30px 60px rgba(0, 0, 0, .45)); }
-.abTag { position: absolute; padding: 5px 10px; border: 1px solid rgba(94, 234, 212, .35); border-radius: 999px; background: rgba(8, 19, 31, .72); font-size: 11.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ab-teal); backdrop-filter: blur(4px); }
+.abTag { position: absolute; padding: 5px 10px; border: 1px solid rgba(94, 234, 212, .35); border-radius: var(--r-pill); background: rgba(8, 19, 31, .72); font-size: 11.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ab-teal); backdrop-filter: blur(4px); }
 .abTag.t1 { left: 6%; top: 6%; }
 .abTag.t2 { right: 2%; bottom: 10%; color: var(--ab-blue); border-color: rgba(110, 168, 254, .35); }
 
@@ -108,7 +108,7 @@
 
 /* ---------- 3. Expertise cards ---------- */
 .abXGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.abX { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.abX { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--bg); transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
 .abX:hover { transform: translateY(-3px); border-color: var(--blue); box-shadow: var(--shadow); }
 .abX .art { position: relative; aspect-ratio: 16 / 10; background: radial-gradient(80% 90% at 50% 20%, #17324d, #0a1726 75%); border-bottom: 1px solid var(--line); }
 .abX .art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -116,7 +116,7 @@
 .abX h3 { font-size: 18px; }
 .abX p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
 .abX .use { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.abX .use li { padding: 3px 9px; border-radius: 999px; background: var(--green-soft); color: var(--ink); font-size: 12.5px; }
+.abX .use li { padding: 3px 9px; border-radius: var(--r-pill); background: var(--green-soft); color: var(--ink); font-size: 12.5px; }
 .abX .body > a { margin-top: auto; padding-top: 8px; font-size: 14.5px; font-weight: 600; text-decoration: none; display: inline-block; padding-block: 8px 2px; }
 .abX .body > a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -126,13 +126,13 @@
 .abPhilo h2 .t1 { color: #f4f8fc; } .abPhilo h2 .t2 { color: var(--ab-blue); } .abPhilo h2 .t3 { color: var(--ab-teal); }
 .abPhilo h2 .t1, .abPhilo h2 .t2, .abPhilo h2 .t3 { white-space: nowrap; }
 .abFlow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; position: relative; }
-.abFlow li { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 26px 24px; border: 1px solid rgba(165, 200, 255, .16); border-radius: 14px; background: linear-gradient(180deg, rgba(20, 43, 61, .75), rgba(11, 26, 41, .75)); }
+.abFlow li { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 26px 24px; border: 1px solid rgba(165, 200, 255, .16); border-radius: var(--r-card); background: linear-gradient(180deg, rgba(20, 43, 61, .75), rgba(11, 26, 41, .75)); }
 .abFlow li:not(:last-child)::after { /* arrow to the next step */
   content: ""; position: absolute; top: 50%; right: -32px; width: 24px; height: 24px; transform: translateY(-50%);
   background: no-repeat center / 24px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235eead4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E");
 }
 .abFlow .step { position: absolute; top: 18px; right: 20px; font: 700 34px/1 var(--font-display); color: rgba(165, 200, 255, .14); }
-.abFlow .pIco { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: rgba(110, 168, 254, .14); color: var(--ab-blue); }
+.abFlow .pIco { display: grid; place-items: center; width: 46px; height: 46px; border-radius: var(--r-card); background: rgba(110, 168, 254, .14); color: var(--ab-blue); }
 .abFlow li:nth-child(2) .pIco { background: rgba(110, 168, 254, .18); }
 .abFlow li:nth-child(3) .pIco { background: rgba(94, 234, 212, .14); color: var(--ab-teal); }
 .abFlow .pIco svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -140,12 +140,12 @@
 .abFlow p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.55; }
 .abFlow p.how { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(165, 200, 255, .12); color: var(--ink); font-size: 14.5px; }
 .abValues { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.abValues li { padding: 8px 14px; border: 1px solid rgba(165, 200, 255, .18); border-radius: 999px; font-size: 14px; color: var(--muted); }
+.abValues li { padding: 8px 14px; border: 1px solid rgba(165, 200, 255, .18); border-radius: var(--r-pill); font-size: 14px; color: var(--muted); }
 .abValues b { color: #f4f8fc; font-weight: 600; }
 
 /* ---------- 5. Founder ---------- */
 .abFounder { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
-.abProfile { position: sticky; top: 90px; display: flex; flex-direction: column; gap: 16px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.abProfile { position: sticky; top: 90px; display: flex; flex-direction: column; gap: 16px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow); }
 .abPortrait { /* reserved for an authorised founder photograph; shows the brand mark until one is supplied */
   display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden;
   background: radial-gradient(70% 80% at 70% 20%, rgba(37, 99, 235, .45), transparent 70%), linear-gradient(150deg, #0b1a29, #142b3d 60%, #0f4f4a);
@@ -177,13 +177,13 @@
 
 /* ---------- 6. Ecosystem bento ---------- */
 .abBento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
-.abTile { grid-column: span 2; display: flex; flex-direction: column; gap: 8px; padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); text-decoration: none; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.abTile { grid-column: span 2; display: flex; flex-direction: column; gap: 8px; padding: 22px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--bg); color: var(--ink); text-decoration: none; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
 .abTile.big { grid-column: span 3; }
 .abTile:hover, .abTile:focus-visible { transform: translateY(-3px); border-color: var(--blue); box-shadow: var(--shadow); }
 .abTile .shot { display: block; margin: -22px -22px 8px; aspect-ratio: 680 / 290; overflow: hidden; border-bottom: 1px solid var(--line); background: #0b1622; }
 .abTile .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .5s ease; }
 .abTile:hover .shot img { transform: scale(1.03); }
-.abTile .ico { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 4px; border-radius: 12px; background: var(--green-soft); color: var(--blue); }
+.abTile .ico { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 4px; border-radius: var(--r-card); background: var(--green-soft); color: var(--blue); }
 .abTile .ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .abTile .k { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--teal-ink); }
 .abTile h3 { font-size: 19px; line-height: 1.3; }

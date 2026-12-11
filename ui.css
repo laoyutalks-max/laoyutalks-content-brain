@@ -1,0 +1,43 @@
+/* =========================================================
+   LAOYUTALKS shared components: one look for the parts every page
+   uses. Loads last (before the review layer). Values from tokens.css.
+   Buttons · cards · chips · fields · sections · search and filters ·
+   dialogs · call-to-action · footer links
+   ========================================================= */
+
+/* Buttons */
+html.v3 main .btn { border-radius: var(--r-ctl); min-height: var(--tap); transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), filter var(--dur) var(--ease); }
+html.v3 main .btn:active { filter: brightness(.94); }
+html.v3 main .btn:disabled, html.v3 main .btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+
+/* Cards */
+html.v3 main :is(.card, .panel, .kitBox, .toolWrap) { border-radius: var(--r-card); }
+html.v3 main a.card { transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease); }
+html.v3 main a.card:is(:hover, :focus-visible) { border-color: var(--green); }
+
+/* Chips and filter buttons */
+html.v3 main .chip { border-radius: var(--r-pill); }
+html.v3 main :is(.libCats, .chipBar) button { min-height: 40px; border-radius: var(--r-pill); }
+
+/* Search and form fields */
+html.v3 main :is(input[type="search"], input[type="text"], input[type="email"], input[type="number"], select, textarea) { border-radius: var(--r-ctl); max-width: 100%; }
+@media (max-width: 720px) {
+  /* 16px stops iPhones zooming in when a field is tapped */
+  html.v3 main :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { font-size: 16px; }
+}
+
+/* Headings and sections */
+html.v3 main .secHead h2 { font-size: var(--fs-h2); }
+@media (max-width: 720px) { html:not(.legacy).v3 main .sec { padding-block: var(--sp-7); } }
+
+/* Dialogs */
+html.v3 dialog { border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+html.v3 dialog::backdrop { background: rgba(5, 12, 20, .6); }
+
+/* Call to action */
+html.v3 main .autoCta .actions, html.v3 main .cta .actions { gap: var(--sp-3); }
+
+/* Footer links: easier to tap on phones */
+@media (max-width: 720px) { html.v3 .footer .foot a:not(:has(img)) { padding-block: 8px; } }
+
+@media (prefers-reduced-motion: reduce) { html.v3 main :is(.btn, a.card) { transition: none; } }

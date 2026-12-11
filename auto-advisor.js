@@ -154,6 +154,11 @@
     if (S.now.indexOf("chat") > -1) risks.push(["Information in chat apps is hard to count or search; capture it in a form instead.", "聊天应用中的信息难以统计和搜索，请改用表单收集。"]);
     risks.push(["Fix the process before automating it, and name an owner who maintains the automation.", "自动化之前先理顺流程，并指定一位负责维护的人。"]);
     var wfs = main.wf.slice();
+    /* 12/10: people already in Excel see the Excel and Microsoft 365 versions first */
+    if (S.now.indexOf("excel") > -1 && m.length) {
+      var xl = { report: ["wf-excel-combine", "wf-excel-summary"], combine: ["wf-excel-combine"], analysis: ["wf-excel-summary"], approval: ["wf-power-approval"], docs: ["wf-excel-pdf"] }[m[0][0]] || [];
+      wfs = xl.concat(wfs).slice(0, 4);
+    }
     if (second) second.wf.forEach(function (id) { if (wfs.indexOf(id) < 0 && wfs.length < 4) wfs.push(id); });
     return { mode: "rule", matched: !!m.length, name: main.name, second: second ? second.name : null, approach: main.approach, tools: tools, flow: main.flow,
       cx: CX[cx], eff: main.eff, steps: steps, risks: risks, wf: wfs };

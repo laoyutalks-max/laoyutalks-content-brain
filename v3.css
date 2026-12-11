@@ -33,9 +33,9 @@ button, input, textarea { font: inherit; color: inherit; }
 .btn.pri:hover, .btn.orange:hover { filter: brightness(1.08); }
 .btn[disabled] { opacity: .6; cursor: default; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { display: inline-block; padding: 1px 9px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; line-height: 1.6; color: var(--muted); white-space: nowrap; }
+.chip { display: inline-block; padding: 1px 9px; border: 1px solid var(--line); border-radius: var(--r-pill); font-size: 12px; line-height: 1.6; color: var(--muted); white-space: nowrap; }
 .chip.g { border-color: transparent; background: var(--green-soft); color: var(--green); }
-.chip.a, .bAi { border: 0; border-radius: 999px; padding: 1px 9px; background: var(--amber-soft); color: var(--amber); font-size: 12px; white-space: nowrap; }
+.chip.a, .bAi { border: 0; border-radius: var(--r-pill); padding: 1px 9px; background: var(--amber-soft); color: var(--amber); font-size: 12px; white-space: nowrap; }
 
 /* ---------- Hero ---------- */
 .hero { padding-block: 56px; }
@@ -95,7 +95,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .ppOut small { font-size: 12px; font-weight: 600; letter-spacing: .06em; color: var(--muted); }
 .ppScore { font-size: 14px; }
 .ppParts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; }
-.ppParts li { padding: 2px 10px; border-radius: 999px; background: var(--green-soft); color: var(--green); }
+.ppParts li { padding: 2px 10px; border-radius: var(--r-pill); background: var(--green-soft); color: var(--green); }
 .ppParts li.off { background: var(--amber-soft); color: var(--amber); }
 .ppParts i { font-style: normal; margin-right: 4px; }
 .ppPre { margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--bg); font: 14px/1.55 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -135,7 +135,7 @@ a.card .go { margin-top: auto; padding-top: 4px; font-size: 14px; font-weight: 6
 /* C · problem tiles */
 .tile { flex-direction: row; gap: 14px; align-items: flex-start; }
 .tile > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.ico { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; background: var(--green-soft); color: var(--green); }
+.ico { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-ctl); background: var(--green-soft); color: var(--green); }
 .ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* D, G · resource cards */
@@ -181,7 +181,7 @@ a.card .go { margin-top: auto; padding-top: 4px; font-size: 14px; font-weight: 6
 /* ---------- Site helper chat (built by chatbot.js) ---------- */
 .lyChat { position: fixed; right: 16px; bottom: 16px; z-index: 1200; }
 .lyLaunch {
-  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid #24374f; border-radius: 999px;
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid #24374f; border-radius: var(--r-pill);
   background: #0b1626; color: #e8eef5; font-weight: 600; font-size: 14px; cursor: pointer; box-shadow: var(--shadow);
 }
 .lyLaunch:hover { border-color: var(--teal); }
@@ -190,7 +190,7 @@ a.card .go { margin-top: auto; padding-top: 4px; font-size: 14px; font-weight: 6
 .lyChat.open .lyLaunch { display: none; }
 .lyPanel {
   display: none; flex-direction: column; width: min(380px, calc(100vw - 32px)); height: min(560px, calc(100vh - 32px));
-  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow); overflow: hidden;
 }
 .lyChat.open .lyPanel { display: flex; }
 .lyHead { display: flex; align-items: center; gap: 10px; padding: 12px; background: #0b1626; color: #e8eef5; }
@@ -211,7 +211,7 @@ a.card .go { margin-top: auto; padding-top: 4px; font-size: 14px; font-weight: 6
 .lyDots { display: inline-flex; gap: 4px; }
 .lyDots > * { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
 .lyChips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px; }
-.lyChip { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: transparent; font-size: 13px; cursor: pointer; }
+.lyChip { padding: 4px 10px; border: 1px solid var(--line); border-radius: var(--r-pill); background: transparent; font-size: 13px; cursor: pointer; }
 .lyChip:hover { border-color: var(--green); color: var(--green); }
 .lyForm { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
 .lyInput { flex: 1; min-width: 0; min-height: 40px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--bg); }
@@ -258,7 +258,7 @@ a.card .go { margin-top: auto; padding-top: 4px; font-size: 14px; font-weight: 6
 .ansPart ol, .ansPart ul { margin: 6px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
 .ansPart.cautions li::marker { color: var(--amber); }
 .ansRel { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.ansRel a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 600; text-decoration: none; }
+.ansRel a { padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r-pill); font-size: 14px; font-weight: 600; text-decoration: none; }
 .ansRel a:hover { border-color: var(--green); }
 .ansErr { border-color: var(--bad); }
 .ansErr b { color: var(--bad); }
@@ -270,7 +270,7 @@ a.card .go { margin-top: auto; padding-top: 4px; font-size: 14px; font-weight: 6
 @keyframes labDot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
 .labSuggest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); }
 .labSmall { width: 100%; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.labChip { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 13.500px; text-align: left; cursor: pointer; }
+.labChip { padding: 7px 12px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); color: var(--ink); font-size: 13.500px; text-align: left; cursor: pointer; }
 .labChip:hover:not([disabled]) { border-color: var(--green); color: var(--green); }
 .labChip[disabled] { opacity: .5; cursor: default; }
 .labForm { display: flex; flex-direction: column; gap: 8px; padding: 14px 18px 18px; border-top: 1px solid var(--line); }
@@ -315,7 +315,7 @@ a.card .go { margin-top: auto; padding-top: 4px; font-size: 14px; font-weight: 6
 .wfExTop { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .wfEx pre { margin: 0; padding: 14px; font: 14px/1.6 ui-monospace, Consolas, "Noto Sans SC", monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
 .wfRel { display: flex; flex-direction: column; gap: 8px; }
-.wfRel a { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; }
+.wfRel a { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); text-decoration: none; }
 .wfRel a:hover { border-color: var(--green); }
 .wfRel b { font: 600 15px/1.3 var(--font-display); color: var(--ink); }
 .wfRel span { font-size: 13.500px; color: var(--muted); }
@@ -380,7 +380,7 @@ a.card .go { margin-top: auto; padding-top: 4px; font-size: 14px; font-weight: 6
 .libSel select { min-height: 40px; min-width: 170px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--bg); color: var(--ink); font-size: 14.5px; }
 .libActive { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .libActive:empty { display: none; }
-.actChip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 13.5px; font-weight: 600; }
+.actChip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px; border-radius: var(--r-pill); background: var(--green-soft); color: var(--green); font-size: 13.5px; font-weight: 600; }
 .actChip button { width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
 .actChip button:hover { background: var(--bg); }
 .wfFacts { margin: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -411,7 +411,7 @@ a.card .go { margin-top: auto; padding-top: 4px; font-size: 14px; font-weight: 6
 .wbErr { margin: 0; font-size: 13.5px; color: var(--bad); }
 .wbErr[hidden] { display: none; }
 .wbChecks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.wbField .wbCheck, .wbCheck { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; font-weight: 500 !important; cursor: pointer; }
+.wbField .wbCheck, .wbCheck { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r-pill); font-size: 13.5px; font-weight: 500 !important; cursor: pointer; }
 .wbCheck:has(input:checked) { border-color: var(--green); background: var(--green-soft); color: var(--green); }
 .wbCheck input { accent-color: var(--green); margin: 0; }
 .wbStepList { margin: 6px 0 4px; padding-left: 24px; display: flex; flex-direction: column; gap: 8px; }
@@ -472,7 +472,7 @@ a.card .go { margin-top: auto; padding-top: 4px; font-size: 14px; font-weight: 6
 .advStages li + li::before { content: "→" !important; top: 50% !important; left: -16px !important; transform: translateY(-50%); }
 .advTwo { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .advTwo .wfPart { padding: 14px; border: 1px solid var(--line); border-radius: var(--r-card); }
-.cx { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 14px; }
+.cx { display: inline-block; padding: 1px 10px; border-radius: var(--r-pill); font-size: 14px; }
 .cx.low { background: var(--green-soft); color: var(--green); }
 .cx.medium { background: var(--amber-soft); color: var(--amber); }
 .cx.high { background: var(--bad); color: var(--surface); }
@@ -583,7 +583,7 @@ html[data-bi] .pair :is(.btn, a, small, .eyebrow, b) > span.en + span.zh::before
 .storyText .labList { color: var(--ink); }
 .kick { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--green); }
 .values { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-.values li { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 14.500px; color: var(--muted); }
+.values li { padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); font-size: 14.500px; color: var(--muted); }
 .values b { color: var(--ink); font-weight: 600; }
 .stations { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; counter-reset: st; }
 .stations li { counter-increment: st; display: flex; flex-direction: column; gap: 6px; padding: 16px; border-top: 3px solid var(--green); background: var(--surface); border-radius: 0 0 var(--r-card) var(--r-card); }
