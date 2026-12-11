@@ -414,6 +414,11 @@
     var fForm = $("#sfForm"), fIn = $("#sfIn"), fOut = $("#sfOut"), lastQ = "";
     var ASKN = { manufacturing: ["Manufacturing AI", "制造 AI"], quality: ["Quality AI", "质量 AI"], management: ["Management AI", "管理 AI"], data: ["Data AI", "数据 AI"] };
     function why(x) {
+      var rs = F.reason ? F.reason(x) : null;
+      if (rs) {
+        var heard = (x.why || []).map(function (w) { return "“" + w + "”"; }).join(T(", ", "、"));
+        return L(rs) + (heard ? T(" You mentioned ", " 你提到了 ") + heard + T(".", "。") : "");
+      }
       var labs = (x.via || []).map(function (id) { return F.label(id); }).filter(Boolean).map(L);
       var said = (x.why || []).map(function (w) { return "“" + w + "”"; }).join(T(", ", "、"));
       if (labs.length) return T("Recommended for ", "推荐理由：") + labs.slice(0, 2).join(T(" and ", "和")) + (said ? T(". You mentioned ", "。你提到了 ") + said + T(".", "。") : T(".", "。"));
@@ -429,22 +434,46 @@
         return;
       }
       var G = window.LAOYU_LEARN, g = r.guide && G ? G.guides.filter(function (x) { return x.id === r.guide; })[0] : null;
-      fOut.innerHTML = '<div class="r3SfHead"><div><b>' + T(r.items.length + " recommendations, best match first", r.items.length + " 个推荐，最匹配的排在前面") + "</b><p>" +
-          (r.source === "ai" ? T("Suggested by AI. Check that each one fits.", "由 AI 推荐，请确认每一项是否合适。") : T("Rule-based: ranked by how strongly your words match each resource's purpose. Matched in your browser; nothing was sent.", "规则匹配：按你的描述与资源用途的匹配程度排序。在浏览器中完成，没有发送任何内容。")) + "</p></div>" + reset + "</div>" +
+      var pa = r.problem && F.problem ? F.problem(r.problem) : null, inList = r.items.map(function (x) { return x.id; });
+      fOut.innerHTML = '<div class="r3SfHead"><div><b>' + (pa ? T(pa.t[0] + ": " + r.items.length + " recommended resources", pa.t[1] + "：推荐 " + r.items.length + " 项资源") : T(r.items.length + " recommendations, best match first", r.items.length + " 个推荐，最匹配的排在前面")) + "</b><p>" +
+          (r.source === "ai" ? T("Suggested by AI. Check that each one fits.", "由 AI 推荐，请确认每一项是否合适。") : pa ? T("Rule-based: LAOYU's picks for this problem area, best first. Times are estimates.", "规则匹配：老鱼为这个问题领域挑选的资源，最合适的排在前面。时间为估计值。") : T("Rule-based: ranked by how strongly your words match each resource's purpose. Matched in your browser; nothing was sent.", "规则匹配：按你的描述与资源用途的匹配程度排序。在浏览器中完成，没有发送任何内容。")) + "</p></div>" + reset + "</div>" +
         '<ol class="r3SfList">' + r.items.map(function (x, i) {
           var it = byId(x.id);
           return '<li class="r3SfItem sfItem"><span class="r3SfN" aria-hidden="true">' + (i + 1) + "</span><div>" +
             '<div class="r3Top">' + ico(it) + '<span class="r3Type">' + esc(L(D.types[it.type])) + "</span></div>" +
             '<h3><a href="' + it.url + '">' + esc(L(it.title)) + "</a></h3><p class=\"r3Desc\">" + esc(L(it.desc)) + "</p>" +
-            '<div class="r3Chips">' + chips(it) + '<span class="r3Chip">' + esc(accessLine(it)) + "</span></div>" +
+            '<div class="r3Chips">' + chips(it) + '<span class="r3Chip r3Time" title="' + esc(T("Estimated time", "预计用时")) + '">' + "⏱ " + esc(L(it.setup)) + '<span class="sr"> ' + esc(T("(estimate)", "（估计）")) + "</span>" + '</span><span class="r3Chip">' + esc(accessLine(it)) + "</span></div>" +
             (why(x) ? '<p class="r3Why"><b>' + T("Why this:", "推荐原因：") + "</b> " + esc(why(x)) + "</p>" : "") +
+            relLine(x.id, inList) +
             '<div class="r3Act">' + prevBtn(it) + openBtn(it) + "</div></div></li>";
         }).join("") + "</ol>" +
         ((r.assistant || g) ? '<div class="r3SfMore">' + (r.assistant ? '<a class="lk" href="ai-lab.html?a=' + r.assistant + '">' + T("Ask the ", "问") + esc(L(ASKN[r.assistant])) + T(" assistant →", " 助手 →") + "</a>" : "") +
           (g ? '<a class="lk" href="learn.html#guide-' + g.id + '">' + T("Read the guide: ", "阅读指南：") + esc(L(g.title)) + " →</a>" : "") + "</div>" : "");
     }
+    function relLine(id, skip) {
+      var rel = F.related ? F.related(id, 3, skip) : [];
+      if (!rel.length) return "";
+      return '<p class="r3Rel"><b>' + T("Related:", "相关：") + "</b> " + rel.map(function (rid) { var o = byId(rid); return '<a href="' + o.url + '">' + esc(L(o.title)) + "</a>"; }).join(T(" · ", " · ")) + "</p>";
+    }
+    /* Finder 2.0: the eight problem areas */
+    var lastP = "";
+    function catsUI() {
+      var box = $("#sfCats"); if (!box || !F.problems) return;
+      box.setAttribute("aria-label", T("Problem areas", "问题领域"));
+      box.innerHTML = F.problems.map(function (p) {
+        return '<button type="button" data-sfp="' + p.id + '" aria-pressed="' + (p.id === lastP) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + p.ico + "</svg><span>" + esc(L(p.t)) + "</span></button>";
+      }).join("");
+    }
+    function finderProblem(id, user) {
+      if (!F.byProblem || !F.problem(id)) return false;
+      lastP = id; lastQ = ""; fIn.value = "";
+      catsUI(); finderShow(F.byProblem(id));
+      if (user && window.LAOYU_TRACK) window.LAOYU_TRACK("finder-area", { area: id });
+      return true;
+    }
     function finderRun(text, user) {
       lastQ = text;
+      if (lastP) { lastP = ""; catsUI(); }
       if (!text.trim()) {
         fOut.hidden = false;
         fOut.innerHTML = '<p class="r3SfMsg err" role="alert">' + T("Describe what you want to improve first, or pick an example.", "请先描述你想改善什么，或点一个示例。") + "</p>";
@@ -462,6 +491,7 @@
     ];
     function finderText() {
       fIn.placeholder = T("e.g. I want to reduce downtime on line 2", "例如：我想减少 2 号线的停机");
+      catsUI();
       $("#sfEx").innerHTML = "<span>" + T("Try:", "试试：") + "</span>" + EX.map(function (x) { return '<button type="button" data-sf>' + esc(zh() ? x[1] : x[0]) + "</button>"; }).join("");
     }
 
@@ -506,8 +536,9 @@
         render(true); toLibrary();
         return;
       }
+      if ((b = t.closest("[data-sfp]"))) { var pid = b.getAttribute("data-sfp"); if (pid === lastP) { lastP = ""; catsUI(); fOut.hidden = true; fOut.innerHTML = ""; } else finderProblem(pid, true); return; }
       if ((b = t.closest("[data-sf]"))) { fIn.value = b.textContent; finderRun(fIn.value, true); return; }
-      if (t.closest("[data-sf-reset]")) { fIn.value = ""; lastQ = ""; fOut.hidden = true; fOut.innerHTML = ""; fIn.focus(); return; }
+      if (t.closest("[data-sf-reset]")) { fIn.value = ""; lastQ = ""; if (lastP) { lastP = ""; catsUI(); } fOut.hidden = true; fOut.innerHTML = ""; fIn.focus(); return; }
       if (t.closest("[data-sf-from-lib]")) {
         fIn.value = state.q; finderRun(state.q, true);
         document.getElementById("finder").scrollIntoView({ behavior: "smooth" }); return;
@@ -539,7 +570,7 @@
 
     function texts() { search.placeholder = T("Search by name, problem or use case", "按名称、问题或使用场景搜索"); search.setAttribute("aria-label", T("Search resources", "搜索资源")); finderText(); }
     function all() { stats(); heroMap(); featured(); paths(); templates(); texts(); render(false); }
-    document.addEventListener("laoyu:lang", function () { all(); if (!fOut.hidden && lastQ.trim()) finderRun(lastQ); if (shown && dlg && dlg.open) preview(shown); });
+    document.addEventListener("laoyu:lang", function () { all(); if (!fOut.hidden && lastP) finderShow(F.byProblem(lastP)); else if (!fOut.hidden && lastQ.trim()) finderRun(lastQ); if (shown && dlg && dlg.open) preview(shown); });
     /* the Saved filter counts change when something is saved or removed (me.js) */
     document.addEventListener("click", function (e) { if (e.target.closest("[data-save],[data-me-remove],[data-me-clear]")) setTimeout(function () { filtersUI(); if (state.saved) render(false); }, 0); });
 
@@ -548,7 +579,9 @@
 
     /* ?find= from the homepage: run the finder on arrival */
     var preFind = (new URLSearchParams(location.search).get("find") || "").trim().slice(0, 200);
-    if (F && preFind) { fIn.value = preFind; finderRun(preFind); setTimeout(function () { document.getElementById("finder").scrollIntoView(); }, 300); }
+    var preArea = (new URLSearchParams(location.search).get("problem") || "").trim().slice(0, 40);
+    if (F && preArea && finderProblem(preArea)) setTimeout(function () { document.getElementById("finder").scrollIntoView(); }, 300);
+    else if (F && preFind) { fIn.value = preFind; finderRun(preFind); setTimeout(function () { document.getElementById("finder").scrollIntoView(); }, 300); }
 
     /* "Your tools" link in the in-page navigation follows the shelf */
     var shelf = $("#mine"), mineLink = $("[data-mine-link]");

@@ -366,3 +366,18 @@ html[data-theme="light"] .resLib3 .r3Sub { background: rgba(255, 255, 255, .9); 
 /* ---------- Touch targets for text links ---------- */
 .resLib3 .lk, .resLib3 .r3Dl, .resLib3 .meClear { display: inline-flex; align-items: center; min-height: 44px; }
 .resLib3 .r3CtaNote a { display: inline-block; padding-block: 12px; }
+
+/* 12.0 Finder 2.0: problem areas, time estimate, related resources */
+.r3Cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.r3Cats button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 12px; border: 1px solid rgba(165, 200, 255, .2); border-radius: 12px; background: rgba(18, 32, 47, .6); color: #dbe6f2; font: 600 13.5px/1.3 var(--font-body); text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+.r3Cats button svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--r3-teal); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.r3Cats button:hover { border-color: var(--r3-teal); color: #fff; }
+.r3Cats button[aria-pressed="true"] { border-color: var(--r3-teal); background: rgba(94, 234, 212, .12); color: #fff; box-shadow: 0 0 0 1px var(--r3-teal) inset; }
+.r3Cats button:focus-visible { outline: 2px solid var(--r3-teal); outline-offset: 2px; }
+.r3Time { white-space: nowrap; }
+.r3Rel { margin: 8px 0 0; font-size: 13px; color: #a9b9ca; }
+.r3Rel b { color: #dbe6f2; font-weight: 600; margin-right: 4px; }
+.r3Rel a { color: #9cc3ff; text-underline-offset: 2px; }
+.r3Rel a:hover { color: #fff; }
+@media (max-width: 900px) { .r3Cats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 380px) { .r3Cats button { font-size: 12.5px; padding: 8px 10px; } }

@@ -51,6 +51,8 @@
       s: ["TikTok and updates", "TikTok 与更新"] }
   ];
   function svg(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICO[id] + "</svg>"; }
+  /* 12.0: the homepage pillar explorer (home-12.js) reads the same six pillars */
+  window.LAOYU_PILLARS = { list: PILLARS, ico: ICO };
 
   function grids() {
     document.querySelectorAll("[data-eco-grid]").forEach(function (box) {
