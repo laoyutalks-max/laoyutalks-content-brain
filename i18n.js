@@ -530,6 +530,8 @@
     "AI Tools | LAOYU": "AI 工具 | LAOYU 老鱼",
     "Excel Formula Assistant | LAOYU": "Excel 公式助手 | LAOYU 老鱼",
     "Meeting Minutes Generator | LAOYU": "会议纪要生成器 | LAOYU 老鱼",
+    "Report Audit | LAOYU": "报告审查 | LAOYU 老鱼",
+    "Material Loss Calculator | LAOYU": "物料损耗计算器 | LAOYU 老鱼",
     "CAPA Action Planner | LAOYU": "CAPA 措施计划 | LAOYU 老鱼",
     "Downtime Analysis Assistant | LAOYU": "停机分析助手 | LAOYU 老鱼",
     "Email Writing Assistant | LAOYU": "邮件写作助手 | LAOYU 老鱼",

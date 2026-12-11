@@ -19,6 +19,8 @@
   var V = ["1 min video", "1 分钟视频"];
   /* [TikTok id, title, category, related resource id or ""] */
   var videos = [
+    ["7712119321278827797", ["Reports nobody reads. Why?", "没人看的报告，为什么还在做？"], "mgmt", "report-audit"],
+    ["7713288390057168149", ["BOM says 100 L. You used 110 L. Why?", "BOM 写 100 升，实际用了 110 升，为什么？"], "mfg", "material-loss-calculator"],
     ["7699481900641029397", ["What if AI could do more than answer questions?", "如果 AI 不只是回答问题？"], "aimfg", "wf-ai-email"],
     ["7697773201727737108", ["Still spending hours turning lab data into reports?", "还在花几个小时把实验数据做成报告？"], "automation", "wf-production-report"],
     ["7697574703711653140", ["Your production line is running. But is it productive?", "生产线在运转，但真的有效率吗？"], "mfg", "oee-loss-calculator"],
