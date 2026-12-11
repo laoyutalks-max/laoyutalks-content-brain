@@ -279,9 +279,6 @@
 .r3TplCol li small { font-size: 12.5px; color: var(--muted); }
 .r3Dl { align-self: flex-start; margin-left: 11px; font: 600 13px var(--font-body); color: var(--blue); }
 .r3TplCol > .lk { margin-top: auto; text-align: left; font-size: 14px; }
-.r3Soon { margin-top: 28px; padding: 20px; border: 1px dashed var(--line-strong); border-radius: var(--r3-r); }
-.r3Soon h3 { margin: 0; font-size: 17px; color: var(--ink); }
-.r3Soon > p { margin: 4px 0 14px; color: var(--muted); font-size: 14px; }
 
 /* ---------- 8. CTA ---------- */
 .r3Cta { padding-block: clamp(56px, 7vw, 90px); text-align: center; }
@@ -365,16 +362,6 @@ html[data-theme="light"] .resLib3 .r3Sub { background: rgba(255, 255, 255, .9); 
   .dmBar { grid-template-columns: 80px minmax(0, 1fr) 54px; }
   .r3MapList button { grid-template-columns: 30px minmax(0, 1fr) 56px 24px; }
 }
-
-/* ---------- Coming soon (upcoming.js) ---------- */
-.resLib3 .upGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.resLib3 .upCard { display: grid; gap: 6px; align-content: start; padding: 16px; border: 1px dashed var(--line-strong); border-radius: var(--r-card); background: var(--surface); color: inherit; text-decoration: none; }
-.resLib3 .upCard b { font: 700 16px var(--font-display); color: var(--ink); }
-.resLib3 .upCard p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
-.resLib3 .upPill { justify-self: start; padding: 2px 8px; border-radius: var(--r-pill); background: var(--amber-soft); color: var(--amber); font: 700 11px var(--font-body); letter-spacing: .08em; }
-.resLib3 a.upCard { border-style: solid; border-color: var(--blue); }
-.resLib3 .upGo { font: 700 12px var(--font-body); color: var(--blue); }
-@media (max-width: 760px) { .resLib3 .upGrid { grid-template-columns: 1fr; } }
 
 /* ---------- Touch targets for text links ---------- */
 .resLib3 .lk, .resLib3 .r3Dl, .resLib3 .meClear { display: inline-flex; align-items: center; min-height: 44px; }

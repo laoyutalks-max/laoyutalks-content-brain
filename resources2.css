@@ -224,7 +224,6 @@ html[data-lang="zh"] .atTabs button { letter-spacing: .02em; font-size: 13px; }
 .atPill.p-exist { color: #021322; background: var(--cyan); }
 .atPill.p-soon { color: var(--muted); border: 1px solid var(--line-strong); }
 .atPill.p-api { color: var(--amber); border: 1px solid rgba(255,176,32,.5); }
-.atLegend { margin-top: 16px; font-size: 13.5px; color: var(--muted); }
 .toolWrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; align-items: start; }
 .toolWrap .panel { padding: 22px !important; }
 .toolWrap h2 { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); margin: 0 0 12px; }

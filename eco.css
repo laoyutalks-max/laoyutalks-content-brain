@@ -69,6 +69,7 @@
 
 /* ---------- Community ---------- */
 .comGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.comGrid.two { grid-template-columns: 1fr 1fr; }
 .comGrid > * { min-width: 0; }
 .comCard .chip.soon { color: var(--amber); border-color: currentColor; }
 .comCard .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
@@ -106,7 +107,7 @@
   .sol, .pgen { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
-  .ecoGrid, .comGrid, .ecoJourney { grid-template-columns: 1fr; }
+  .ecoGrid, .comGrid, .comGrid.two, .ecoJourney { grid-template-columns: 1fr; }
   .ecoStripRow { grid-template-columns: 1fr 1fr; }
   .solTools ul, .pgenRow { grid-template-columns: minmax(0, 1fr); }
 }
