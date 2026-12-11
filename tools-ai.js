@@ -70,6 +70,17 @@
     pareto:   { t: ["Pareto cumulative %", "柏拉图累计 %"], a: "C2", b: "C$2:C$20", c: "", f: function (a, b) { return "=SUM(" + b.split(":")[0] + ":" + a + ")/SUM(" + b + ")"; }, w: ["Running share of the total. Sort the values largest first, then fill down.", "累计占总数的比例。先把数值从大到小排序，再向下填充。"], s: [["The $ keeps the start of the range fixed when you fill down.", "$ 让范围起点在向下填充时保持不变。"]] },
     unique:   { t: ["List unique values", "列出不重复的值"], a: "B2:B500", b: "", c: "", f: function (a) { return "=SORT(UNIQUE(FILTER(" + a + ", " + a + "<>\"\")))"; }, w: ["A sorted list of each value once, ignoring blanks (Excel 365 and Google Sheets).", "去掉空白、按顺序列出每个值一次（Excel 365 和 Google Sheets）。"], s: [["The result spills down automatically; keep the cells below empty.", "结果会自动向下溢出，下方单元格请保持为空。"]] }
   };
+  /* Text criteria need quotes or Excel returns #NAME?. Numbers, cells, functions and quoted text stay as typed. */
+  function crit(x) {
+    x = x.trim().replace(/[“”]/g, '"');
+    if (!x || x.indexOf('"') > -1 || /^[+-]?\d+([.]\d+)?%?$/.test(x) || /^\$?[a-z]{1,3}\$?\d+(#|:.*)?$/i.test(x) || /[(!]/.test(x) || /^(true|false)$/i.test(x)) return x;
+    return '"' + x + '"';
+  }
+  /* "range, criteria, range, criteria": quote the criteria */
+  function pairs(s) {
+    var parts = s.replace(/[“”]/g, '"').match(/(?:"[^"]*"|\([^)]*\)|[^,"(])+/g) || [];
+    return parts.map(function (p, i) { return i % 2 ? crit(p) : p.trim(); }).join(",");
+  }
   function excel() {
     if (!$("fxTask")) return;
     function opts() {
@@ -87,7 +98,11 @@
       relabel: function () { opts(); var t = FX[$("fxTask").value]; [["fxA", t.a], ["fxB", t.b], ["fxC", t.c]].forEach(function (x) { if (Array.isArray(x[1]) && x[1].indexOf($(x[0]).value) > -1) set(x[0], lv(x[1])); }); },
       run: function () {
         var t = FX[$("fxTask").value];
-        var f = t.f(v("fxA") || lv(t.a), v("fxB") || lv(t.b), v("fxC") || lv(t.c));
+        var k = $("fxTask").value, A = v("fxA") || lv(t.a), B = v("fxB") || lv(t.b);
+        if (k === "countif" || k === "lookup") B = crit(B);
+        if (k === "countifs") A = pairs(A);
+        if (k === "countifs" || k === "sumifs" || k === "average") B = pairs(B);
+        var f = t.f(A, B, v("fxC") || lv(t.c));
         return '<div class="formulaOut">' + esc(f) + "</div><p>" + esc(L(t.w[0], t.w[1])) + "</p>" + ul(t.s.map(function (x) { return esc(L(x[0], x[1])); }));
       },
       copyText: function () { var e = document.querySelector("#fxOut .formulaOut"); return e ? e.textContent : ""; }
@@ -98,8 +113,13 @@
      2. MEETING MINUTES GENERATOR
      ======================================================= */
   var DEC = ["decided", "decision", "agreed", "agree", "approved", "approve", "go with", "will go", "confirmed", "决定", "同意", "批准", "确认采用", "定了"];
-  var ACT = ["action", "will ", "to do", "todo", "need to", "needs to", "follow up", "follow-up", "by ", "@", "assign", "owner", "需要", "负责", "跟进", "安排", "行动"];
+  var ACT = ["action", "will ", "to do", "todo", "need to", "needs to", "follow up", "follow-up", "@", "assign", "owner", "需要", "负责", "跟进", "安排", "行动"];
   var RISK = ["risk", "issue", "problem", "concern", "blocked", "delay", "late", "shortage", "风险", "问题", "担心", "受阻", "延误", "缺"];
+  var BYWHEN = /\bby\s+(?:today|tomorrow|tonight|noon|eod|end of|next|this|mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|\d{1,2}(?::\d\d|\s*[ap]m\b|[\/]|st\b|nd\b|rd\b|th\b|\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)))/;
+  /* bullets and list numbers at the start of a line, but not real figures such as "2.5 mm" or "40 pcs" */
+  var LEAD = /^(?:\s+|[•*]|[-–—](?!\d)|\d{1,2}(?:[.)](?!\d)|、))+/;
+  /* English words match from their start ("by" is not in "nearby"); Chinese matches anywhere */
+  function has(low, k) { return /^[a-z]/.test(k) ? new RegExp("(?:^|[^a-z])" + k).test(low) : low.indexOf(k) > -1; }
   function minutes() {
     if (!$("mmNotes")) return;
     wire({
@@ -126,13 +146,13 @@
         set("mmNext", addDays(7));
       },
       run: function () {
-        var lines = v("mmNotes").split(/\n|(?<=[.。!?！？；;])\s+/).map(function (s) { return s.replace(/^[-•*\d.)\s]+/, "").trim(); }).filter(function (s) { return s.length > 2; });
+        var lines = v("mmNotes").split(/\n|(?<=[.。!?！？；;])\s+/).map(function (s) { return s.replace(LEAD, "").trim(); }).filter(function (s) { return s.length > 2; });
         var dec = [], act = [], risk = [], info = [];
         lines.forEach(function (s) {
           var low = " " + s.toLowerCase() + " ";
-          var isD = DEC.some(function (k) { return low.indexOf(k) > -1; });
-          var isA = ACT.some(function (k) { return low.indexOf(k) > -1; });
-          var isR = RISK.some(function (k) { return low.indexOf(k) > -1; });
+          var isD = DEC.some(function (k) { return has(low, k); });
+          var isA = ACT.some(function (k) { return has(low, k); }) || BYWHEN.test(low);
+          var isR = RISK.some(function (k) { return has(low, k); });
           if (isD) dec.push(s);
           if (isA && !isD) {
             var m = s.match(/@([\w一-龥]+)/) || s.match(/^([A-Z][a-z]+|Maintenance|Quality|QA|Planning|Production|维修|质量|计划|生产)\s+(will|to|将|负责)/);
@@ -219,12 +239,16 @@
           "换线, 45\n输送带卡料, 20\n等料, 30\n换线, 35\n传感器故障, 15\n输送带卡料, 25\n质量隔离, 20\n等料, 15\n换线, 40\n缺人, 10"));
       },
       run: function () {
+        var skipped = [];
         var rows = v("daData").split(/\n/).map(function (l) {
-          var m = l.match(/^\s*(.+?)[,\t;，]\s*(\d+(\.\d+)?)\s*$/) || l.match(/^\s*(\d+(\.\d+)?)\s*(min|mins|分钟)?[,\t;，\s]+(.+?)\s*$/i);
-          if (!m) return null;
-          return isNaN(parseFloat(m[1])) ? { r: m[1].trim(), m: parseFloat(m[2]) } : { r: m[4].trim(), m: parseFloat(m[1]) };
+          if (!l.trim()) return null;
+          var m = l.match(/^\s*(.+?)[,\t;，]\s*(\d+(?:\.\d+)?)\s*(?:min|mins|分钟)?\s*$/i), r = m && { r: m[1].trim(), m: parseFloat(m[2]) };
+          if (!r) { m = l.match(/^\s*(\d+(?:\.\d+)?)\s*(?:min|mins|分钟)?[,\t;，\s]+(.*[^\d\s.,].*?)\s*$/i); r = m && { r: m[2].trim(), m: parseFloat(m[1]) }; }
+          if (r && r.m > 0 && !/[,;，]\s*-/.test(l)) return r;
+          skipped.push(l.trim()); return null;
         }).filter(Boolean);
-        if (!rows.length) return '<p class="resNote">' + L("Enter one stop per line: reason, minutes.", "每行输入一次停机：原因, 分钟。") + "</p>";
+        var note = skipped.length ? '<p class="oeWarn" role="alert">⚠ ' + L("Not counted (" + skipped.length + "): ", "未计入（" + skipped.length + " 行）：") + esc(skipped.slice(0, 3).join(" / ")) + (skipped.length > 3 ? " …" : "") + " " + L("Use: reason, minutes.", "格式：原因, 分钟。") + "</p>" : "";
+        if (!rows.length) return note + '<p class="resNote">' + L("Enter one stop per line: reason, minutes.", "每行输入一次停机：原因, 分钟。") + "</p>";
         var agg = {};
         rows.forEach(function (x) { var k = x.r.toLowerCase(); agg[k] = agg[k] || { r: x.r, m: 0, n: 0 }; agg[k].m += x.m; agg[k].n++; });
         var list = Object.keys(agg).map(function (k) { return agg[k]; }).sort(function (a, b) { return b.m - a.m; });
@@ -236,9 +260,10 @@
         }).join("");
         var low = vital.join(" ").toLowerCase();
         var tips = DT_TIPS.filter(function (t) { return t[0].some(function (k) { return low.indexOf(k) > -1; }); }).map(function (t) { return esc(L(t[1][0], t[1][1])); });
-        return '<div class="dKpis"><div><span>' + L("Total downtime", "停机合计") + "</span><b>" + Math.round(tot) + " " + L("min", "分钟") + "</b></div>" +
+        if (plan > 0 && tot > plan) note += '<p class="oeWarn" role="alert">⚠ ' + L("Downtime is more than the planned time. Check the planned minutes and the stop records.", "停机时间超过计划时间，请检查计划分钟数和停机记录。") + "</p>";
+        return note + '<div class="dKpis"><div><span>' + L("Total downtime", "停机合计") + "</span><b>" + Math.round(tot) + " " + L("min", "分钟") + "</b></div>" +
           "<div><span>" + L("Stops", "停机次数") + "</span><b>" + rows.length + "</b></div>" +
-          '<div class="' + (plan > 0 && tot / plan > 0.1 ? "bad" : "") + '"><span>' + L("% of planned time", "占计划时间") + "</span><b>" + (plan > 0 ? (tot / plan * 100).toFixed(1) + "%" : "–") + "</b></div>" +
+          '<div class="' + (plan > 0 && tot / plan > 0.1 ? "bad" : "") + '"><span>' + L("% of planned time", "占计划时间") + "</span><b>" + (plan > 0 && tot <= plan ? (tot / plan * 100).toFixed(1) + "%" : "–") + "</b></div>" +
           '<div class="bad"><span>' + L("Top reason", "最大原因") + "</span><b>" + esc(list[0].r) + "</b></div></div>" +
           "<h3>" + L("Pareto", "柏拉图") + '</h3><div class="tblWrapR"><table class="tracker dtbl pareto"><thead><tr><th>' + L("Reason", "原因") + "</th><th>" + L("Stops", "次数") + "</th><th>" + L("Minutes", "分钟") + "</th><th>" + L("Share", "占比") + "</th><th>" + L("Cumulative", "累计") + "</th></tr></thead><tbody>" + tbl + "</tbody></table></div>" +
           "<h3>" + L("Focus first", "优先处理") + "</h3><p>" + L("These reasons make up about 80% of the downtime: ", "这些原因约占停机时间的 80%：") + "<b>" + vital.map(esc).join(", ") + "</b></p>" +

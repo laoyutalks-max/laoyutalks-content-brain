@@ -4,7 +4,6 @@
    keeps their text and is pointed to the email address instead. */
 (function () {
   "use strict";
-  var LOG_URL = "https://script.google.com/macros/s/AKfycbyjk02ceJcMxwfuGGsnkwafQwP0tEkjoy7OWDhbnd3D_WUiu32qRJobGCNj2Tco__s6zg/exec";
   var TOPICS = [["A workflow for my team", "为团队做一个流程"], ["Question", "提问"], ["Collaboration", "合作"], ["Feedback", "反馈"]];
   var box, sent = false, sending = false, keep = { name: "", email: "", topic: "", message: "" };
 
@@ -60,19 +59,17 @@
         sending = false; btn.disabled = false; btn.textContent = btnText();
         return show(T("Please use a work or personal email that can receive mail.", "请使用能正常收信的工作或个人邮箱。"), el.email);
       }
-      var req;
-      try {
-        req = fetch(LOG_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ type: "lead", name: name, email: email, message: "Contact form [" + keep.topic + "]: " + msg, page: "contact.html", lang: zh() ? "zh" : "en", session: "contact-" + Date.now().toString(36), hp: "" }) })
-          .then(function () { return true; }, function () { return false; });
-      } catch (x) { req = Promise.resolve(false); }
-      Promise.race([req, new Promise(function (res) { setTimeout(function () { res(false); }, 8000); })]).then(function (ok) {
+      window.LAOYU_SEND({ type: "lead", name: name, email: email, message: "Contact form [" + keep.topic + "]: " + msg, page: "contact.html", lang: zh() ? "zh" : "en", session: "contact-" + Date.now().toString(36), hp: "" }).then(function (res) {
+        var ok = res === "ok";
         sending = false;
         if (ok) { sent = true; render(); return; }
         render(); // the visitor's text is kept
         var e2 = box.querySelector(".gateErr");
-        e2.textContent = T("Couldn't send right now (connection problem). Please try again, or email laoyutalks@gmail.com.", "暂时无法发送（网络问题）。请稍后再试，或发邮件至 laoyutalks@gmail.com。");
+        e2.textContent = res === "rejected"
+          ? T("Your message was not accepted, so it has not been sent. Please email laoyutalks@gmail.com instead.", "你的消息未被接收，因此没有发送。请改为发邮件至 laoyutalks@gmail.com。")
+          : T("We couldn't confirm that your message was sent. Your text is kept: please try again, or email laoyutalks@gmail.com.", "无法确认你的消息是否已发送。内容已保留，请再试一次，或发邮件至 laoyutalks@gmail.com。");
         e2.hidden = false;
+        box.querySelector("button[type=submit]").focus();
       });
     });
   }

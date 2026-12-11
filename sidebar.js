@@ -34,7 +34,10 @@
     ["privacy.html", ["Privacy policy", "隐私政策"], "privacy data 隐私 数据"],
     ["terms.html", ["Terms of use", "使用条款"], "terms conditions 条款"]
   ];
-  function pageHit(p) { var h = (p[1][0] + " " + p[1][1] + " " + p[2]).toLowerCase(); return q.toLowerCase().split(/\s+/).filter(Boolean).every(function (w) { return h.indexOf(w) > -1; }); }
+  function pageHay(p) { return (p[1][0] + " " + p[1][1] + " " + p[2]).toLowerCase(); }
+  /* spacing and typos, only when the words as typed find nothing (core.js) */
+  function tidy(s) { var P = window.LAOYU_SPELL; return P ? P.query(s, SB.items.map(hay).concat(PAGES.map(pageHay))) : s; }
+  function pageHit(p) { var h = pageHay(p); return q.toLowerCase().split(/\s+/).filter(Boolean).every(function (w) { return h.indexOf(w) > -1; }); }
 
   function itemHTML(i) {
     var badge = i.status === "ready" ? (i.signup ? "" : '<em class="sbFree">' + T("NO SIGN-UP", "免注册") + "</em>")
@@ -116,7 +119,7 @@
       var h = e.target.closest(".sbHead");
       if (h && !q) { open[h.dataset.cat] = !open[h.dataset.cat]; render(); var nh = panel.querySelector('.sbHead[data-cat="' + h.dataset.cat + '"]'); if (nh) nh.focus(); }
     });
-    panel.querySelector(".sbSearch input").addEventListener("input", function (e) { q = e.target.value.trim(); render(); });
+    panel.querySelector(".sbSearch input").addEventListener("input", function (e) { q = tidy(e.target.value.trim()); render(); });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && root.classList.contains("open")) setOpen(false);
       if (e.key === "Tab" && root.classList.contains("open")) {

@@ -140,7 +140,6 @@
   window.LAOYU_HOME = { toolCard: toolCard, learnCard: learnCard };
 
   /* ---------- Subscribe: email me when a new free resource is released ---------- */
-  var LOG_URL = "https://script.google.com/macros/s/AKfycbyjk02ceJcMxwfuGGsnkwafQwP0tEkjoy7OWDhbnd3D_WUiu32qRJobGCNj2Tco__s6zg/exec";
   var SUB_KEY = "laoyuCommunityNotify";
   var sending = false, subError = "", subDraft = "";
 
@@ -168,16 +167,11 @@
   function send(email, name) {
     if (sending) return;
     sending = true; subError = ""; subDraft = email; subscribe();
-    var req;
-    try {
-      req = fetch(LOG_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ type: "lead", name: name || "(Community)", email: email, message: "Community: notify me of new free resources", page: (location.pathname.split("/").pop() || "index.html"), lang: zh() ? "zh" : "en", session: "community-" + Date.now().toString(36), hp: "" }) })
-        .then(function () { return true; }, function () { return false; });
-    } catch (e) { req = Promise.resolve(false); }
-    Promise.race([req, new Promise(function (r) { setTimeout(function () { r(false); }, 8000); })]).then(function (ok) {
+    window.LAOYU_SEND({ type: "lead", name: name || "(Community)", email: email, message: "Community: notify me of new free resources", page: (location.pathname.split("/").pop() || "index.html"), lang: zh() ? "zh" : "en", session: "community-" + Date.now().toString(36), hp: "" }).then(function (res) {
+      var ok = res === "ok";
       sending = false;
       if (ok) { try { localStorage.setItem(SUB_KEY, "1"); } catch (e) {} subDraft = ""; if (window.LAOYU_TRACK) window.LAOYU_TRACK("signup", { from: "community" }); }
-      else subError = T("Couldn't save your email right now (connection problem). Please try again, or email laoyutalks@gmail.com.", "暂时无法保存你的邮箱（网络问题）。请稍后再试，或发邮件至 laoyutalks@gmail.com。");
+      else subError = T("We couldn't confirm your sign-up. Please try again, or email laoyutalks@gmail.com.", "无法确认订阅是否成功。请再试一次，或发邮件至 laoyutalks@gmail.com。");
       subscribe();
       if (!ok) { var i = $("subEmail"); if (i) i.focus(); }
     });

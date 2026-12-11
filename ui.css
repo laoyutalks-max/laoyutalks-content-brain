@@ -41,3 +41,8 @@ html.v3 main .autoCta .actions, html.v3 main .cta .actions { gap: var(--sp-3); }
 @media (max-width: 720px) { html.v3 .footer .foot a:not(:has(img)) { padding-block: 8px; } }
 
 @media (prefers-reduced-motion: reduce) { html.v3 main :is(.btn, a.card) { transition: none; } }
+
+/* Chat video cards: follow the theme (tool pages inherit a dark card from styles.css) */
+html[data-theme="light"] .lyVids a { background: var(--surface); color: var(--ink); border-color: var(--line); }
+html[data-theme="light"] .lyVids a:hover { background: var(--bg); }
+html[data-theme="light"] .lyVids em { color: #1d4ed8; }

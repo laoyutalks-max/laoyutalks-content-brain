@@ -170,7 +170,9 @@
     }
     function fmt(m) { var h = Math.floor(m / 60), mm = Math.floor(m % 60), ss = Math.floor((m * 60) % 60); return (h ? h + ":" : "") + String(mm).padStart(h ? 2 : 1, "0") + ":" + String(ss).padStart(2, "0"); }
     function clock() {
-      var m = mins(), rate = num("dtRate"), val = num("dtValue");
+      var m = mins(), rate = num("dtRate"), val = num("dtValue"), neg = rate < 0 || val < 0;
+      if (rate < 0) rate = NaN;
+      if (val < 0) val = NaN;
       $("dtClock").textContent = fmt(m);
       $("dtClockBtn").innerHTML = st.start && !st.end ? L("■ STOP CLOCK", "■ 停止计时") : st.end ? L("↺ NEW DOWNTIME", "↺ 新的停机") : L("▶ START DOWNTIME CLOCK", "▶ 开始停机计时");
       $("dtClockBox").className = "dtClockBox" + (st.start && !st.end ? " live" : "");
@@ -178,11 +180,13 @@
       $("dtLost").innerHTML =
         '<div class="atChip"><b>' + Math.round(m) + "</b><span>" + L("Minutes down", "停机分钟") + "</span></div>" +
         '<div class="atChip ' + (lost > 0 ? "bad" : "") + '"><b>' + (isFinite(lost) ? Math.round(lost) : "–") + "</b><span>" + L("Units lost", "损失产量") + "</span></div>" +
-        '<div class="atChip ' + (lost > 0 && isFinite(val) ? "bad" : "") + '"><b>' + (isFinite(lost) && isFinite(val) ? Math.round(lost * val).toLocaleString() : "–") + "</b><span>" + L("Value lost", "损失金额") + "</span></div>";
+        '<div class="atChip ' + (lost > 0 && isFinite(val) ? "bad" : "") + '"><b>' + (isFinite(lost) && isFinite(val) ? Math.round(lost * val).toLocaleString() : "–") + "</b><span>" + L("Value lost", "损失金额") + "</span></div>" +
+        (neg ? '<p class="warnTxt" style="grid-column:1/-1;margin:0">⚠ ' + L("Numbers can't be negative.", "数值不能为负数。") + "</p>" : "");
       summary();
     }
     function summary() {
       var s = SYM[st.sym], m = Math.round(mins()), rate = num("dtRate");
+      if (rate < 0) rate = NaN;
       var get = function (id) { var e = $(id); return e ? e.value.trim() : ""; };
       var lines = [
         L("DOWNTIME SUMMARY", "停机摘要") + " — " + (get("dtLine") || L("Line / machine", "产线 / 设备")),
@@ -233,6 +237,16 @@
         out.innerHTML = '<p class="resNote">' + L("Fill in shift length, ideal cycle time and units made to see your OEE.", "填入班次时长、理想节拍和产量，即可看到你的 OEE。") + "</p>";
         return;
       }
+      var bad0 = [
+        [[brk, down, bad, val].some(function (x) { return x < 0; }), "Numbers can't be negative.", "数字不能为负数。"],
+        [brk >= shift, "Breaks must be shorter than the shift.", "休息时间必须短于班次时长。"],
+        [brk < shift && down > shift - brk, "Downtime is longer than the planned running time.", "停机时间超过了计划运行时间。"],
+        [bad > total, "Rejected units can't be more than the total units made.", "不良数量不能超过总产量。"]
+      ].filter(function (x) { return x[0]; });
+      if (bad0.length) {
+        out.innerHTML = bad0.map(function (x) { return '<p class="oeWarn" role="alert">⚠ ' + L(x[1], x[2]) + "</p>"; }).join("") + '<p class="resNote">' + L("Check these numbers to see your OEE.", "请检查这些数字后再查看 OEE。") + "</p>";
+        return;
+      }
       var plan = shift - brk, run = Math.max(0, plan - down);
       var A = plan > 0 ? run / plan : 0;
       var P = run > 0 ? (total * cyc / 60) / run : 0;
@@ -253,7 +267,8 @@
       var gauge = function (label, v, cls) {
         return '<div class="oeG ' + cls + '"><span>' + label + "</span><b>" + pct(v) + '</b><i><b style="width:' + Math.min(100, v * 100) + '%"></b></i></div>';
       };
-      var band = O >= 0.85 ? ["ok", L("World-class level (85%+ is the often-quoted benchmark).", "达到世界级水平（常被引用的标杆是 85% 以上）。")]
+      var band = P > 1.02 ? ["warn", L("Not reliable yet: performance is above 100%. See the warning below.", "结果暂不可靠：性能超过 100%，请看下面的警告。")]
+        : O >= 0.85 ? ["ok", L("World-class level (85%+ is the often-quoted benchmark).", "达到世界级水平（常被引用的标杆是 85% 以上）。")]
         : O >= 0.6 ? ["warn", L("Typical for many plants. There is real capacity hiding in the losses below.", "很多工厂的常见水平。下面的损失里藏着可观的产能。")]
         : ["bad", L("Big losses. Fixing the biggest one will free a lot of capacity.", "损失很大。先解决最大的一项，就能释放大量产能。")];
       var ACT = {
@@ -322,9 +337,10 @@
         var x = 130 + i * 240, y0 = up ? 30 : H - 30;
         var s2 = '<line x1="' + x + '" y1="' + y0 + '" x2="' + (x + 120) + '" y2="' + spineY + '" class="bn"/>';
         s2 += '<text x="' + x + '" y="' + (up ? y0 - 8 : y0 + 20) + '" class="bt">' + esc(L(b[1], b[2])) + "</text>";
-        var list = st.causes[b[0]].slice(0, 5);
+        var every = st.causes[b[0]], list = every;
+        if (every.length > 8) list = every.slice(0, 7).concat({ t: L("+ " + (every.length - 7) + " more in the list", "另有 " + (every.length - 7) + " 个，见列表"), s: false });
         list.forEach(function (c, k) {
-          var f = (k + 1) / 6, bx = x + 120 * f, by = y0 + (spineY - y0) * f;
+          var f = (k + 1) / (Math.max(5, list.length) + 1), bx = x + 120 * f, by = y0 + (spineY - y0) * f;
           s2 += '<line x1="' + (bx - 100) + '" y1="' + by + '" x2="' + bx + '" y2="' + by + '" class="' + (c.s ? "cs" : "cl") + '"/>';
           s2 += '<text x="' + (bx - 102) + '" y="' + (by - 4) + '" class="' + (c.s ? "ctS" : "ct") + '">' + esc(c.t.length > 22 ? c.t.slice(0, 21) + "…" : c.t) + "</text>";
         });
@@ -378,7 +394,14 @@
       var b = e.target.closest(".fbStar, .fbDel"); if (!b) return;
       var list = st.causes[b.dataset.b], i = +b.dataset.i;
       if (b.classList.contains("fbStar")) list[i].s = !list[i].s;
-      else { list.splice(i, 1); st.why = {}; }
+      else {
+        /* answers are stored by position: drop this cause's, move the later ones up */
+        list.splice(i, 1);
+        var bone = b.dataset.b + ":", moved = {};
+        var shift = function (k) { if (!k || k.indexOf(bone) !== 0) return k; var n = +k.slice(bone.length); return n === i ? null : bone + (n > i ? n - 1 : n); };
+        Object.keys(st.why).forEach(function (k) { var nk = shift(k); if (nk) moved[nk] = st.why[k]; });
+        st.why = moved; st.sel = shift(st.sel);
+      }
       save(KEY, st); all();
     });
     $("fbSel").addEventListener("click", function (e) { var b = e.target.closest(".dtChip"); if (!b) return; st.sel = b.dataset.k; save(KEY, st); whyUI(); });
@@ -401,21 +424,22 @@
     var ds = document.querySelectorAll("[data-d]");
     if (!ds.length) return;
     function prog() {
-      var total = 0, doneN = 0;
+      var totalF = 0, doneN = 0;
       var nav = $("d8Nav");
       var items = [];
       ds.forEach(function (sec) {
         var f = sec.querySelectorAll("[data-keep]"), filled = 0;
         f.forEach(function (el) { if (el.type === "checkbox" ? el.checked : el.value.trim()) filled++; });
         var p = f.length ? filled / f.length : 0;
-        total++; if (p >= 0.6) doneN++;
-        var st = p >= 0.6 ? "ok" : p > 0 ? "warn" : "";
-        sec.classList.toggle("dDone", p >= 0.6);
+        doneN += filled; totalF += f.length;
+        var st = p >= 1 ? "ok" : p > 0 ? "warn" : "";
+        sec.classList.toggle("dDone", p >= 1);
         items.push('<a href="#' + sec.id + '" class="' + st + '"><b>' + sec.dataset.d + "</b><span>" + Math.round(p * 100) + "%</span></a>");
       });
       nav.innerHTML = items.join("");
-      $("d8Pct").textContent = Math.round(doneN / total * 100) + "%";
-      $("d8Bar").style.width = (doneN / total * 100) + "%";
+      var all = totalF ? Math.floor(doneN / totalF * 100) : 0; /* floor: 100% only when every field is filled */
+      $("d8Pct").textContent = all + "%";
+      $("d8Bar").style.width = all + "%";
     }
     on("input", function (e) { if (e.target.matches("[data-keep]")) prog(); });
     on("change", function (e) { if (e.target.matches("[data-keep]")) prog(); });

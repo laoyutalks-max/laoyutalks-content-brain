@@ -139,6 +139,7 @@
       '<p class="fine">' + T("Your draft is saved in this browser only. Nothing is sent to LAOYU. Leave out confidential company data.",
         "草稿只保存在本浏览器中，不会发送给老鱼。请勿填写公司机密信息。") + "</p></div>";
     renderDiagram();
+    if (summary) summary = build();
     renderSummary();
   }
   function stage(k, label, val, empty) {
@@ -258,6 +259,7 @@
         if (t.checked && i < 0) S.tools.push(t.dataset.tool); else if (!t.checked && i > -1) S.tools.splice(i, 1);
       } else return;
       save(); renderDiagram();
+      if (summary) { summary = build(); renderSummary(); }
     });
     form.addEventListener("submit", function (e) {
       e.preventDefault();

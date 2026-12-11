@@ -310,8 +310,8 @@ window.LAOYU_DATA = {
       cats: ["people", "ops"], level: "intermediate", version: "1.0", updated: "2026-11-18",
       title: ["Training Matrix", "培训矩阵"],
       problem: ["Nobody can say quickly who is certified for which process, or whose certificate expires next.", "没人能马上说清谁有哪个工序的资格，谁的证书快到期。"],
-      desc: ["Track certification by department and process group, find the gaps and keep expiry dates in view. Comes with 100 demo operators.", "按部门和工序组跟踪认证情况，找出缺口，掌握到期日期。内含 100 名演示操作员。"],
-      setup: ["15 min", "15 分钟"], software: ["Web browser", "网页浏览器"], formats: ["web", "xlsx"],
+      desc: ["Track certification by department and process group, find the gaps and keep expiry dates in view. Comes with 100 demo operators. Free to use here; an Excel copy needs approval.", "按部门和工序组跟踪认证情况，找出缺口，掌握到期日期。内含 100 名演示操作员。可直接免费使用；下载 Excel 需审批。"],
+      setup: ["15 min", "15 分钟"], software: ["Web browser", "网页浏览器"], formats: ["web"],
       kit: {
         who: ["Supervisors, trainers and managers who track qualifications across departments.", "跨部门跟踪人员资格的主管、培训员和经理。"],
         inc: [["Department and process-group overview", "部门与工序组总览"], ["Matrix with gaps-only view", "可只看缺口的矩阵"], ["Certification with assessor and expiry", "带评估人和到期日的认证"], ["Excel download after approval", "审批后可下载 Excel"]],
