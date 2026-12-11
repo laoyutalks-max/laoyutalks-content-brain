@@ -1,0 +1,20 @@
+/* Report Audit + Material Loss Calculator (tools-lean.js) */
+.raRow { position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; margin: 0 0 14px; min-width: 0; }
+.raRow legend { font-weight: 600; font-size: 14px; padding: 0 6px; }
+.raRow .fldGrid { grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); }
+.raRow .wide { grid-column: 1 / -1; }
+.raReq { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 14.5px; cursor: pointer; }
+.raReq input { width: 18px; height: 18px; flex: none; margin: 2px 0 0; }
+.raDel { position: absolute; right: 8px; top: -6px; width: 36px; height: 36px; border: 0; background: none; color: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+.raTag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; background: #e2e8f0; color: #1e293b; }
+.raTag.stop { background: #fde2e0; color: #9b1c1c; }
+.raTag.test { background: #fdf0cf; color: #7a4a00; }
+.raTag.short, .raTag.auto { background: #dceafe; color: #1e3f8a; }
+.raTag.keep { background: #d9f5e5; color: #14532d; }
+.toolWrap > .panel { min-width: 0; } /* a wide table scrolls inside its card, it never stretches the page */
+main .raTbl td, main .raTbl th { text-align: left; vertical-align: top; }
+main .raTbl th { white-space: normal; }
+.raTbl { min-width: 0 !important; table-layout: auto; }
+main .raTbl :is(th, td):nth-child(3) { width: 64px; min-width: 0; }
+main .raTbl :is(th, td):nth-child(4) { width: 44%; min-width: 150px; }
+.toolRes .dKpis { grid-template-columns: 1fr 1fr; }

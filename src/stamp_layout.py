@@ -31,7 +31,7 @@ SECTION = {"ai-tools.html": "ai-lab.html", "contact.html": None, "privacy.html":
 PARENTS = {"ai-tools.html": [P_LAB], "contact.html": [], "privacy.html": [], "terms.html": []}
 for _p in ["8d-report", "ai-prompt-pack", "checklist-quiet-quitting", "dash-downtime", "dash-manpower", "dash-production",
            "decision-matrix", "demo-daily-report", "demo-root-cause", "demo-shift-handover", "difficult-conversation",
-           "downtime-troubleshooter", "escalation-report", "fishbone-5why", "manpower-gap-calculator", "oee-loss-calculator",
+           "downtime-troubleshooter", "escalation-report", "fishbone-5why", "manpower-gap-calculator", "material-loss-calculator", "oee-loss-calculator", "report-audit",
            "production-kpi-dashboard", "repeated-mistake-worksheet", "shift-handover", "skills-matrix",
            "supervisor-daily-planner", "training-matrix", "weekly-action-tracker"]:
     SECTION[_p + ".html"] = "resources.html"; PARENTS[_p + ".html"] = [P_RES]

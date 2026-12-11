@@ -524,6 +524,25 @@ window.LAOYU_DATA.status = {
       version: "1.0", updated: "2026-11-01", title: title, problem: problem, desc: desc,
       setup: ["2 min", "2 分钟"], software: browser, formats: ["web", "copy"] };
   }
+  /* Tools built from LAOYU's TikTok videos: plain calculators, no AI */
+  D.resources.push(
+    {
+      id: "report-audit", url: "report-audit.html", type: "solver", ai: false, gated: false, noShot: true,
+      cats: ["time"], level: "beginner", version: "1.0", updated: "2026-12-11",
+      title: ["Report Audit", "报告审查"],
+      problem: ["The team spends hours on reports that nobody reads.", "团队花很多时间做没人看的报告。"],
+      desc: ["List your reports and see which to stop, simplify, automate or keep, with the hours each one costs.", "列出你的报告，看清哪些该停止、简化、自动化或保留，以及各自花费的工时。"],
+      setup: ["5 min", "5 分钟"], software: browser, formats: ["web", "copy"]
+    },
+    {
+      id: "material-loss-calculator", url: "material-loss-calculator.html", type: "calculator", ai: false, gated: false, noShot: true,
+      cats: ["perf"], level: "beginner", version: "1.0", updated: "2026-12-11",
+      title: ["Material Loss Calculator", "物料损耗计算器"],
+      problem: ["You use more material than the BOM says, and nobody knows what it costs.", "实际用料比 BOM 多，却没人知道损失多少钱。"],
+      desc: ["Compare BOM and actual use to see the yearly cost of the loss, where it goes and what a target would save.", "比较 BOM 与实际用量，看清每年的损失金额、去向，以及达到目标能省多少。"],
+      setup: ["3 min", "3 分钟"], software: browser, formats: ["web", "copy"]
+    }
+  );
   D.resources.push(
     tool("tool-downtime-analysis", ["ops", "perf", "ai"], ["Downtime Analysis Assistant", "停机分析助手"],
       ["Stops are logged, but nobody sees which cause costs the most time.", "停机有记录，却没人看得出哪个原因损失的时间最多。"],
@@ -543,12 +562,12 @@ window.LAOYU_DATA.status = {
   );
 
   var CAT3 = {
-    production: ["demo-daily-report", "oee-loss-calculator", "downtime-troubleshooter", "tool-downtime-analysis", "supervisor-daily-planner", "shift-handover", "demo-shift-handover"],
+    production: ["demo-daily-report", "oee-loss-calculator", "material-loss-calculator", "downtime-troubleshooter", "tool-downtime-analysis", "supervisor-daily-planner", "shift-handover", "demo-shift-handover"],
     quality: ["8d-report", "tool-capa-planner", "fishbone-5why", "repeated-mistake-worksheet", "demo-root-cause"],
     manpower: ["manpower-gap-calculator", "skills-matrix", "training-matrix", "difficult-conversation", "checklist-quiet-quitting", "escalation-report"],
     analytics: ["production-kpi-dashboard"],
     excel: ["tool-excel-formula"],
-    productivity: ["weekly-action-tracker", "tool-meeting-minutes", "tool-email-writer", "decision-matrix"],
+    productivity: ["report-audit", "weekly-action-tracker", "tool-meeting-minutes", "tool-email-writer", "decision-matrix"],
     prompts: ["ai-prompt-pack"],
     automation: []
   };
@@ -570,9 +589,9 @@ window.LAOYU_DATA.status = {
   D.prices = { free: ["Free", "免费"], paid: ["Paid", "付费"] };
   D.signups = { none: ["No sign-up", "无需注册"], required: ["Sign-up required", "需要注册"] };
   var IND = {
-    mfg: ["demo-daily-report", "demo-root-cause", "demo-shift-handover", "supervisor-daily-planner", "shift-handover", "production-kpi-dashboard", "manpower-gap-calculator",
+    mfg: ["report-audit", "material-loss-calculator", "demo-daily-report", "demo-root-cause", "demo-shift-handover", "supervisor-daily-planner", "shift-handover", "production-kpi-dashboard", "manpower-gap-calculator",
       "downtime-troubleshooter", "oee-loss-calculator", "fishbone-5why", "8d-report", "skills-matrix", "training-matrix", "repeated-mistake-worksheet", "tool-downtime-analysis", "tool-capa-planner"],
-    any: ["demo-root-cause", "ai-prompt-pack", "weekly-action-tracker", "repeated-mistake-worksheet", "checklist-quiet-quitting", "fishbone-5why", "skills-matrix", "training-matrix",
+    any: ["report-audit", "demo-root-cause", "ai-prompt-pack", "weekly-action-tracker", "repeated-mistake-worksheet", "checklist-quiet-quitting", "fishbone-5why", "skills-matrix", "training-matrix",
       "difficult-conversation", "escalation-report", "decision-matrix", "tool-meeting-minutes", "tool-excel-formula", "tool-email-writer"]
   };
   D.resources.forEach(function (r) {

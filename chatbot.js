@@ -116,8 +116,8 @@
       v: ["overthinking", "control", "change", "success", "skills"] },
 
     { id: "resources", kw: ["resource", "resources", "template", "templates", "download", "checklist", "checklists", "prompt library", "free", "tools", "planner", "handover", "tracker", "excel", "oee", "calculator", "worksheet"], zh: ["资源", "模板", "下载", "清单", "免费", "提示词库", "计划表", "交接", "追踪", "仪表板", "计算器", "工作表"],
-      a: { en: "LAOYU has 43 free resources (25 tools and 18 automation workflows), including the <b>AI Prompt Pack for Operations Managers</b>, <b>Shift Handover Template</b>, <b>OEE Loss Calculator</b>, <b>Production KPI Dashboard</b> (Excel), <b>Fishbone + 5-Why Builder</b>, <b>8D Report Builder</b>, <b>Difficult Conversation Planner</b> and <b>Quiet Quitting Early-Warning Checklist</b>. Every tool opens straight away, with no sign-up.",
-           zh: "老鱼有 43 份免费资源（25 个工具和 18 个自动化流程），包括<b>运营经理 AI 提示词包</b>、<b>交接班模板</b>、<b>OEE 损失计算器</b>、Excel <b>生产 KPI 仪表板</b>、<b>鱼骨图 + 5 个为什么</b>、<b>8D 报告生成器</b>、<b>困难对话准备表</b>和<b>员工躺平预警清单</b>。每个工具都能直接打开，无需注册。" },
+      a: { en: "LAOYU has 49 free resources (27 tools and 22 automation workflows), including the <b>AI Prompt Pack for Operations Managers</b>, <b>Shift Handover Template</b>, <b>OEE Loss Calculator</b>, <b>Production KPI Dashboard</b> (Excel), <b>Fishbone + 5-Why Builder</b>, <b>8D Report Builder</b>, <b>Difficult Conversation Planner</b> and <b>Quiet Quitting Early-Warning Checklist</b>. Every tool opens straight away, with no sign-up.",
+           zh: "老鱼有 49 份免费资源（27 个工具和 22 个自动化流程），包括<b>运营经理 AI 提示词包</b>、<b>交接班模板</b>、<b>OEE 损失计算器</b>、Excel <b>生产 KPI 仪表板</b>、<b>鱼骨图 + 5 个为什么</b>、<b>8D 报告生成器</b>、<b>困难对话准备表</b>和<b>员工躺平预警清单</b>。每个工具都能直接打开，无需注册。" },
       links: [{ en: "All free resources →", zh: "全部免费资源 →", url: "resources.html" }, { en: "KPI Dashboard →", zh: "KPI 仪表板 →", url: "production-kpi-dashboard.html" }, { en: "Manpower calculator →", zh: "人力计算器 →", url: "manpower-gap-calculator.html" }] },
 
 
