@@ -137,6 +137,12 @@
     w.__hay = norm(parts.filter(Boolean).map(function (p) { return p.join(" "); }).join(" "));
     return w.__hay;
   }
+  /* tidy spacing and typos only when the words as typed find nothing (core.js) */
+  var fixedFor = null, fixedQ = "";
+  function query() {
+    if (fixedFor !== S.q) { fixedFor = S.q; var P = window.LAOYU_SPELL; fixedQ = norm(P ? P.query(S.q, D.workflows.map(hay)) : S.q); }
+    return fixedQ;
+  }
   function matches(w) {
     if (S.finder) {
       var f = FINDER.filter(function (x) { return x.id === S.finder; })[0];
@@ -149,7 +155,7 @@
     if (S.tool && w.tools.indexOf(S.tool) < 0) return false;
     if (S.q) {
       var h = hay(w);
-      return norm(S.q).split(" ").every(function (word) { return h.indexOf(word) > -1; });
+      return query().split(" ").every(function (word) { return h.indexOf(word) > -1; });
     }
     return true;
   }

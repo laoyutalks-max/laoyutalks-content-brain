@@ -49,7 +49,7 @@
     if (!$("drOut")) return;
     function sample() {
       set("drLine", L("Line 3 – Assembly", "3 号线 – 装配")); set("drDate", new Date().toISOString().slice(0, 10)); set("drShift", L("Day", "白班"));
-      set("drTarget", "1200"); set("drActual", "1046"); set("drScrap", "31");
+      set("drHours", "8"); set("drTarget", "1200"); set("drActual", "1046"); set("drScrap", "31");
       set("drHcPlan", "14"); set("drHcAct", "12");
       set("drD1m", "45"); set("drD1r", L("Conveyor motor trip", "输送带电机跳闸"));
       set("drD2m", "20"); set("drD2r", L("Waiting for material", "等待物料"));
@@ -63,6 +63,15 @@
       var downs = [1, 2, 3].map(function (i) { return { m: n("drD" + i + "m"), r: v("drD" + i + "r") }; }).filter(function (d) { return d.m > 0 || d.r; });
       var dTot = downs.reduce(function (a, d) { return a + (d.m > 0 ? d.m : 0); }, 0);
       var top = downs.slice().sort(function (a, b) { return (b.m || 0) - (a.m || 0); })[0];
+      var hrs = n("drHours"), bad = [];
+      if (["drHours", "drTarget", "drActual", "drScrap", "drHcPlan", "drHcAct", "drD1m", "drD2m", "drD3m"].some(function (id) { return n(id) < 0; })) bad.push(L("Numbers can't be negative.", "数值不能为负数。"));
+      if (hrs > 24) bad.push(L("Shift hours can't be more than 24.", "班次时长不能超过 24 小时。"));
+      if (hrs >= 0 && dTot > hrs * 60) bad.push(L("Downtime (" + dTot + " min) is longer than the shift.", "停机时间（" + dTot + " 分钟）超过了班次时长。"));
+      if (ac >= 0 && sc > ac) bad.push(L("Scrap can't be more than actual output.", "报废数量不能超过实际产量。"));
+      if (bad.length) {
+        out.innerHTML = "<h3>" + L("Check these numbers", "请检查这些数字") + "</h3>" + ul(bad, "miss") + "<p>" + L("Correct them and generate the report again.", "修正后请重新生成报告。") + "</p>";
+        return;
+      }
       var ach = tg > 0 && ac >= 0 ? ac / tg : NaN, gap = tg - ac;
       var scr = ac > 0 && sc >= 0 ? sc / ac : NaN;
       var miss = [], act = [];
@@ -209,7 +218,7 @@
     function run() {
       var out = $("hoOut"); out.dataset.ran = "1";
       var raw = v("hoNotes");
-      var parts = raw.split(/\n|(?<=[.!?。！？；;])\s+|•/).map(function (s) { return s.replace(/^[-–*\d.)\s]+/, "").trim(); }).filter(function (s) { return s.length > 2; });
+      var parts = raw.split(/\n|(?<=[.!?。！？；;])\s+|•/).map(function (s) { return s.replace(/^(?:\s+|\*|[-–—](?!\d)|\d{1,2}(?:[.)](?!\d)|、))+/, "").trim(); }).filter(function (s) { return s.length > 2; });
       var cats = {}; HO.forEach(function (h) { cats[h[0]] = []; }); cats.other = [];
       var actions = [];
       parts.forEach(function (s) {

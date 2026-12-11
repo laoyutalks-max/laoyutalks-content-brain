@@ -93,7 +93,8 @@
     };
     var rows = load(KEY, null) || sample();
     function num(v) { v = parseFloat(v); return isFinite(v) && v > 0 ? v : 0; }
-    function gap(r) { return num(r.s) - num(r.a) - num(r.r); }
+    function here(r) { return Math.max(0, num(r.s) - num(r.a)); }   /* people present: never below 0 */
+    function gap(r) { return here(r) - num(r.r); }
     function name(r, i) { return r.n || L("Area " + (i + 1), "区域 " + (i + 1)); }
 
     function render() {
@@ -107,10 +108,16 @@
       calc();
     }
     function calc() {
-      var H = num(hrs.value) || 8;
-      var req = 0, pres = 0;
+      var hv = parseFloat(hrs.value), hOk = hv > 0 && hv <= 24, H = hOk ? hv : 8;
+      var req = 0, pres = 0, warn = [];
+      if (hrs.value !== "" && !hOk) warn.push(L("Shift length must be between 0 and 24 hours. Using 8.", "班次时长必须在 0 到 24 小时之间，暂按 8 小时计算。"));
       rows.forEach(function (r, i) {
-        req += num(r.r); pres += num(r.s) - num(r.a);
+        var nm = esc(name(r, i));
+        if ([r.r, r.s, r.a].some(function (v) { return parseFloat(v) < 0; })) warn.push(L(nm + ": numbers can't be negative. Counted as 0.", nm + "：数字不能为负数，按 0 计算。"));
+        if (num(r.a) > num(r.s)) warn.push(L(nm + ": more people absent than scheduled. Counted as nobody present.", nm + "：缺勤人数多于排班人数，按无人到岗计算。"));
+      });
+      rows.forEach(function (r, i) {
+        req += num(r.r); pres += here(r);
         var cell = tb.querySelector('tr[data-i="' + i + '"] .gapCell');
         if (cell) { var g = gap(r); cell.textContent = g > 0 ? "+" + g : g; cell.className = "gapCell " + (g < 0 ? "neg" : g > 0 ? "pos" : ""); }
       });
@@ -153,7 +160,7 @@
       } else {
         left = '<div class="mpAlert ok"><b>' + L("Every area is covered.", "每个区域都已覆盖。") + "</b></div>";
       }
-      document.getElementById("mpLeft").innerHTML = left;
+      document.getElementById("mpLeft").innerHTML = warn.map(function (w) { return '<p class="oeWarn" role="alert">⚠ ' + w + "</p>"; }).join("") + left;
     }
     function k(v, label, cls) { return '<div class="atChip ' + (cls || "") + '"><b>' + v + "</b><span>" + label + "</span></div>"; }
 
@@ -192,9 +199,11 @@
     function calc() {
       var ws = [1, 2, 3, 4].map(function (i) { return v("vk" + i); }).filter(function (x) { return x !== null; });
       var total = ws.reduce(function (a, b) { return a + b; }, 0), base = v("vBase"), target = v("vTarget");
-      out.textContent = total;
+      var neg = ws.concat(base, target).some(function (x) { return x !== null && x < 0; });
+      out.textContent = neg ? "–" : total;
       var band = document.getElementById("vBand"), b;
-      if (!ws.length) b = ["", L("Enter weekly counts", "填写每周次数"), L("Record how many times it happened each week after the fix.", "记录改善后每周发生的次数。")];
+      if (neg) b = ["bad", L("Check the numbers", "请检查数字"), L("Counts can't be negative.", "次数不能为负数。")];
+      else if (!ws.length) b = ["", L("Enter weekly counts", "填写每周次数"), L("Record how many times it happened each week after the fix.", "记录改善后每周发生的次数。")];
       else if (target !== null && total <= target && ws.length === 4) b = ["ok", L("Target met", "达到目标"), L("Standardise the control: update the SOP and share it with other lines.", "把措施标准化：更新 SOP，并推广到其他产线。")];
       else if (base !== null && total < base) b = ["warn", L("Improving", "正在改善"), L("Not at target yet. Check the control is used every time, on every shift.", "还没达到目标。检查每个班次是否每次都执行了措施。")];
       else if (base !== null) b = ["bad", L("No improvement", "没有改善"), L("Go back to Part 2. The root cause or the control is not the right one.", "回到第 2 部分。根本原因或控制措施选得不对。")];

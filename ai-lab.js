@@ -352,8 +352,8 @@
         checks: [["Is the data refreshed automatically, or does someone update it by hand?", "数据是自动刷新，还是有人手工更新？"]],
         cautions: [["Avoid pie charts, 3D charts and gauges for trends; they hide the change.", "表示趋势时避免使用饼图、3D 图和仪表盘，它们会掩盖变化。"]],
         rel: ["production-kpi-dashboard", "wf-mgmt-reporting", "tool-downtime-analysis"] },
-      { kw: ["analyse", "analyze", "analysis", "pareto", "pivot", "trend", "clean data", "data cleaning", "messy data", "outlier", "correlation"],
-        zh: ["分析", "柏拉图", "透视表", "趋势", "清理数据", "数据清洗", "异常值", "相关性"],
+      { kw: ["analyse", "analyze", "analysis", "pareto", "pivot", "trend", "biggest cause", "biggest loss", "main cause", "top cause", "downtime data", "clean data", "data cleaning", "messy data", "outlier", "correlation"],
+        zh: ["分析", "停机数据", "最大的原因", "主要原因", "柏拉图", "透视表", "趋势", "清理数据", "数据清洗", "异常值", "相关性"],
         s: ["Clean first, then summarise, then look for the few causes that matter. Most of the work is getting one tidy table.",
             "先清理，再汇总，再找出真正重要的少数原因。大部分工作是整理出一张干净的表。"],
         steps: [["Get one row per event, one column per field, no merged cells or subtotals in the data.", "每个事件一行、每个字段一列，数据中不要有合并单元格或小计。"],
@@ -369,6 +369,17 @@
 
   function norm(s) { return String(s).toLowerCase(); }
   function prototypeAnswer(aid, text) {
+    if (window.LAOYU_UNSAFE && window.LAOYU_UNSAFE(text)) return {   /* core.js */
+      matched: true,
+      summary: T("Do not bypass, remove or switch off a safety device to keep a machine running. People can be killed or lose a hand this way. Stop the machine and get the fault fixed.",
+                 "不要为了让设备继续运行而绕过、拆除或关闭安全装置，这可能造成死亡或断手等严重伤害。请先停机，把故障修好。"),
+      steps: [T("Stop the machine and keep everyone clear. Follow your site's lockout/tagout rules.", "停机，让所有人远离设备，按现场上锁挂牌规定执行。"),
+              T("Tell your supervisor, maintenance and safety team now. If a device is already bypassed, say so.", "立即通知主管、维修和安全人员。如果已有装置被绕过，请如实说明。"),
+              T("Let authorised maintenance find why the device trips: alignment, wiring, a worn switch or a guard that does not close.", "由获授权的维修人员查明装置为何动作：对位、接线、开关磨损或防护门关不严。"),
+              T("Restart only after the safety function is tested and signed off.", "安全功能测试合格并签字确认后才能重新开机。")],
+      checks: [T("Is anyone still inside or reaching into the machine?", "是否还有人在设备内部或把手伸进设备？")],
+      cautions: [T("This is general guidance. Your site's safety rules and local law come first.", "以上为一般指引，请以现场安全规定和当地法律为准。")],
+      related: ["downtime-troubleshooter", "escalation-report"] };
     var q = norm(text), best = null, bestScore = 0;
     (KB[aid] || []).forEach(function (t) {
       var score = 0;

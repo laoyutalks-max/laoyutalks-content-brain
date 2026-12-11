@@ -70,7 +70,13 @@
   }
 
   function recommend(text) {
-    var q = norm(text).replace(/\s+/g, " ").trim();
+    var S = window.LAOYU_SPELL, q = norm(text).replace(/\s+/g, " ").trim();
+    if (S) {
+      q = S.alias(q);
+      /* nothing recognised as typed: try again with likely spelling mistakes corrected */
+      if (!INTENTS.some(function (it) { return it.w.some(function (w) { return has(q, norm(w)); }); }))
+        q = S.fix(q, INTENTS.reduce(function (a, it) { return a.concat(it.w); }, []));
+    }
     var out = { intents: [], items: [], assistant: null, guide: null, source: "local" };
     if (!q) return out;
     var scores = {}, why = {}, via = {}, best = null, bestScore = 0;

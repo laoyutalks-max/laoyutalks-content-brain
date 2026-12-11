@@ -2,16 +2,15 @@
    LAOYU ASSISTANT — rule-based chatbot (EN / 中文)
    Answers only about LAOYU content. Every question and answer
    (and any contact a visitor chooses to leave) is sent to the
-   Google Sheet recorder set in LOG_URL below.
+   Google Sheet recorder set in core.js.
 
    To connect recording: paste your Apps Script web app URL
-   into LOG_URL. Leave it empty and the bot still works, it
+   into core.js. Leave it empty and the bot still works, it
    just doesn't record anything.
    ========================================================= */
 
 (function () {
 
-  var LOG_URL = "https://script.google.com/macros/s/AKfycbyjk02ceJcMxwfuGGsnkwafQwP0tEkjoy7OWDhbnd3D_WUiu32qRJobGCNj2Tco__s6zg/exec";
 
   var PROFILE = "https://www.tiktok.com/@laoyu.talks";
   var V = PROFILE + "/video/";
@@ -179,6 +178,8 @@
     /* Scope replies (fixed wording). The bot only answers from the approved website knowledge base in this file. */
     fallback:  { en: "I’m here to help with questions about this website, its features, and how to use its services. What would you like to know?",
                  zh: "我只能回答与本网站、网站功能以及如何使用网站服务有关的问题。你想了解什么？" },
+    unsafe:    { en: "Please don't bypass, remove or switch off a safety device. People can be killed or badly hurt. Stop the machine, follow your site's lockout rules, and tell your supervisor, maintenance and safety team now.",
+                 zh: "请不要绕过、拆除或关闭安全装置，这可能造成死亡或严重伤害。请先停机，按现场上锁挂牌规定执行，并立即通知主管、维修和安全人员。" },
     unverified: { en: "I don’t have verified information about that yet. Please check our support page or contact our team.",
                  zh: "关于这个问题，我暂时没有经过核实的信息。请查看支持页面或联系我们的团队。" },
     watch:     { en: "▶ Watch", zh: "▶ 观看" },
@@ -190,7 +191,7 @@
     typoAsk:   { en: "Did you mean {s}? Type it again to confirm, or type the one you meant.", zh: "你是不是要输入 {s}？请再输入一次确认，或输入正确的邮箱。" },
     askMsg:    { en: "What would you like to talk to LAOYU about?", zh: "想和老鱼聊些什么？" },
     leadDone:  { en: "Thank you! Your details have been sent to LAOYU, who will reply to {email}.", zh: "谢谢！你的信息已发送给老鱼，他会回复到 {email}。" },
-    leadOffline: { en: "Sorry, your details couldn't be sent right now (connection problem). They're saved in this browser and will be sent automatically the next time you open a page here. You can also email LAOYU directly at " + EMAIL + ".", zh: "抱歉，暂时无法发送你的信息（网络问题）。信息已保存在这个浏览器中，下次打开本网站任一页面时会自动发送。也可以直接发邮件至 " + EMAIL + "。" },
+    leadOffline: { en: "Sorry, we couldn't confirm your details were sent. They're saved in this browser and will be sent automatically the next time you open a page here. You can also email LAOYU directly at " + EMAIL + ".", zh: "抱歉，无法确认你的信息是否已发送。信息已保存在这个浏览器中，下次打开本网站任一页面时会自动发送。也可以直接发邮件至 " + EMAIL + "。" },
     sending:   { en: "Sending…", zh: "正在发送…" },
     cancelled: { en: "No problem, cancelled. Anything else about LAOYU's content?", zh: "好的，已取消。还想了解老鱼的哪些内容？" }
   };
@@ -237,8 +238,7 @@
   /* Text starting with = + - @ would run as a formula in Google Sheets; a leading ' keeps it plain text. */
   function cell(v) { return typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? "'" + v : v; }
 
-  /* Returns a Promise of true (request reached the recorder) or false (offline / blocked / timed out).
-     With no-cors the reply can't be read, but a network failure still rejects. */
+  /* Returns a Promise of true (the recorder confirmed it) or false (see LAOYU_SEND in core.js). */
   function record(data) {
     data.session = sessionId();
     data.page = pageName();
@@ -258,22 +258,16 @@
   function flushLeads() {
     var q;
     try { q = JSON.parse(localStorage.getItem(QKEY) || "[]"); if (!q.length) return; localStorage.removeItem(QKEY); } catch (e) { return; }
-    q.forEach(function (d) { post(d).then(function (ok) { if (!ok) queueLead(d); }); });
+    q.forEach(function (d) {
+      var tries = (d.tries || 0) + 1; /* three tries at most, so an unconfirmed lead isn't repeated for ever */
+      post(d).then(function (ok) { if (!ok && tries < 3) { d.tries = tries; queueLead(d); } });
+    });
   }
 
   function post(data) {
-    if (!LOG_URL || !window.fetch) return Promise.resolve(false);
-    var req;
-    try {
-      req = fetch(LOG_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(data)
-      }).then(function () { return true; }, function () { return false; });
-    } catch (e) { return Promise.resolve(false); }
-    var timeout = new Promise(function (res) { setTimeout(function () { res(false); }, 8000); });
-    return Promise.race([req, timeout]);
+    var copy = {};
+    Object.keys(data).forEach(function (k) { if (k !== "tries") copy[k] = data[k]; });
+    return window.LAOYU_SEND(copy).then(function (r) { return r === "ok"; });
   }
 
   /* ---------------- Matching ---------------- */
@@ -328,8 +322,12 @@
       r: [R("tool", "Manpower Gap Calculator", "人力缺口计算器", "manpower-gap-calculator.html"), R("res", "Team Skills Matrix", "团队技能矩阵", "skills-matrix.html"), R("res", "Supervisor Daily Planner", "主管每日计划表", "supervisor-daily-planner.html"), R("tool", "Email Writing Assistant", "邮件写作助手", "tool-email-writer.html")] },
     { id: "f_downtime", label: { en: "Analyse downtime", zh: "分析停机" }, kw: ["downtime", "breakdown", "stoppage", "stop", "stops", "stopping", "stopped", "jam", "machine down", "machine is down", "down time", "line down", "line is down", "pareto", "loss", "losses"], zh: ["停机", "故障", "卡料", "停线", "柏拉图", "损失"],
       r: [R("tool", "Downtime Analysis Assistant", "停机分析助手", "tool-downtime-analysis.html"), R("res", "Downtime Troubleshooter", "停机排查工具", "downtime-troubleshooter.html"), R("tool", "OEE Loss Calculator", "OEE 损失计算器", "oee-loss-calculator.html"), R("res", "Escalation Report Builder", "升级报告生成器", "escalation-report.html")] },
-    { id: "f_5why", label: { en: "5 Why analysis", zh: "5 个为什么分析" }, kw: ["5 why", "5why", "five why", "root cause", "why", "fishbone", "capa", "8d", "defect", "complaint", "mistake", "ncr"], zh: ["5 个为什么", "5个为什么", "五个为什么", "根本原因", "鱼骨", "纠正", "缺陷", "投诉", "错误", "不合格"],
+    { id: "f_5why", label: { en: "5 Why analysis", zh: "5 个为什么分析" }, kw: ["5 why", "5why", "five why", "root cause", "why", "fishbone", "capa", "defect", "complaint", "mistake", "ncr"], zh: ["5 个为什么", "5个为什么", "五个为什么", "根本原因", "鱼骨", "纠正", "缺陷", "投诉", "错误", "不合格"],
       r: [R("demo", "AI Root Cause Assistant", "AI 根本原因助手", "demo-root-cause.html"), R("res", "Fishbone + 5-Why Builder", "鱼骨图 + 5 个为什么", "fishbone-5why.html"), R("tool", "CAPA Action Planner", "CAPA 措施计划", "tool-capa-planner.html"), R("res", "8D Report Builder", "8D 报告生成器", "8d-report.html")] },
+    { id: "f_8d", label: { en: "8D report", zh: "8D 报告" }, kw: ["8d", "8d report", "customer complaint"], zh: ["客户投诉"],
+      r: [R("res", "8D Report Builder", "8D 报告生成器", "8d-report.html"), R("tool", "CAPA Action Planner", "CAPA 措施计划", "tool-capa-planner.html"), R("res", "Fishbone + 5-Why Builder", "鱼骨图 + 5 个为什么", "fishbone-5why.html")] },
+    { id: "f_training", label: { en: "Training & skills", zh: "培训与技能" }, kw: ["training", "training matrix", "skills", "skills matrix", "competency", "cross train", "cross-train", "qualified"], zh: ["培训", "技能", "多能工", "矩阵"],
+      r: [R("res", "Training Matrix", "培训矩阵", "training-matrix.html"), R("res", "Team Skills Matrix", "团队技能矩阵", "skills-matrix.html"), R("tool", "Manpower Gap Calculator", "人力缺口计算器", "manpower-gap-calculator.html")] },
     { id: "f_project", label: { en: "Project tracker", zh: "项目追踪" }, kw: ["project", "tracker", "tracking", "action", "actions", "overdue", "task", "tasks", "follow up", "meeting"], zh: ["项目", "追踪", "行动", "逾期", "任务", "跟进", "会议"],
       r: [R("res", "Weekly Action Tracker", "每周行动追踪表", "weekly-action-tracker.html"), R("tool", "Meeting Minutes Generator", "会议纪要生成器", "tool-meeting-minutes.html"), R("tool", "Email Writing Assistant", "邮件写作助手", "tool-email-writer.html")] },
     { id: "f_excel", label: { en: "Excel formula", zh: "Excel 公式" }, kw: ["excel", "formula", "formulas", "spreadsheet", "sheets", "vlookup", "xlookup", "countif", "sumif"], zh: ["公式", "表格", "函数"],
@@ -353,6 +351,12 @@
     var words = text.trim().split(" "), best = null, bestScore = 0;
     FINDER.forEach(function (f) { var sc = score(f, text, words); if (sc > bestScore) { best = f; bestScore = sc; } });
     return { f: best, s: bestScore };
+  }
+  /* As typed first; if nothing fits, again with common misspellings corrected (core.js) */
+  function findToolsTyped(text) {
+    var S = window.LAOYU_SPELL, a = findTools(S ? S.alias(text) : text);
+    if (!S || a.s >= 1.5 || match(text)) return a;
+    return findTools(S.fix(text, FINDER.reduce(function (l, f) { return l.concat(f.kw); }, [])));
   }
   function recsHTML(f) {
     return L({ en: "Here's where I'd start for <b>" + esc(f.label.en.toLowerCase()) + "</b>:", zh: "关于<b>" + esc(f.label.zh) + "</b>，建议从这里开始：" }) +
@@ -556,6 +560,12 @@
 
     if (lead) { continueLead(text); return; }
 
+    if (!topicId && window.LAOYU_UNSAFE && window.LAOYU_UNSAFE(text)) {
+      record({ type: "chat", question: text.slice(0, 500), topic: "safety", answered: true });
+      botSay(ui("unsafe"), ["f_downtime", "leave_contact"]);
+      return;
+    }
+
     var sc = topicId ? "" : scope(text);
     if (sc) {
       record({ type: "chat", question: text.slice(0, 500), topic: sc === "inject" ? "blocked_injection" : sc === "out" ? "out_of_scope" : "unverified", answered: false });
@@ -566,7 +576,7 @@
 
     if (topicId === "leave_contact") { startLead(); return; }
 
-    var fz = topicId ? { f: finderById(topicId), s: topicId.indexOf("f_") === 0 ? 99 : 0 } : findTools(text);
+    var fz = topicId ? { f: finderById(topicId), s: topicId.indexOf("f_") === 0 ? 99 : 0 } : findToolsTyped(text);
     var entry = topicId ? byId(topicId) : match(text);
     var kbScore = entry && !topicId ? score(entry, " " + text.toLowerCase() + " ", text.toLowerCase().split(/\s+/)) : (entry ? 50 : 0);
     if (fz.f && fz.s >= 1.5 && fz.s >= kbScore) {
@@ -656,6 +666,11 @@
     // On phones, hide the button while the visitor types in a form (keyboard open)
     document.addEventListener("focusin", function (e) { if (e.target.matches && e.target.matches("input, textarea, select") && !root.contains(e.target)) document.documentElement.classList.add("lyTyping"); });
     document.addEventListener("focusout", function () { document.documentElement.classList.remove("lyTyping"); });
+    // Where the page has its own question form (ASK LAOYU), step aside while it is on screen so the Send button stays free
+    var own = document.getElementById("labForm");
+    if (own && "IntersectionObserver" in window) new IntersectionObserver(function (es) {
+      root.classList.toggle("lyAside", es[es.length - 1].isIntersecting);
+    }).observe(own);
     root.querySelector(".lyClose").addEventListener("click", close);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && opened) close(); });
 

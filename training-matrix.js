@@ -193,7 +193,7 @@
       '<select id="tmTeam" aria-label="' + esc(P("Team", "班组")) + '"><option value="">' + esc(P("All teams", "全部班组")) + "</option>" + ts.map(function (t) { return '<option value="' + esc(t) + '"' + (t === ui.team ? " selected" : "") + ">" + esc(nmP(t)) + "</option>"; }).join("") + "</select>" +
       '<button type="button" class="tmToggle" id="tmGapsOnly" aria-pressed="' + ui.gapsOnly + '">' + T("Gaps only", "只看缺口") + "</button>" +
       '<button type="button" class="tmToggle" id="tmByTeam" aria-pressed="' + ui.byTeam + '">' + T("Group by team", "按班组分组") + "</button>" +
-      '<button type="button" class="btn" id="tmXlOpen">' + T("Download Excel", "下载 Excel") + "</button></div>";
+      '<button type="button" class="btn" id="tmXlOpen">' + T("Excel (needs approval)", "Excel（需审批）") + "</button></div>";
     var list = filtered(), pages = Math.max(1, Math.ceil(list.length / PER));
     if (ui.page >= pages) ui.page = pages - 1;
     var view = list.slice(ui.page * PER, ui.page * PER + PER);
@@ -357,7 +357,7 @@
   function myRequest(email) { try { var r = JSON.parse(localStorage.getItem(RKEY) || "null"); return r && r.email === email ? r : null; } catch (e) { return null; } }
   function openExcel() {
     var p = profile();
-    if (!p) { dlg('<h3 id="tmDlgT">' + T("Download Excel", "下载 Excel") + '</h3><p class="tmNote">' + T("Excel downloads are for subscribers. Subscribe with the form at the end of this page first.", "Excel 下载仅限订阅用户。请先在本页末尾的表单订阅。") + ' <a href="#signup">' + T("Go to the form", "前往表单") + "</a>" + "</p>"); return; }
+    if (!p) { dlg('<h3 id="tmDlgT">' + T("Download Excel", "下载 Excel") + '</h3><p class="tmNote">' + T("The matrix is free to use here. An Excel copy needs two steps: subscribe with the form at the end of this page, then request approval.", "矩阵可直接免费使用。下载 Excel 需两步：先用本页末尾的表单订阅，再申请审批。") + ' <a href="#signup">' + T("Go to the form", "前往表单") + "</a>" + "</p>"); return; }
     dlg('<h3 id="tmDlgT">' + T("Download Excel", "下载 Excel") + '</h3><p class="tmNote" id="tmXlState">' + T("Checking your approval…", "正在检查审批状态…") + "</p>");
     approved(p.email).then(function (ok) { xlState(p, ok ? "ok" : myRequest(p.email) ? "wait" : "ask"); }, function () { xlState(p, "err"); });
   }
@@ -367,14 +367,18 @@
     if (s === "ok") h = T("Approved for", "已批准：") + " " + em + T(".", "。") + '</p><div class="actions"><button type="button" class="btn pri" id="tmXlGo">' + T("Download Excel", "下载 Excel") + "</button></div><p class=\"tmNote\">" + T("The file includes every active operator in this browser's matrix.", "文件包含本浏览器矩阵中所有在职操作员。");
     else if (s === "wait") h = T("Request sent on", "申请已于") + " " + esc(r.on) + " " + T("with", "提交，邮箱") + " " + em + T(". ", "。") + T("LAOYU will review it. You can download once it's approved.", "老鱼审核通过后即可下载。") + '</p><div class="actions"><button type="button" class="btn" id="tmXlCheck">' + T("Check again", "重新检查") + "</button></div><p>";
     else if (s === "ask") h = T("Excel downloads need approval from LAOYU. Send a request with", "下载 Excel 需要老鱼审批。用以下邮箱提交申请：") + " " + em + T(".", "。") + '</p><div class="actions"><button type="button" class="btn pri" id="tmXlAsk">' + T("Request download", "申请下载") + "</button></div><p class=\"tmNote\">" + T("Your name and email are sent to LAOYU with the request. Your matrix data is not.", "申请只发送你的姓名和邮箱，不发送矩阵数据。");
+    else if (s === "unsent") h = T("We couldn't confirm your request was sent. Please try again, or email laoyutalks@gmail.com.", "无法确认申请是否已发送。请再试一次，或发邮件至 laoyutalks@gmail.com。") + '</p><div class="actions"><button type="button" class="btn pri" id="tmXlAsk">' + T("Try again", "重试") + "</button></div><p>";
     else h = T("Couldn't check your approval. Check your connection and try again.", "无法检查审批状态，请检查网络后重试。") + '</p><div class="actions"><button type="button" class="btn" id="tmXlCheck">' + T("Try again", "重试") + "</button></div><p>";
     box.innerHTML = h;
   }
   function sendRequest() {
     var p = profile(), G = window.LAOYU_GATE; if (!p) return;
-    if (G && G.send) G.send({ type: "lead", name: p.name, email: p.email, message: "Excel download request: Training Matrix · Approve with: python src/tm_approve.py " + p.email, page: "training-matrix.html", lang: zh() ? "zh" : "en", session: "tmx-" + Date.now().toString(36), hp: "" });
-    try { localStorage.setItem(RKEY, JSON.stringify({ email: p.email, on: today() })); } catch (e) {}
-    xlState(p, "wait");
+    var btn = $("tmXlAsk"); if (btn) btn.disabled = true;
+    (G && G.send ? G.send({ type: "lead", name: p.name, email: p.email, message: "Excel download request: Training Matrix · Approve with: python src/tm_approve.py " + p.email, page: "training-matrix.html", lang: zh() ? "zh" : "en", session: "tmx-" + Date.now().toString(36), hp: "" }) : Promise.resolve(false)).then(function (ok) {
+      if (!ok) { xlState(p, "unsent"); return; }
+      try { localStorage.setItem(RKEY, JSON.stringify({ email: p.email, on: today() })); } catch (e) {}
+      xlState(p, "wait");
+    });
   }
 
   /* Minimal .xlsx writer: two sheets, text cells, stored (uncompressed) zip. */
@@ -530,8 +534,8 @@
         var n = "Operator " + (maxNum(S.ops, /^Operator (\d+)$/) + 1);
         S.ops.push({ id: nid("o"), n: n, dept: d, team: "Team " + tm, active: true }); save(); renderAll();
         $("tmOpD").value = d; $("tmOpT").value = tm;
-        var m = /\d+$/.exec(n)[0], dn = byId(S.depts, d).n, dnum = /\d+$/.exec(dn);
-        return msg("tmOpMsg", true, n + " added to " + dn + ".", "已新增操作员 " + m + "，加入" + (dnum ? "部门 " + dnum[0] : dn) + "。");
+        var m = /\d+$/.exec(n)[0], dn = byId(S.depts, d).n, dnum = /^Department (\d+)$/.exec(dn);
+        return msg("tmOpMsg", true, n + " added to " + esc(dn) + ".", "已新增操作员 " + m + "，加入" + (dnum ? "部门 " + dnum[1] : esc(dn)) + "。");
       }
       if (f.id === "tmAddP") {
         var g = byId(S.groups, $("tmPG").value), v = intIn("tmPV", 1, 60);

@@ -11,7 +11,6 @@
   "use strict";
   var D = window.LAOYU_DATA;
   if (!D) return;
-  var LOG_URL = "https://script.google.com/macros/s/AKfycbyjk02ceJcMxwfuGGsnkwafQwP0tEkjoy7OWDhbnd3D_WUiu32qRJobGCNj2Tco__s6zg/exec";
   function zh() { return document.documentElement.getAttribute("data-lang") === "zh"; }
   function biPick(en, cn) { var I = window.LAOYU_I18N; return I && I.pick ? I.pick(en, cn) : (zh() ? cn : en); } /* EN+中: both, see i18n.js */
   function L(a) { return a ? biPick(a[0], a[1]) : ""; }
@@ -125,7 +124,7 @@
         if (!c.querySelector(".ppTag")) { var t = document.createElement("span"); t.className = "ppTag"; c.querySelector(".promptHead").appendChild(t); }
         c.querySelector(".ppTag").textContent = L(CATS[MAP[c.id]] || CATS.all);
       });
-      var nEl = document.getElementById("ppN"); if (nEl) nEl.textContent = T(shown + " of " + cards.length + " prompts shown.", "显示 " + shown + " / " + cards.length + " 个提示词。");
+      var nEl = document.getElementById("ppN"); if (nEl) nEl.textContent = !shown ? T("No prompt matches. Try another word or category.", "没有匹配的提示词。请换个关键词或类别。") : T(shown + " of " + cards.length + " prompts shown.", "显示 " + shown + " / " + cards.length + " 个提示词。");
     }
     bar.addEventListener("input", function (e) { if (e.target.id === "ppQ") { st.q = e.target.value; filter(); } });
     bar.addEventListener("click", function (e) { var b = e.target.closest("[data-ppc]"); if (!b) return; st.c = b.dataset.ppc; draw(); });
@@ -158,8 +157,8 @@
     var out = document.getElementById("mhOut"); if (!out) return;
     var units = g("mhUnits"), std = g("mhStd"), ppl = g("mhPeople"), hrs = g("mhHours"), eff = g("mhEff") / 100, abs = g("mhAbs") || 0, ot = g("mhOt") || 0;
     document.getElementById("mhAbsO").textContent = abs; document.getElementById("mhOtO").textContent = ot;
-    if (![units, std, ppl, hrs, eff].every(function (x) { return isFinite(x) && x >= 0; }) || !(eff > 0) || !(hrs > 0)) {
-      out.innerHTML = '<p class="resNote">' + T("Enter units, standard minutes, people, hours and efficiency (all above zero) to see the result.", "请填写产量、标准工时、人数、工时和效率（都需大于 0）以查看结果。") + "</p>";
+    if (![units, std, ppl, hrs, eff].every(function (x) { return isFinite(x) && x >= 0; }) || !(eff > 0) || eff > 1 || !(hrs > 0) || hrs > 24) {
+      out.innerHTML = '<p class="resNote">' + T("Enter units, standard minutes, people, hours (up to 24) and efficiency (1 to 100%) to see the result.", "请填写产量、标准工时、人数、工时（最多 24）和效率（1 到 100%）以查看结果。") + "</p>";
       return;
     }
     var need = units * std / 60, avail = (Math.max(0, ppl - abs) * hrs + ot) * eff, util = avail > 0 ? need / avail : 0, gapH = need - avail, gapP = gapH > 0 && hrs > 0 ? Math.ceil(gapH / (hrs * eff)) : 0;
@@ -238,14 +237,20 @@
       var s = e.target.closest("[data-fb-send]");
       if (s) {
         var more2 = document.querySelector(".fbMore"), txt = (document.getElementById("fbTxt") || {}).value || "";
-        try {
-          fetch(LOG_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ type: "feedback", session: "fb-" + Date.now().toString(36), page: page + ".html", lang: zh() ? "zh" : "en",
-              question: "[FEEDBACK " + (more2.dataset.v === "up" ? "+1" : "-1") + "] " + R.id + (txt ? ": " + txt.slice(0, 400) : ""), topic: "feedback", answered: true, hp: "" }) }).catch(function () {});
-        } catch (err) {}
+        s.disabled = true;
+        window.LAOYU_SEND({ type: "feedback", session: "fb-" + Date.now().toString(36), page: page + ".html", lang: zh() ? "zh" : "en",
+              question: "[FEEDBACK " + (more2.dataset.v === "up" ? "+1" : "-1") + "] " + R.id + (txt ? ": " + txt.slice(0, 400) : ""), topic: "feedback", answered: true, hp: "" }).then(function (r) {
+        if (r !== "ok") {
+          s.disabled = false;
+          var er = more2.querySelector(".gateErr");
+          if (!er) { er = document.createElement("p"); er.className = "gateErr"; er.setAttribute("role", "alert"); more2.appendChild(er); }
+          er.textContent = T("We couldn't confirm your feedback was sent. Please try again.", "无法确认反馈是否已发送，请再试一次。");
+          return;
+        }
         try { localStorage.setItem("laoyuFeedback:" + R.id, more2.dataset.v); } catch (err) {}
         s.closest("section").querySelector("h2").insertAdjacentHTML("afterend", '<p class="fbThanks">' + T("Thanks for your feedback!", "谢谢你的反馈！") + "</p>");
         s.closest(".fbMore").remove(); var fbx = document.querySelector("[data-fb]"); if (fbx) fbx.remove();
+        });
       }
     });
   });

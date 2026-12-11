@@ -81,6 +81,11 @@
         '<div class="atChip"><b>' + st.skills.length + "</b><span>" + L("Skills / stations", "技能 / 工位") + "</span></div>" +
         '<div class="atChip ' + (spof.length ? "bad" : "ok") + '"><b>' + spof.length + "</b><span>" + L("Single points of failure", "单点风险") + "</span></div>" +
         '<div class="atChip ' + (risks.length - spof.length ? "bad" : "ok") + '"><b>' + (risks.length - spof.length) + "</b><span>" + L("Below target", "低于目标") + "</span></div>";
+      if (!st.people.length || !st.skills.length) {
+        $("smRisk").innerHTML = '<li class="warn">' + L("Add at least one person and one skill to see the risks.", "请至少添加一名人员和一项技能以查看风险。") + "</li>";
+        $("smPlan").innerHTML = '<tr><td colspan="4">' + L("Nothing to plan yet.", "暂时没有可规划的内容。") + "</td></tr>";
+        return;
+      }
       $("smRisk").innerHTML = risks.length ? risks.map(function (r) {
         return '<li class="' + (r.q <= 1 ? "bad" : "warn") + '"><b>' + esc(r.s) + "</b> — " +
           (r.q === 0 ? L("nobody is qualified. Any order needing this skill is at risk today.", "没有任何人合格。今天任何需要这项技能的订单都有风险。")
@@ -109,10 +114,10 @@
     $("smAddP").addEventListener("click", function () { st.people.push({ n: L("Person ", "员工 ") + (st.people.length + 1), l: st.skills.map(function () { return 0; }) }); persist(); render(); });
     $("smAddS").addEventListener("click", function () { st.skills.push(L("Skill ", "技能 ") + (st.skills.length + 1)); st.people.forEach(function (p) { p.l.push(0); }); persist(); render(); });
     $("smTarget").value = st.target;
-    $("smTarget").addEventListener("change", function () { st.target = Math.max(1, Math.min(9, parseInt($("smTarget").value, 10) || 3)); persist(); render(); });
+    $("smTarget").addEventListener("change", function () { st.target = Math.max(1, Math.min(9, (function (n) { return isFinite(n) ? n : 3; })(parseInt($("smTarget").value, 10)))); $("smTarget").value = st.target; persist(); render(); });
     $("smCsv").addEventListener("click", function () {
       var rows = [[L("Person", "人员")].concat(st.skills)].concat(st.people.map(function (p) { return [p.n].concat(st.skills.map(function (s, i) { return p.l[i] || 0; })); }));
-      var csv = "﻿" + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(","); }).join("\n");
+      var csv = "﻿" + rows.map(function (r) { return r.map(function (c) { c = String(c); if (/^[=+\-@\t\r]/.test(c)) c = "'" + c; return '"' + c.replace(/"/g, '""') + '"'; }).join(","); }).join("\n");
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "skills-matrix.csv"; document.body.appendChild(a); a.click(); a.remove();
     });
     on("laoyu:lang", render);
@@ -143,7 +148,8 @@
     }
     function check() {
       var text = [val("cvSit"), val("cvBeh"), val("cvImp")].join(" ").toLowerCase();
-      var hits = JUDGE.filter(function (w) { return text.indexOf(w) > -1; });
+      /* whole English words only, so "nevertheless" is not read as "never" */
+      var hits = JUDGE.filter(function (w) { return /^[a-z]/.test(w) ? new RegExp("\\b" + w + "(?:s|ly)?\\b").test(text) : text.indexOf(w) > -1; });
       var box = $("cvCheck");
       if (!text.trim()) { box.className = "cvCheck"; box.textContent = ""; return; }
       box.className = "cvCheck " + (hits.length ? "warn" : "ok");
@@ -190,7 +196,8 @@
     function build() {
       var C = L(": ", "：");
       var cur = val("erCur") || "";
-      var hrs = num("erHrs"), rate = num("erRate"), scrap = num("erScrap"), unit = num("erUnit"), other = num("erOther");
+      var neg = false, pos = function (id) { var n = num(id); if (n < 0) { neg = true; return NaN; } return n; };
+      var hrs = pos("erHrs"), rate = pos("erRate"), scrap = pos("erScrap"), unit = pos("erUnit"), other = pos("erOther");
       var cost = (isFinite(hrs) && isFinite(rate) ? hrs * rate : 0) + (isFinite(scrap) && isFinite(unit) ? scrap * unit : 0) + (isFinite(other) ? other : 0);
       var sev = val("erSev") || "med";
       var sevT = { high: L("HIGH", "高"), med: L("MEDIUM", "中"), low: L("LOW", "低") }[sev];
@@ -199,7 +206,8 @@
       $("erCost").innerHTML =
         '<div class="atChip ' + (cost ? "bad" : "") + '"><b>' + (cost ? esc(m(cost)) : "–") + "</b><span>" + L("Cost impact so far", "目前的成本影响") + "</span></div>" +
         '<div class="atChip ' + (val("erQty") ? "bad" : "") + '"><b>' + (esc(val("erQty")) || "–") + "</b><span>" + L("Units at risk for delivery", "交付风险数量") + "</span></div>" +
-        '<div class="atChip sev-' + sev + '"><b>' + sevT + "</b><span>" + L("Severity", "严重程度") + "</span></div>";
+        '<div class="atChip sev-' + sev + '"><b>' + sevT + "</b><span>" + L("Severity", "严重程度") + "</span></div>" +
+        (neg ? '<p class="warnTxt" style="grid-column:1/-1;margin:0">⚠ ' + L("Numbers can't be negative. Negative values are left out of the cost.", "数值不能为负数。负数未计入成本。") + "</p>" : "");
       var opts = [1, 2, 3].map(function (i) {
         var t = val("erOpt" + i); if (!t) return "";
         return "  " + String.fromCharCode(64 + i) + ") " + t + (val("erOptC" + i) ? " — " + L("cost", "成本") + C + val("erOptC" + i) : "") + (val("erOptE" + i) ? " — " + L("effect", "效果") + C + val("erOptE" + i) : "");
@@ -281,11 +289,12 @@
       var all = r.slice().sort(function (a, b) { return b.tot - a.tot; });
       var best = all[0] ? all[0].tot : 1;
       $("dmBars").innerHTML = all.map(function (x) {
-        var isWin = ok[0] && x.oi === ok[0].oi;
+        var isWin = st.opts.length > 1 && st.crit.length && ok[0] && x.oi === ok[0].oi;
         return '<div class="dmBar' + (isWin ? " win" : "") + (x.ko ? " ko" : "") + '"><span>' + esc(x.o) + (x.ko ? " <em>" + L("knocked out", "已淘汰") + "</em>" : "") + '</span><i><b style="width:' + (x.tot / best * 100) + '%"></b></i><b>' + x.tot + "</b></div>";
       }).join("");
       var msg;
-      if (!ok.length) msg = ["bad", L("Every option fails a must-have. Rethink the options or the must-haves.", "所有方案都没通过必须项。请重新考虑方案或必须项。")];
+      if (st.opts.length < 2 || !st.crit.length) msg = ["warn", L("Add at least two options and one criterion to compare.", "请至少添加两个方案和一个评估标准再比较。")];
+      else if (!ok.length) msg = ["bad", L("Every option fails a must-have. Rethink the options or the must-haves.", "所有方案都没通过必须项。请重新考虑方案或必须项。")];
       else if (ok.length > 1 && (ok[0].tot - ok[1].tot) / ok[0].tot < 0.05) msg = ["warn", L("Too close to call: " + ok[0].o + " and " + ok[1].o + " are within 5%. Get more data on the criteria with the highest weight.", "难分高下：" + ok[0].o + " 和 " + ok[1].o + " 相差不到 5%。请在权重最高的标准上收集更多数据。")];
       else {
         // sensitivity: does the winner change if any single weight moves by ±1?

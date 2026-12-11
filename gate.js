@@ -12,7 +12,6 @@
 
 (function () {
 
-  var LOG_URL = "https://script.google.com/macros/s/AKfycbyjk02ceJcMxwfuGGsnkwafQwP0tEkjoy7OWDhbnd3D_WUiu32qRJobGCNj2Tco__s6zg/exec";
   var KEY = "laoyuResources";
 
   function zh() { return document.documentElement.getAttribute("data-lang") === "zh"; }
@@ -33,6 +32,8 @@
     disposable: ["Temporary or test email addresses can't be used. Please use your work or personal email.", "不能使用临时或测试邮箱。请使用你的工作或个人邮箱。"],
     noMail: ["This email domain can't receive mail. Please check the spelling.", "这个邮箱域名无法收信，请检查拼写。"],
     checking: ["Checking…", "正在检查…"],
+    sending: ["Sending…", "正在发送…"],
+    notSent: ["We couldn't confirm your sign-up. Please try again, or email laoyutalks@gmail.com.", "无法确认订阅是否成功。请再试一次，或发邮件至 laoyutalks@gmail.com。"],
     badName: ["Please enter your name.", "请输入你的名字。"],
     done: ["Thanks, {name}! You are on the list.", "谢谢你，{name}！订阅成功。"],
     back: ["You are subscribed, {name}", "你已订阅，{name}"],
@@ -57,9 +58,7 @@
     return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
   }
 
-  /* Sends a sign-up to the recorder. If the visitor is offline (or the request is blocked),
-     the sign-up is kept in this browser and sent again on the next page view, so the
-     visitor still gets the resource and the lead is not lost. */
+  /* Sends a sign-up to the recorder (see LAOYU_SEND in core.js). */
   var QKEY = "laoyuPendingLeads";
   function queue() { try { return JSON.parse(localStorage.getItem(QKEY) || "[]"); } catch (e) { return []; } }
   function saveQueue(q) { try { if (q.length) localStorage.setItem(QKEY, JSON.stringify(q.slice(-10))); else localStorage.removeItem(QKEY); } catch (e) {} }
@@ -67,22 +66,19 @@
   function cell(v) { return typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? "'" + v : v; }
   function post(data) {
     Object.keys(data).forEach(function (k) { data[k] = cell(data[k]); });
-    try {
-      return fetch(LOG_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(data)
-      }).then(function () { return true; }, function () { return false; });
-    } catch (e) { return Promise.resolve(false); }
+    return window.LAOYU_SEND(data).then(function (r) { return r === "ok"; });
   }
-  function send(data) {
-    post(data).then(function (ok) { if (!ok) { var q = queue(); q.push(data); saveQueue(q); } });
-  }
+  /* Promise of true only when the recorder confirmed it; the caller tells the visitor otherwise. */
+  function send(data) { return post(data); }
+  /* Sign-ups left waiting by the chat (chatbot.js): try again, three times at most so a
+     sign-up that was saved but not confirmed is not repeated for ever. */
   function flushQueue() {
     var q = queue(); if (!q.length) return;
     saveQueue([]);
-    q.forEach(function (d) { send(d); });
+    q.forEach(function (d) {
+      var tries = (d.tries || 0) + 1; delete d.tries;
+      post(d).then(function (ok) { if (ok || tries >= 3) return; d.tries = tries; var w = queue(); w.push(d); saveQueue(w); });
+    });
   }
 
   /* 5.0: the tool is always open. Shows every .gated part and marks the page unlocked
@@ -110,8 +106,7 @@
   }
 
   function subscribe(gate, res, p) {
-    if (window.LAOYU_TRACK) window.LAOYU_TRACK("signup", { from: "tool" });
-    send({
+    return send({
       type: "lead",
       name: p.name,
       email: p.email,
@@ -120,13 +115,18 @@
       lang: zh() ? "zh" : "en",
       session: "res-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       hp: ""
-    });
+    }).then(function (ok) {
+    if (!ok) return false;
+    if (window.LAOYU_TRACK) window.LAOYU_TRACK("signup", { from: "tool" });
+    keepProfile(p);
     remember(res, p.name);
     full = false;
     render(gate);
     var note = document.querySelector(".gateDone");
     if (note) { note.dataset.name = p.name; note.textContent = t("done").split("{name}").join(p.name); note.hidden = false; }
     var h = gate.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus(); }
+    return true;
+    });
   }
 
   function render(gate) {
@@ -182,8 +182,8 @@
       (EC ? EC.check(email) : Promise.resolve({ ok: true })).then(function (r) {
         if (!r.ok) return fail(t(r.reason === "format" ? "badEmail" : r.reason === "disposable" ? "disposable" : "noMail"));
         var p = { name: name, email: email, role: f.role.value, updates: true };
-        keepProfile(p);
-        subscribe(gate, res, p);
+        btn.textContent = t("sending");
+        subscribe(gate, res, p).then(function (ok) { if (!ok) { fail(t("notSent")); btn.focus(); } });
       });
     });
   }

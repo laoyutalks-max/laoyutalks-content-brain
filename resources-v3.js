@@ -96,7 +96,16 @@
       use: (USE[r.id] || []).join(" ").toLowerCase()
     };
   });
-  function words(q) { return q.toLowerCase().split(/[\s,，、]+/).filter(Boolean); }
+  /* tidy spacing and typos only when the words as typed find nothing (core.js) */
+  var fixedFor = null, fixedQ = "";
+  function typed(q) {
+    if (fixedFor !== q) {
+      fixedFor = q; var P = window.LAOYU_SPELL;
+      fixedQ = P ? P.query(q, D.resources.map(function (r) { var h = HAY[r.id]; return h.title + " " + h.prob + " " + h.body + " " + h.use; })) : q;
+    }
+    return fixedQ;
+  }
+  function words(q) { return typed(q).toLowerCase().split(/[\s,，、]+/).filter(Boolean); }
   /* score: title 6, problem 4, description and contents 2, use case 1 per word; 0 = a word is missing */
   function score(r, q) {
     var h = HAY[r.id], s = 0, ok = true;

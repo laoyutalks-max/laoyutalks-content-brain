@@ -218,6 +218,7 @@ a.card .go { margin-top: auto; padding-top: 4px; font-size: 14px; font-weight: 6
 .lyHp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .lySend { width: 44px; border: 0; border-radius: var(--r-ctl); background: var(--green); color: var(--on-green); cursor: pointer; }
 .lyNotice { padding: 0 12px 10px; font-size: 12px; color: var(--muted); }
+.lyChat.lyAside:not(.open) { visibility: hidden; }
 @media (max-width: 720px) { html.lyTyping .lyChat:not(.open) { display: none; } }
 
 @media print { .nav, .footer, .lyChat { display: none !important; } }
