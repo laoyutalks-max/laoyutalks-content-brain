@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=optional">
-  <link rel="stylesheet" href="sidebar.css?v=20261114u"><link rel="stylesheet" href="shell3.css?v=20261209f"><link rel="stylesheet" href="v3.css?v=20261204a"><link rel="stylesheet" href="v4.css?v=20261205h51"><link rel="stylesheet" href="eco.css?v=20261209e">
-<script>try{if(localStorage.getItem("laoyuTheme")!=="dark")document.documentElement.setAttribute("data-theme","light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script></head>
+  <link rel="stylesheet" href="sidebar.css?v=20261211a"><link rel="stylesheet" href="tokens.css?v=20261211a"><link rel="stylesheet" href="shell3.css?v=20261211a"><link rel="stylesheet" href="v3.css?v=20261211a"><link rel="stylesheet" href="v4.css?v=20261211a"><link rel="stylesheet" href="eco.css?v=20261211a">
+<script>try{if(localStorage.getItem("laoyuTheme")!=="dark")document.documentElement.setAttribute("data-theme","light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script><link rel="stylesheet" href="ui.css?v=20261211a"><link rel="stylesheet" href="review3d.css?v=20261122r2"></head>
 <body>
 <a class="skipLink" href="#main">Skip to content</a>
 
@@ -36,7 +36,7 @@
       <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Automation Lab</span></nav>
       <div class="eyebrow">Automation Lab</div>
       <h1>Eliminate repetitive work. Build smarter workflows.</h1>
-      <p class="lede">Practical automation for manufacturing and office teams, built with tools most teams already have: Google Sheets, Forms, Apps Script, AppSheet, Make.com and AI.</p>
+      <p class="lede">Practical automation for manufacturing and office teams, built with tools most teams already have: Google Sheets, Excel, Apps Script, AppSheet, Power Automate, Make.com and AI.</p>
       <div class="actions">
         <a class="btn pri" href="#advisor">Find My Automation Opportunity</a>
         <a class="btn" href="#library">Explore Automation Library</a>
@@ -196,6 +196,28 @@
         </ol>
         <p><a class="lk" href="#wf-make-alerts"><span class="en">See the Make.com workflow →</span><span class="zh">查看 Make.com 工作流程 →</span></a></p>
       </details>
+      <details id="guide-excel"><summary><span class="en">Excel automation</span><span class="zh">Excel 自动化</span></summary>
+        <p><span class="en">Three options: Power Query for combining data, Office Scripts for Microsoft 365, and VBA for desktop Excel.</span><span class="zh">三种方式：用 Power Query 合并数据，用 Office Scripts（Microsoft 365），用 VBA（桌面版 Excel）。</span></p>
+        <ol>
+          <li><span class="en">Try formulas and Power Query first. They cover most reports and need no code permissions.</span><span class="zh">先试公式和 Power Query。大多数报告够用，也不需要代码权限。</span></li>
+          <li><span class="en">Put raw data in a table (Ctrl+T) so new rows are included automatically.</span><span class="zh">把原始数据做成表格（Ctrl+T），新增的行会自动包含在内。</span></li>
+          <li><span class="en">On Microsoft 365, choose Office Scripts; on desktop Excel only, choose VBA.</span><span class="zh">使用 Microsoft 365 选 Office Scripts；只有桌面版 Excel 选 VBA。</span></li>
+          <li><span class="en">Check that your company allows scripts or macros, and never run one you have not read.</span><span class="zh">确认公司允许使用脚本或宏，不要运行没有读过的代码。</span></li>
+          <li><span class="en">Keep a copy of the file from before the automation, until it has run correctly for a week.</span><span class="zh">保留自动化之前的文件副本，直到正确运行满一周。</span></li>
+        </ol>
+        <p><a class="lk" href="#cat-excel"><span class="en">See the Excel workflows →</span><span class="zh">查看 Excel 工作流程 →</span></a></p>
+      </details>
+      <details id="guide-power"><summary><span class="en">Power Automate</span><span class="zh">Power Automate</span></summary>
+        <p><span class="en">For teams on Microsoft 365: connect Forms, Excel, Teams and Outlook without code.</span><span class="zh">适合使用 Microsoft 365 的团队：无需代码连接 Forms、Excel、Teams 和 Outlook。</span></p>
+        <ol>
+          <li><span class="en">Ask IT which connectors your licence includes. Some need a paid plan.</span><span class="zh">向 IT 确认许可证包含哪些连接器，有些需要付费方案。</span></li>
+          <li><span class="en">Choose the trigger: a form response, a schedule or a new file.</span><span class="zh">选择触发条件：表单提交、定时或新文件。</span></li>
+          <li><span class="en">Add one action at a time and test after each.</span><span class="zh">每次只加一个动作，加完就测试。</span></li>
+          <li><span class="en">Store Excel files on OneDrive or SharePoint, with the data in a table.</span><span class="zh">Excel 文件存放在 OneDrive 或 SharePoint，数据放在表格中。</span></li>
+          <li><span class="en">Share the flow with a second owner, so it keeps running if you change jobs.</span><span class="zh">给流程添加第二位所有者，你调岗后它仍能运行。</span></li>
+        </ol>
+        <p><a class="lk" href="#wf-power-approval"><span class="en">See the approval workflow →</span><span class="zh">查看审批工作流程 →</span></a></p>
+      </details>
       <details id="guide-ai"><summary><span class="en">AI-powered automation</span><span class="zh">AI 驱动的自动化</span></summary>
         <p><span class="en">Use AI for the reading and writing steps (summaries, classification, drafts), and keep a person on the decision.</span><span class="zh">让 AI 负责阅读和写作步骤（摘要、分类、草稿），决策仍由人来做。</span></p>
         <ol>
@@ -310,16 +332,16 @@
   </div>
 </footer>
 
-<script src="i18n.js?v=20261209e"></script>
+<script src="i18n.js?v=20261211a"></script>
 <script src="v3.js?v=20261117bm"></script>
-<script src="resources-data.js?v=20261205r6b"></script>
-<script src="workflows-data.js?v=20261205r6b"></script>
-<script src="automation.js?v=20261204q9"></script>
-<script src="auto-builder.js?v=20261204a"></script>
+<script src="resources-data.js?v=20261211a"></script>
+<script src="workflows-data.js?v=20261211a"></script>
+<script src="automation.js?v=20261211a"></script>
+<script src="auto-builder.js?v=20261211a"></script>
 <script src="auto-roi.js?v=20261204a"></script>
-<script src="auto-advisor.js?v=20261204a"></script>
+<script src="auto-advisor.js?v=20261211a"></script>
 <script src="auto-cases.js?v=20261204q9"></script>
 <script src="eco.js?v=20261209e"></script><script src="chatbot.js?v=20261204v5b"></script>
 <script src="sidebar.js?v=20261204q9"></script>
-<script src="analytics.js?v=20261205r6b" defer></script><script src="me.js?v=20261204a" defer></script></body>
+<script src="analytics.js?v=20261205r6b" defer></script><script src="me.js?v=20261204a" defer></script><script src="review3d.js?v=20261122r1" defer></script></body>
 </html>

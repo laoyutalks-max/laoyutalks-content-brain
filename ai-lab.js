@@ -519,7 +519,7 @@
     var rel = (a.related || []).map(res).filter(Boolean).slice(0, 3);
     var src = m.source === "live" ? T("AI answer · check before acting", "AI 回答 · 行动前请核实") : T("Demo mode · built-in guidance, not live AI", "演示模式 · 内置指引，非实时 AI");
     return '<div class="labMsg bot"><div class="ansCard">' +
-      '<div class="ansTop"><span class="chip ' + (m.source === "live" ? "g" : "a") + '">' + esc(src) + '</span><button type="button" class="ansCopy" data-copy="' + i + '">' + T("Copy", "复制") + "</button></div>" +
+      '<div class="ansTop"><span class="chip ' + (m.source === "live" ? "g" : "a") + '">' + esc(src) + '</span><button type="button" class="ansCopy" data-copy="' + i + '">' + T("Copy", "复制") + "</button>" + (a.matched === false ? "" : '<button type="button" class="ansCopy" data-report="' + i + '">' + T("Save as report", "存为报告") + "</button>") + "</div>" +
       '<p class="ansSum">' + esc(a.summary) + "</p>" +
       list(a.matched === false ? T("Try asking", "可以这样问") : T("Steps", "步骤"), a.steps, "steps") +
       list(T("Check first", "先确认"), a.checks, "checks") +
@@ -561,6 +561,31 @@
   function renderAll() { renderMode(); renderPicker(); renderHistory(); renderHead(); renderLog(); renderSuggest(); renderForm(); }
 
   /* ---------- Sending ---------- */
+  /* 12/10: one answer -> an action report (HTML file) with blank owner / date / status columns.
+     Built in the browser; nothing is sent. Opens in any browser or in Word, and prints to PDF. */
+  function reportHTML(q, m, name) {
+    var one = function (x) { return window.LAOYU_I18N && LAOYU_I18N.one ? LAOYU_I18N.one(x) : x; };
+    var t = function (en, cn) { return zh() ? cn : en; }, a = m.answer;
+    var ul = function (title, items) { return items && items.length ? "<h2>" + esc(title) + "</h2><ul>" + items.map(function (x) { return "<li>" + esc(one(x)) + "</li>"; }).join("") + "</ul>" : ""; };
+    var src = m.source === "live" ? t("Written by an AI model. Check it before acting.", "由 AI 模型生成，行动前请核实。") : t("Demo mode: built-in guidance, not a live AI. Check it before acting.", "演示模式：内置指引，非实时 AI。行动前请核实。");
+    return '<!doctype html><html lang="' + t("en", "zh-CN") + '"><head><meta charset="utf-8"><title>' + esc(t("Improvement report", "改善报告")) + '</title><style>body{font:15px/1.6 Arial,"Microsoft YaHei",sans-serif;max-width:800px;margin:32px auto;padding:0 20px;color:#0f1c2b}h1{font-size:24px;margin:0}h2{font-size:17px;margin:24px 0 8px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #c3cfdc;padding:8px;text-align:left;vertical-align:top}th{background:#142b3d;color:#fff}.m{color:#516073;font-size:13px}@media print{body{margin:0}}</style></head><body><h1>' +
+      esc(t("Improvement report", "改善报告")) + '</h1><p class="m">' + esc("LAOYUTALKS · " + name + " · " + new Date().toLocaleDateString(zh() ? "zh-CN" : "en-GB")) + "<br>" + esc(src) + "</p><h2>" + esc(t("Problem", "问题")) + "</h2><p>" + esc(q) + "</p><h2>" + esc(t("Summary", "摘要")) + "</h2><p>" + esc(one(a.summary)) + "</p>" +
+      (a.steps && a.steps.length ? "<h2>" + esc(t("Action plan", "行动计划")) + "</h2><table><tr><th>#</th><th>" + [t("Action", "行动"), t("Owner", "负责人"), t("Due date", "截止日期"), t("Status", "状态")].map(esc).join("</th><th>") + "</th></tr>" +
+        a.steps.map(function (x, i) { return "<tr><td>" + (i + 1) + "</td><td>" + esc(one(x)) + "</td><td></td><td></td><td></td></tr>"; }).join("") + "</table>" : "") +
+      ul(t("Check first", "先确认"), a.checks) + ul(t("Cautions", "注意"), a.cautions) + "</body></html>";
+  }
+  function saveReport(i) {
+    var m = convo[current][i], q = "", j;
+    if (!m || !m.answer) return;
+    for (j = i - 1; j >= 0; j--) if (convo[current][j].role === "user") { q = convo[current][j].text; break; }
+    var nm = L(asst(current).name); if (window.LAOYU_I18N && LAOYU_I18N.one) nm = LAOYU_I18N.one(nm);
+    try {
+      var url = URL.createObjectURL(new Blob([reportHTML(q, m, nm)], { type: "text/html;charset=utf-8" }));
+      var el = document.createElement("a"); el.href = url; el.download = "laoyu-report-" + new Date().toISOString().slice(0, 10) + ".html";
+      document.body.appendChild(el); el.click(); el.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) { lastError = T("The report could not be saved. Use Copy instead.", "无法保存报告，请改用“复制”。"); renderForm(); }
+  }
   function asText(a) {
     var out = [a.summary];
     [["Steps", a.steps], ["Check first", a.checks], ["Cautions", a.cautions]].forEach(function (p) {
@@ -697,6 +722,7 @@
     $("labChat").addEventListener("click", function (e) {
       var t;
       if ((t = e.target.closest("[data-ask]"))) { ask(L(asst(current).ask[+t.dataset.ask])); return; }
+      if ((t = e.target.closest("[data-report]"))) { saveReport(+t.dataset.report); return; }
       if ((t = e.target.closest("[data-copy]"))) { var m = convo[current][+t.dataset.copy]; if (m) copy(t, asText(m.answer)); return; }
       if (e.target.closest("[data-retry]")) { retry(); return; }
       if (busy) return;

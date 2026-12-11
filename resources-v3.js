@@ -391,8 +391,8 @@
         var K = KINDS[k], list = groups[k];
         return '<article class="r3TplCol"><header><span class="r3Ico" aria-hidden="true"><svg viewBox="0 0 24 24">' + K.ico + "</svg></span><div><h3>" + esc(L(K.t)) + " <small>" + list.length + "</small></h3><p>" + esc(L(K.d)) + "</p></div></header>" +
           "<ul>" + list.slice(0, 6).map(function (r) {
-            var dl = r.id === "production-kpi-dashboard"
-              ? '<a class="r3Dl" href="files/' + (zh() ? "production-kpi-dashboard-zh.xlsx" : "production-kpi-dashboard.xlsx") + '" download>' + T("Download .xlsx", "下载 .xlsx") + "</a>" : "";
+            var dl = D.files && D.files[r.id]
+              ? '<a class="r3Dl" href="' + D.files[r.id][zh() ? 1 : 0] + '" download>' + T("Download .xlsx", "下载 .xlsx") + "</a>" : "";
             var fm = k === "download" ? r.formats.filter(function (f) { return f !== "web"; }).map(function (f) { return L(D.formats[f]); }).join(" · ") : L(r.setup);
             return '<li><a href="' + r.url + '"><b>' + esc(L(r.title)) + "</b><small>" + esc(fm) + "</small></a>" + dl + "</li>";
           }).join("") + "</ul>" +

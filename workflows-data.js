@@ -14,6 +14,9 @@
   /* Code shown in the library (copy or download as .gs). Apps Script, written for this
      page and kept short; read it before running and test on a copy of your sheet. */
   var CODE = {
+    "wf-excel-combine": { file: "combine-shift-files.pq", kind: "Power Query", text: "let\n    FolderPath = \"C:\\Reports\\Shift files\",\n    Source = Folder.Files(FolderPath),\n    // Excel files only; skip the temporary files Excel makes while a file is open\n    ExcelFiles = Table.SelectRows(Source, each Text.EndsWith(Text.Lower([Name]), \".xlsx\") and not Text.StartsWith([Name], \"~$\")),\n    ReadData = Table.AddColumn(ExcelFiles, \"Rows\", each Excel.Workbook([Content], true){[Item = \"Data\", Kind = \"Sheet\"]}[Data]),\n    Keep = Table.SelectColumns(ReadData, {\"Name\", \"Rows\"}),\n    Columns = {\"Date\", \"Shift\", \"Line\", \"Target\", \"Actual\", \"Scrap\", \"Downtime min\"},\n    Stacked = Table.ExpandTableColumn(Keep, \"Rows\", Columns),\n    Typed = Table.TransformColumnTypes(Stacked, {\n        {\"Date\", type date}, {\"Shift\", type text}, {\"Line\", type text},\n        {\"Target\", type number}, {\"Actual\", type number}, {\"Scrap\", type number}, {\"Downtime min\", type number}}),\n    Clean = Table.SelectRows(Typed, each [Date] <> null and [Line] <> null)\nin\n    Clean\n" },
+    "wf-excel-summary": { file: "daily-line-summary.ts", kind: "Office Scripts", text: "/* Daily line summary - Office Scripts (Excel for Microsoft 365).\n   Needs a table named ShiftData with these headers:\n   Date | Line | Target | Actual | Scrap | Downtime min\n   Rewrites only the sheet \"Auto summary\". */\nfunction main(workbook: ExcelScript.Workbook): string {\n  const table = workbook.getTable(\"ShiftData\");\n  if (!table) throw new Error(\"No table named ShiftData was found.\");\n  const rows = table.getRangeBetweenHeaderAndTotal().getValues();\n  const head = table.getHeaderRowRange().getValues()[0].map(h => String(h).trim());\n  const need = [\"Date\", \"Line\", \"Target\", \"Actual\", \"Scrap\", \"Downtime min\"];\n  const at = need.map(name => {\n    const i = head.indexOf(name);\n    if (i < 0) throw new Error(\"Column missing: \" + name);\n    return i;\n  });\n\n  // Excel stores dates as whole numbers; the part after the point is the time\n  let latest = 0;\n  rows.forEach(r => { latest = Math.max(latest, Math.floor(Number(r[at[0]]) || 0)); });\n  if (!latest) return \"No dated rows found.\";\n\n  const totals: { [line: string]: number[] } = {};\n  rows.forEach(r => {\n    const line = String(r[at[1]]).trim();\n    if (!line || Math.floor(Number(r[at[0]])) !== latest) return;\n    if (!totals[line]) totals[line] = [0, 0, 0, 0];\n    for (let k = 0; k < 4; k++) totals[line][k] += Number(r[at[k + 2]]) || 0;\n  });\n\n  const names = Object.keys(totals).sort();\n  if (!names.length) return \"The latest day has no line names.\";\n  let worst = names[0];\n  const out: (string | number)[][] = [[\"Line\", \"Target\", \"Actual\", \"Achievement\", \"Scrap\", \"Downtime min\"]];\n  names.forEach(n => {\n    const t = totals[n];\n    if (t[3] > totals[worst][3]) worst = n;\n    out.push([n, t[0], t[1], t[0] ? t[1] / t[0] : \"n/a\", t[2], t[3]]);\n  });\n\n  const sheet = workbook.getWorksheet(\"Auto summary\") || workbook.addWorksheet(\"Auto summary\");\n  sheet.getRange().clear();\n  sheet.getRangeByIndexes(0, 0, out.length, out[0].length).setValues(out);\n  sheet.getRangeByIndexes(0, 0, 1, out[0].length).getFormat().getFont().setBold(true);\n  sheet.getRangeByIndexes(1, 3, names.length, 1).setNumberFormat(\"0.0%\");\n  sheet.getRangeByIndexes(0, 0, out.length, out[0].length).getFormat().autofitColumns();\n  return \"Most downtime: \" + worst + \", \" + totals[worst][3] + \" min\";\n}\n" },
+    "wf-excel-pdf": { file: "export-shift-report.bas", kind: "VBA", text: "Option Explicit\n\n' Saves the sheet \"Report\" as a dated PDF next to this workbook.\nPublic Sub ExportShiftReport()\n    Dim ws As Worksheet, folder As String, pdfFile As String\n\n    On Error Resume Next\n    Set ws = ThisWorkbook.Worksheets(\"Report\")\n    On Error GoTo 0\n    If ws Is Nothing Then\n        MsgBox \"There is no sheet named Report in this workbook.\", vbExclamation\n        Exit Sub\n    End If\n\n    folder = ThisWorkbook.Path\n    If folder = \"\" Or LCase$(Left$(folder, 4)) = \"http\" Then\n        MsgBox \"Save this workbook in a folder on your PC first.\", vbExclamation\n        Exit Sub\n    End If\n\n    pdfFile = folder & Application.PathSeparator & \"Shift-report-\" & Format$(Now, \"yyyy-mm-dd-hhnn\") & \".pdf\"\n    On Error GoTo Failed\n    ws.ExportAsFixedFormat Type:=xlTypePDF, Filename:=pdfFile, OpenAfterPublish:=True\n    Exit Sub\n\nFailed:\n    MsgBox \"The PDF could not be saved: \" & Err.Description, vbExclamation\nEnd Sub\n" },
     "wf-production-report": { file: "daily-production-report.gs", text: [
       "/* Daily production report - Apps Script (bound to the Google Sheet).",
       "   Sheet 'Summary': row 1 = headers, then one row per line:",
@@ -138,7 +141,7 @@
   };
 
   /* Automation Lab 2.0 library facets */
-  D.autoCats = {"sheets": ["Google Sheets Automation", "Google Sheets 自动化"], "forms": ["Google Forms Automation", "Google Forms 自动化"], "script": ["Google Apps Script", "Google Apps Script 脚本"], "appsheet": ["AppSheet Automation", "AppSheet 自动化"], "ai": ["AI-Powered Automation", "AI 驱动的自动化"], "mfg": ["Manufacturing Automation", "制造自动化"], "productivity": ["Productivity Automation", "个人效率自动化"], "bpa": ["Business Process Automation", "业务流程自动化"], "make": ["Make.com Automation", "Make.com 自动化"]};
+  D.autoCats = {"excel": ["Excel Automation", "Excel 自动化"], "power": ["Power Automate", "Power Automate 自动化"], "sheets": ["Google Sheets Automation", "Google Sheets 自动化"], "forms": ["Google Forms Automation", "Google Forms 自动化"], "script": ["Google Apps Script", "Google Apps Script 脚本"], "appsheet": ["AppSheet Automation", "AppSheet 自动化"], "ai": ["AI-Powered Automation", "AI 驱动的自动化"], "mfg": ["Manufacturing Automation", "制造自动化"], "productivity": ["Productivity Automation", "个人效率自动化"], "bpa": ["Business Process Automation", "业务流程自动化"], "make": ["Make.com Automation", "Make.com 自动化"]};
   D.builds = {"nocode": ["No-code", "无代码"], "lowcode": ["Low-code", "低代码"], "code": ["Coding", "需编程"]};
   D.areas = {"mfg": ["Manufacturing", "制造"], "biz": ["Business", "业务"], "personal": ["Personal productivity", "个人效率"]};
 
@@ -146,7 +149,9 @@
     forms: ["Google Forms", "Google Forms"], sheets: ["Google Sheets", "Google Sheets"], script: ["Apps Script", "Apps Script"],
     gmail: ["Gmail or Outlook", "Gmail 或 Outlook"], chat: ["Google Chat or Teams", "Google Chat 或 Teams"], ai: ["AI chat tool", "AI 对话工具"],
     appsheet: ["AppSheet", "AppSheet"], docs: ["Google Docs", "Google Docs"], looker: ["Looker Studio", "Looker Studio"],
-    qr: ["QR code labels", "二维码标签"], make: ["Make.com", "Make.com"]
+    qr: ["QR code labels", "二维码标签"], make: ["Make.com", "Make.com"],
+    excel: ["Excel", "Excel"], officescript: ["Office Scripts", "Office Scripts"], vba: ["VBA macros", "VBA 宏"],
+    powerautomate: ["Power Automate", "Power Automate"], msforms: ["Microsoft Forms", "Microsoft Forms"]
   };
 
   D.workflows = [
@@ -475,6 +480,82 @@
       example: ["Maintenance request (sample data)\n\nIn: \"Conveyor 4 is making a grinding noise near the motor, louder since this morning. No one hurt.\"\n\nAI result: area = Packing · priority = today · summary = Possible bearing wear on the conveyor 4 motor; noise increasing.\nRouted to: daily maintenance list",
                 "维修申请（示例数据）\n\n输入：“4 号输送带电机附近有摩擦声，从早上开始越来越响。没有人受伤。”\n\nAI 结果：区域 = 包装 · 优先级 = 当天 · 摘要 = 4 号输送带电机可能轴承磨损，噪音在增大。\n转至：每日维修清单"],
       related: ["downtime-troubleshooter", "tool-downtime-analysis", "wf-request-approval"]
+    },
+    /* 12/10: Excel and Microsoft 365 track */
+    {
+      id: "wf-excel-combine", level: "beginner", tools: ["excel"],
+      cat: "excel", build: "lowcode", aud: ["mfg", "biz"], time: ["About 1 hour", "约 1 小时"],
+      flow: [["Shift files in one folder", "班次文件放同一文件夹"], ["Power Query", "Power Query"], ["Clean and stack rows", "清洗并合并数据行"], ["One table", "一张总表"], ["Refresh All", "全部刷新"]],
+      title: ["Combine shift files with Power Query", "用 Power Query 合并班次文件"],
+      problem: ["Every line saves its own Excel file, and someone spends the morning copying them into one sheet.", "每条产线各存一个 Excel 文件，每天早上都要有人把它们复制到一张表里。"],
+      solution: ["Power Query, built into Excel, reads every file in a folder and stacks the rows into one clean table. Next time, drop in the new file and press Refresh All.", "Excel 自带的 Power Query 读取文件夹里的所有文件，把数据行合并成一张干净的总表。下次只需放入新文件，点“全部刷新”。"],
+      steps: [
+        ["Give every shift file the same layout: a sheet called Data with the headers Date, Shift, Line, Target, Actual, Scrap, Downtime min in row 1.", "统一所有班次文件的格式：工作表命名为 Data，第 1 行标题依次为 Date、Shift、Line、Target、Actual、Scrap、Downtime min。"],
+        ["Save the files in one folder that holds nothing else. Keep your combined workbook in a different folder.", "把这些文件放进一个专用文件夹，不放其他文件。汇总工作簿放在另一个文件夹。"],
+        ["In a new workbook choose Data → Get Data → From Other Sources → Blank Query, then open the Advanced Editor.", "在新工作簿中选择“数据 → 获取数据 → 自其他源 → 空白查询”，然后打开“高级编辑器”。"],
+        ["Paste the query below, change the folder path at the top, and choose Close & Load.", "粘贴下面的查询，修改开头的文件夹路径，再选择“关闭并上载”。"],
+        ["Build a PivotTable on the result. From now on: add the new file, then Data → Refresh All.", "用结果做数据透视表。以后只需放入新文件，再点“数据 → 全部刷新”。"]
+      ],
+      benefits: [["No more copying and pasting between files.", "不再需要在文件之间复制粘贴。"], ["The same cleaning rules apply every time.", "每次都用同一套清洗规则。"], ["The original files are only read, never changed.", "只读取原始文件，不会改动它们。"]],
+      example: ["Combined table (sample data)\n\nName                Date        Shift  Line    Target  Actual  Scrap  Downtime min\nline1-mon-day.xlsx  2026-11-02  Day    Line 1  4800    4512    81     42\nline2-mon-day.xlsx  2026-11-02  Day    Line 2  3600    3655    33     10\nline3-mon-day.xlsx  2026-11-02  Day    Line 3  2400    1980    61     95", "合并后的总表（示例数据）\n\nName                Date        Shift  Line    Target  Actual  Scrap  Downtime min\nline1-mon-day.xlsx  2026-11-02  Day    Line 1  4800    4512    81     42\nline2-mon-day.xlsx  2026-11-02  Day    Line 2  3600    3655    33     10\nline3-mon-day.xlsx  2026-11-02  Day    Line 3  2400    1980    61     95"],
+      related: ["production-kpi-dashboard", "wf-excel-summary", "tool-excel-formula"],
+      code: CODE["wf-excel-combine"]
+    },
+    {
+      id: "wf-excel-summary", level: "intermediate", tools: ["excel", "officescript"],
+      cat: "excel", build: "code", aud: ["mfg"], time: ["Half a day", "约半天"],
+      flow: [["ShiftData table", "ShiftData 表"], ["Run the script", "运行脚本"], ["Latest day, by line", "最新一天，按产线"], ["Auto summary sheet", "Auto summary 工作表"], ["Summary text", "汇总文字"]],
+      title: ["Daily line summary with Office Scripts", "用 Office Scripts 生成每日产线汇总"],
+      problem: ["The daily summary is rebuilt by hand, so formulas get overwritten and the numbers differ from person to person.", "每日汇总靠手工重做，公式常被覆盖，不同的人算出不同的数字。"],
+      solution: ["An Office Script in Excel for Microsoft 365 totals the latest day by line and writes a fresh summary sheet. It also returns a short text that Power Automate can send.", "Microsoft 365 版 Excel 的 Office Scripts 按产线汇总最新一天的数据，写入一张新的汇总表，并返回一段可由 Power Automate 发送的文字。"],
+      steps: [
+        ["Check that Excel shows an Automate tab. It needs a Microsoft 365 work account, and some companies turn it off.", "确认 Excel 有“自动化”选项卡。需要 Microsoft 365 工作账户，有些公司会停用此功能。"],
+        ["Turn your data into a table (Ctrl+T), name it ShiftData, and use the headers Date, Line, Target, Actual, Scrap, Downtime min.", "把数据转换为表格（Ctrl+T），命名为 ShiftData，标题使用 Date、Line、Target、Actual、Scrap、Downtime min。"],
+        ["Choose Automate → New Script, replace everything with the script below and save it.", "选择“自动化 → 新建脚本”，用下面的脚本替换全部内容并保存。"],
+        ["Press Run. The script rewrites only a sheet called Auto summary; your data is not changed.", "点击“运行”。脚本只重写名为 Auto summary 的工作表，不改动你的数据。"],
+        ["Optional: in Power Automate, add a scheduled flow that runs the script and posts the returned text to Teams.", "可选：在 Power Automate 中新建计划流，运行脚本并把返回的文字发到 Teams。"]
+      ],
+      benefits: [["One click gives the same summary every day.", "一键生成，每天格式一致。"], ["A missing column gives a clear message, not a wrong number.", "缺少列时会给出明确提示，而不是错误的数字。"], ["The raw data stays untouched.", "原始数据保持不变。"]],
+      example: ["Auto summary (sample data)\n\nLine    Target  Actual  Achievement  Scrap  Downtime min\nLine 1  4800    4512    94.0%        81     42\nLine 2  3600    3655    101.5%       33     10\nLine 3  2400    1980    82.5%        61     95\n\nReturned text: Most downtime: Line 3, 95 min", "Auto summary（示例数据）\n\nLine    Target  Actual  Achievement  Scrap  Downtime min\nLine 1  4800    4512    94.0%        81     42\nLine 2  3600    3655    101.5%       33     10\nLine 3  2400    1980    82.5%        61     95\n\n返回文字：Most downtime: Line 3, 95 min"],
+      related: ["wf-excel-combine", "wf-power-approval", "oee-loss-calculator"],
+      code: CODE["wf-excel-summary"]
+    },
+    {
+      id: "wf-excel-pdf", level: "intermediate", tools: ["excel", "vba"],
+      cat: "excel", build: "code", aud: ["mfg", "biz"], time: ["About 1 hour", "约 1 小时"],
+      flow: [["Report sheet", "Report 工作表"], ["One button", "一个按钮"], ["VBA macro", "VBA 宏"], ["Dated PDF", "带日期的 PDF"], ["Ready to send", "可直接发送"]],
+      title: ["One-click PDF report with VBA", "用 VBA 一键生成 PDF 报告"],
+      problem: ["Saving a report as PDF takes several steps, and files end up with different names in different places.", "把报告存成 PDF 要好几步，文件名和存放位置也各不相同。"],
+      solution: ["A short macro saves the Report sheet as a PDF with the date and time in the name, next to the workbook. It suits teams on desktop Excel without Microsoft 365.", "一个简短的宏把 Report 工作表存成 PDF，文件名带日期和时间，放在工作簿旁边。适合使用桌面版 Excel、没有 Microsoft 365 的团队。"],
+      steps: [
+        ["Check that your company allows macros. Save a copy of the workbook on your PC as .xlsm and name the report sheet Report.", "确认公司允许使用宏。把工作簿副本以 .xlsm 格式存到电脑本地，并把报告工作表命名为 Report。"],
+        ["Press Alt+F11, choose Insert → Module and paste the macro below.", "按 Alt+F11，选择“插入 → 模块”，粘贴下面的宏。"],
+        ["Set the print area on the Report sheet so the PDF shows only what you want.", "在 Report 工作表设置打印区域，让 PDF 只显示需要的内容。"],
+        ["Insert a button (Developer → Insert) and assign ExportShiftReport to it.", "插入一个按钮（“开发工具 → 插入”），指定宏 ExportShiftReport。"],
+        ["Click it and check the PDF before you send it to anyone.", "点击按钮，发送前先检查 PDF。"]
+      ],
+      benefits: [["Every report has a consistent name and date.", "每份报告的名称和日期格式一致。"], ["Earlier PDFs are kept; the time in the name tells them apart.", "旧的 PDF 会保留，靠文件名中的时间区分。"], ["Works without any online account.", "无需任何在线账户。"]],
+      example: ["Files created (sample data)\n\nShift-report-2026-11-02-1905.pdf\nShift-report-2026-11-03-0702.pdf", "生成的文件（示例数据）\n\nShift-report-2026-11-02-1905.pdf\nShift-report-2026-11-03-0702.pdf"],
+      related: ["production-kpi-dashboard", "shift-handover", "wf-excel-summary"],
+      code: CODE["wf-excel-pdf"]
+    },
+    {
+      id: "wf-power-approval", level: "intermediate", tools: ["msforms", "powerautomate", "excel", "chat"],
+      cat: "power", build: "nocode", aud: ["biz", "mfg"], time: ["Half a day", "约半天"],
+      flow: [["Microsoft Form", "Microsoft 表单"], ["Power Automate", "Power Automate"], ["Approval request", "审批请求"], ["Approved?", "是否批准？"], ["Log + message", "记录并通知"]],
+      title: ["Approvals with Power Automate", "用 Power Automate 做审批"],
+      problem: ["In a Microsoft 365 company, overtime and purchase requests still travel by email, and nobody can see what is waiting.", "在使用 Microsoft 365 的公司里，加班和采购申请仍靠邮件流转，没人知道哪些还在等待。"],
+      solution: ["A Microsoft Form starts a flow that sends the approver an Approve or Reject request in Teams or Outlook, logs the answer in Excel and tells the requester. No code is needed.", "Microsoft 表单触发流程，在 Teams 或 Outlook 中向审批人发送“批准/拒绝”请求，把结果记入 Excel，并通知申请人。无需编写代码。"],
+      steps: [
+        ["Create a Microsoft Form: request type, details, amount, needed by. Allow only people in your organisation to answer.", "新建 Microsoft 表单：申请类型、详情、数量、需要日期。仅允许组织内人员填写。"],
+        ["Save an Excel file on OneDrive or SharePoint with a table: Date, Requester, Type, Details, Amount, Decision, Comments.", "在 OneDrive 或 SharePoint 上存一个 Excel 文件，内含表格：Date、Requester、Type、Details、Amount、Decision、Comments。"],
+        ["In Power Automate, create an automated cloud flow: When a new response is submitted → Get response details.", "在 Power Automate 新建自动化云端流：When a new response is submitted → Get response details。"],
+        ["Add Start and wait for an approval, assign it to the manager, and put the form answers in the details.", "添加 Start and wait for an approval，指派给经理，并把表单内容放入详情。"],
+        ["Add a row to the Excel table with the outcome, then email the requester. Test with one request that is approved and one that is rejected.", "把结果写入 Excel 表格的新行，再给申请人发邮件。用一条批准、一条拒绝的申请进行测试。"]
+      ],
+      benefits: [["Managers can answer from their phone.", "经理用手机就能审批。"], ["Every decision is logged with a date and a name.", "每个决定都有日期和姓名记录。"], ["Company data stays inside Microsoft 365.", "公司数据留在 Microsoft 365 内。"]],
+      example: ["Approval request (sample data)\n\nOvertime · Line 2\n4 operators × 3 h on Saturday to recover the backlog\nRequested by: Line 2 team leader\n[ Approve ]  [ Reject ]", "审批请求（示例数据）\n\n加班 · 2 号线\n周六 4 名操作员各加班 3 小时，追回欠产\n申请人：2 号线组长\n[ 批准 ]  [ 拒绝 ]"],
+      related: ["wf-request-approval", "escalation-report", "decision-matrix"]
     }
   ];
 
@@ -482,7 +563,7 @@
   var setup = { beginner: ["About 1 hour", "约 1 小时"], intermediate: ["Half a day", "约半天"], advanced: ["1 to 2 days", "1 到 2 天"] };
   D.types.workflow = ["Workflow", "工作流程"];
   /* LAOYUTALKS 4.0: sheet-based workflows file under Excel & Google Sheets, reporting under Data Analytics */
-  var CAT3W = { "wf-sheets": "excel", "wf-sheets-combine": "excel", "wf-due-alerts": "excel", "wf-mgmt-reporting": "analytics" };
+  var CAT3W = { "wf-excel-combine": "excel", "wf-excel-summary": "excel", "wf-excel-pdf": "excel", "wf-sheets": "excel", "wf-sheets-combine": "excel", "wf-due-alerts": "excel", "wf-mgmt-reporting": "analytics" };
   D.workflows.forEach(function (w) {
     var r = {
       id: w.id, url: "automation.html#" + w.id, type: "workflow", ai: w.tools.indexOf("ai") > -1, gated: false, noShot: true,

@@ -19,7 +19,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function $(id) { return document.getElementById(id); }
 
-  var TOOLS = ["forms", "sheets", "script", "appsheet", "looker", "gmail", "chat", "ai", "docs"];
+  var TOOLS = ["forms", "sheets", "script", "appsheet", "looker", "gmail", "chat", "ai", "docs", "excel", "powerautomate"];
 
   var FIELDS = [
     { k: "problem", long: true, max: 400, req: true, t: ["1. Business problem", "1. 业务问题"], ph: ["What goes wrong today, and who does it affect?", "现在哪里出问题？影响到谁？"], err: ["Describe the business problem.", "请描述业务问题。"] },

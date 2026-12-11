@@ -33,7 +33,7 @@
   transition: rotate .6s var(--hv-ease), translate .6s var(--hv-ease); }
 
 /* floating glass read-outs (sample numbers, decoration) */
-.hvHud { position: absolute; z-index: 2; display: grid; gap: 2px; min-width: 128px; padding: 10px 14px; border: 1px solid rgba(143, 188, 255, .28); border-radius: 12px;
+.hvHud { position: absolute; z-index: 2; display: grid; gap: 2px; min-width: 128px; padding: 10px 14px; border: 1px solid rgba(143, 188, 255, .28); border-radius: var(--r-card);
   background: linear-gradient(150deg, rgba(20, 43, 61, .82), rgba(8, 19, 31, .7)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .55), inset 0 1px rgba(255, 255, 255, .06); color: #e6eef7; font-size: 12px; line-height: 1.3;
   transform: translate3d(calc(var(--hvX, 0) * var(--z, 20px)), calc(var(--hvY, 0) * var(--z, 20px)), 0); transition: transform .6s var(--hv-ease); }
@@ -52,7 +52,7 @@
 /* problem finder */
 .hvFind { position: relative; z-index: 5; margin-top: 26px; max-width: 560px; }
 .hvFindLbl { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: #e6eef7; }
-.hvFindBox { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border: 1px solid rgba(143, 188, 255, .32); border-radius: 14px;
+.hvFindBox { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border: 1px solid rgba(143, 188, 255, .32); border-radius: var(--r-card);
   background: rgba(6, 16, 27, .72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 18px 50px -20px rgba(0, 0, 0, .6);
   transition: border-color .2s, box-shadow .2s; }
 .hvFindBox:focus-within { border-color: var(--hv-teal); box-shadow: 0 0 0 4px rgba(94, 234, 212, .14), 0 18px 50px -20px rgba(0, 0, 0, .6); }
@@ -62,14 +62,14 @@
 .hvFindBox input::-webkit-search-cancel-button { filter: invert(1) opacity(.6); }
 .hvFindBox .btn { flex: none; min-height: 44px; border-radius: 10px; }
 .hvFindHint { margin: 8px 2px 0; font-size: 12.5px; color: #8ea6bc; }
-.hvFindOut { position: absolute; left: 0; right: 0; top: calc(100% + 8px); max-height: min(62vh, 520px); overflow: auto; padding: 14px; border: 1px solid rgba(143, 188, 255, .26); border-radius: 14px;
+.hvFindOut { position: absolute; left: 0; right: 0; top: calc(100% + 8px); max-height: min(62vh, 520px); overflow: auto; padding: 14px; border: 1px solid rgba(143, 188, 255, .26); border-radius: var(--r-card);
   background: #0c1b2a; box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .7); color: #e6eef7; }
 .hvFindOut .hvFor { margin: 0 2px 10px; font-size: 13px; color: #a9b9ca; }
 .hvFindOut .hvFor b { color: var(--hv-teal); font-weight: 600; }
 
 /* compact result cards (finder tray + problem panel) */
 .hvMiniList { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.hvMini { display: grid; gap: 3px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink) !important; text-decoration: none; transition: border-color .2s, transform .2s var(--hv-ease); }
+.hvMini { display: grid; gap: 3px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); color: var(--ink) !important; text-decoration: none; transition: border-color .2s, transform .2s var(--hv-ease); }
 .hvMini:hover { border-color: var(--green); transform: translateY(-2px); }
 .hvFindOut .hvMini { --line: rgba(143, 188, 255, .18); --surface: rgba(20, 43, 61, .6); --ink: #eef3f8; --green: var(--hv-teal); }
 .hvMiniTop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
@@ -84,15 +84,15 @@
 .hvFindOut .hvFoot a { color: var(--hv-teal); }
 .hvEmpty { margin: 0 2px 8px; font-size: 14px; color: #cbd8e5; }
 .hvTry { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: #a9b9ca; }
-.hvChip { min-height: 36px; padding: 4px 12px; border: 1px solid rgba(143, 188, 255, .3); border-radius: 999px; background: rgba(143, 188, 255, .06); color: #e6eef7; font: inherit; font-size: 13px; cursor: pointer; }
+.hvChip { min-height: 36px; padding: 4px 12px; border: 1px solid rgba(143, 188, 255, .3); border-radius: var(--r-pill); background: rgba(143, 188, 255, .06); color: #e6eef7; font: inherit; font-size: 13px; cursor: pointer; }
 .hvChip:hover { border-color: var(--hv-teal); background: rgba(94, 234, 212, .1); }
 
 /* ---------- Section rail (wide screens) ---------- */
 .hvRail { position: fixed; z-index: 900; right: 18px; top: 50%; transform: translate(12px, -50%); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s var(--hv-ease); }
 .hvRail.show { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
-.hvRail ol { list-style: none; margin: 0; padding: 10px 8px; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 14px;
+.hvRail ol { list-style: none; margin: 0; padding: 10px 8px; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: var(--r-card);
   background: color-mix(in srgb, var(--surface) 86%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 16px 40px -18px rgba(15, 28, 43, .35); }
-.hvRail a { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 2px 8px; border-radius: 8px; color: var(--muted) !important; text-decoration: none; font-size: 12.5px; font-weight: 500; }
+.hvRail a { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 2px 8px; border-radius: var(--r-ctl); color: var(--muted) !important; text-decoration: none; font-size: 12.5px; font-weight: 500; }
 .hvRail a i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong, #c3cfdc); transition: transform .2s, background .2s; }
 .hvRail a span { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .3s var(--hv-ease), opacity .2s; }
 .hvRail:hover a span, .hvRail:focus-within a span { max-width: 160px; opacity: 1; }
@@ -108,7 +108,7 @@
 
 /* ---------- Popular tools: tabs ---------- */
 .hvPopCol { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.hvTabs { display: flex; flex-wrap: wrap; gap: 6px; scrollbar-width: none; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.hvTabs { display: flex; flex-wrap: wrap; gap: 6px; scrollbar-width: none; padding: 4px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
 .hvTabs::-webkit-scrollbar { display: none; }
 .hvTabs button { flex: none; min-height: 38px; padding: 6px 14px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
 .hvTabs button small { margin-left: 4px; font-size: 11.5px; font-weight: 600; opacity: .7; }
@@ -145,7 +145,7 @@
 .hvAsk .askEx .card { background: rgba(20, 43, 61, .55); border-color: rgba(143, 188, 255, .18); }
 .hvAsk .askEx .card:hover { border-color: var(--hv-teal); }
 .hvAskRel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 12px; font-size: 13px; color: var(--muted); }
-.hvAskRel a { display: inline-flex; align-items: center; min-height: 32px; padding: 3px 11px; border: 1px solid rgba(94, 234, 212, .35); border-radius: 999px; color: #e6fffb !important; text-decoration: none; background: rgba(94, 234, 212, .08); }
+.hvAskRel a { display: inline-flex; align-items: center; min-height: 32px; padding: 3px 11px; border: 1px solid rgba(94, 234, 212, .35); border-radius: var(--r-pill); color: #e6fffb !important; text-decoration: none; background: rgba(94, 234, 212, .08); }
 .hvAskRel a:hover { background: rgba(94, 234, 212, .16); }
 
 /* ---------- Mid-page nudge ---------- */
@@ -168,7 +168,7 @@
 .h5News::after { content: ""; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, var(--green-soft), transparent 70%); pointer-events: none; }
 .h5News .subForm input { min-height: 46px; font-size: 16px; }
 .h5News .subForm .btn { min-height: 46px; }
-.h5News .subMsg.ok { padding: 12px 14px; border-radius: 12px; background: var(--green-soft); }
+.h5News .subMsg.ok { padding: 12px 14px; border-radius: var(--r-card); background: var(--green-soft); }
 
 /* ---------- Final CTA ---------- */
 .h5Cta h2 { font-size: clamp(30px, 4vw, 52px); letter-spacing: -.03em; text-wrap: balance; }
@@ -204,7 +204,7 @@
   .hvProbSec #hProblems .prob p { font-size: 13px; }
   /* long card grids become swipeable rows to shorten the page */
   #hCases, #hAreas, #hLearn { display: grid !important; grid-auto-flow: column; grid-auto-columns: 84%; grid-template-columns: none !important; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
-    margin-inline: -20px; padding: 4px 20px 14px; scroll-padding-inline: 20px; scrollbar-width: thin; }
+    margin-inline: -16px; padding: 4px 16px 14px; scroll-padding-inline: 16px; scrollbar-width: thin; }
   #hCases > *, #hAreas > *, #hLearn > * { scroll-snap-align: start; }
   .hvNudgeIn { flex-direction: column; align-items: stretch; }
 }

@@ -90,6 +90,10 @@
       items.push(['<a href="files/production-kpi-dashboard-zh.xlsx" download>' + T("Excel dashboard (Chinese)", "Excel 仪表板（中文版）") + "</a>"]);
       items.push(['<a href="files/sample-production-data.csv" download>' + T("Sample production data, 14 days (CSV, synthetic)", "示例生产数据，14 天（CSV，模拟数据）") + "</a>"]);
     }
+    else if (D.files && D.files[R.id]) {
+      items.push(['<a href="' + D.files[R.id][0] + '" download>' + T("Excel template (English)", "Excel 模板（英文版）") + "</a>"]);
+      items.push(['<a href="' + D.files[R.id][1] + '" download>' + T("Excel template (Chinese)", "Excel 模板（中文版）") + "</a>"]);
+    }
     if (R.formats.indexOf("csv") > -1 && R.id !== "production-kpi-dashboard") items.push([T("Export to Excel (CSV) with the button in the tool above.", "用上方工具里的按钮导出到 Excel（CSV）。")]);
     if (R.formats.indexOf("txt") > -1) items.push([T("Download the result as a text file with the button in the demo.", "用演示里的按钮把结果下载为文本文件。")]);
     if (R.formats.indexOf("print") > -1 || R.formats.indexOf("pdf") > -1) items.push(['<button type="button" class="btn outline" data-print>' + T("PRINT / SAVE AS PDF", "打印 / 另存为 PDF") + "</button>"]);

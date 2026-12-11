@@ -38,11 +38,11 @@
 
   /* Opportunity finder: a familiar task -> the workflows that fit it */
   var FINDER = [
-    { id: "report", icon: "report", t: ["Writing the same report every day or week", "每天或每周写同样的报告"], ids: ["wf-production-report", "wf-mgmt-reporting", "wf-sheets-combine"] },
+    { id: "report", icon: "report", t: ["Writing the same report every day or week", "每天或每周写同样的报告"], ids: ["wf-production-report", "wf-mgmt-reporting", "wf-sheets-combine", "wf-excel-combine", "wf-excel-summary"] },
     { id: "chase", icon: "chase", t: ["Chasing people for updates and overdue actions", "催更新、追逾期行动"], ids: ["wf-sheets", "wf-due-alerts", "wf-meeting-actions"] },
     { id: "paper", icon: "paper", t: ["Copying data from paper into spreadsheets", "把纸上的数据抄进表格"], ids: ["wf-forms-checklist", "wf-downtime-qr", "wf-appsheet-6s"] },
-    { id: "approve", icon: "approve", t: ["Waiting for requests and approvals", "等待申请和审批"], ids: ["wf-request-approval", "wf-appsheet"] },
-    { id: "doc", icon: "doc", t: ["Writing documents, emails and records by hand", "手工写文档、邮件和记录"], ids: ["wf-doc-generation", "wf-ai-email", "wf-inbox-templates"] },
+    { id: "approve", icon: "approve", t: ["Waiting for requests and approvals", "等待申请和审批"], ids: ["wf-request-approval", "wf-appsheet", "wf-power-approval"] },
+    { id: "doc", icon: "doc", t: ["Writing documents, emails and records by hand", "手工写文档、邮件和记录"], ids: ["wf-doc-generation", "wf-ai-email", "wf-inbox-templates", "wf-excel-pdf"] },
     { id: "people", icon: "people", t: ["Planning people, skills and shifts", "安排人员、技能和班次"], ids: ["wf-manpower", "wf-due-alerts"] }
   ];
   var FEATURED = ["wf-production-report", "wf-appsheet-6s", "wf-manpower"];
@@ -196,11 +196,11 @@
   function codeBlock(w) {
     if (!w.code) return "";
     return section(T("Template code", "模板代码"),
-      '<p class="fine">' + T("Apps Script written for this workflow. Read it, set the values at the top and test it on a copy of your sheet first.",
-        "为这个工作流程编写的 Apps Script。请先阅读，修改顶部的设置，并先在表格副本上测试。") + "</p>" +
+      '<p class="fine">' + T((w.code.kind || "Apps Script") + " code written for this workflow. Read it, change any settings it mentions and test it on a copy of your file first.",
+        "为这个工作流程编写的 " + (w.code.kind || "Apps Script") + " 代码。请先阅读，修改其中的设置，并先在文件副本上测试。") + "</p>" +
       '<div class="wfEx"><div class="wfExTop"><span class="chip">' + esc(w.code.file) + '</span><span class="wfBtns">' +
       '<button type="button" class="ansCopy" data-copy="wfCode">' + T("Copy", "复制") + "</button>" +
-      '<button type="button" class="ansCopy" data-download>' + T("Download .gs", "下载 .gs") + "</button></span></div>" +
+      '<button type="button" class="ansCopy" data-download>' + T("Download " + w.code.file.replace(/^.*(?=\.)/, ""), "下载 " + w.code.file.replace(/^.*(?=\.)/, "")) + "</button></span></div>" +
       '<pre id="wfCode" class="code" tabindex="0" translate="no">' + esc(w.code.text) + "</pre></div>");
   }
 

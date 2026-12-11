@@ -793,6 +793,7 @@
     "Four specialist assistants for manufacturing, quality, management and data questions. Pick one, ask a question and get a structured answer you can act on.": "四位专业助手，解答制造、质量、管理和数据问题。选择一位助手提问，就能得到可直接行动的结构化回答。",
     /* 4.0 Automation Lab */
     "Practical automation for manufacturing and office teams, built with tools most teams already have: Google Sheets, Forms, Apps Script, AppSheet, Make.com and AI.": "面向制造与办公团队的实用自动化，使用大多数团队已有的工具：Google 表格、表单、Apps Script、AppSheet、Make.com 和 AI。",
+    "Practical automation for manufacturing and office teams, built with tools most teams already have: Google Sheets, Excel, Apps Script, AppSheet, Power Automate, Make.com and AI.": "面向制造与办公团队的实用自动化，使用大多数团队已有的工具：Google 表格、Excel、Apps Script、AppSheet、Power Automate、Make.com 和 AI。",
     "Decision": "判断",
     "Below 90%? Flag it": "低于 90%？标出来",
     "Annual manual hours = number of tasks × minutes per task ÷ 60 × periods per year (240 working days, 48 weeks or 12 months).": "每年手工工时 = 任务数量 × 每个任务分钟数 ÷ 60 × 每年周期数（240 个工作日、48 周或 12 个月）。",
