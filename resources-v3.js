@@ -458,7 +458,7 @@
     /* Finder 2.0: the eight problem areas */
     var lastP = "";
     function catsUI() {
-      var box = $("#sfCats"); if (!box || !F.problems) return;
+      var box = $("#sfCats"); if (!box || !F || !F.problems) return;
       box.setAttribute("aria-label", T("Problem areas", "问题领域"));
       box.innerHTML = F.problems.map(function (p) {
         return '<button type="button" data-sfp="' + p.id + '" aria-pressed="' + (p.id === lastP) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + p.ico + "</svg><span>" + esc(L(p.t)) + "</span></button>";
@@ -478,6 +478,11 @@
         fOut.hidden = false;
         fOut.innerHTML = '<p class="r3SfMsg err" role="alert">' + T("Describe what you want to improve first, or pick an example.", "请先描述你想改善什么，或点一个示例。") + "</p>";
         fIn.focus(); return;
+      }
+      if (!F) {
+        fOut.hidden = false;
+        fOut.innerHTML = '<p class="r3SfMsg err" role="alert">' + T("The finder didn't load. Refresh the page, or browse the library below.", "查找器没有加载成功。请刷新页面，或浏览下方的资源库。") + "</p>";
+        return;
       }
       F.ask(text).then(function (r) {
         if (text === lastQ) finderShow(r);
@@ -546,7 +551,7 @@
       var a = t.closest('a[href^="#path-"]');
       if (a) { openPath(a.getAttribute("href").slice(6)); }
     });
-    if (F) fForm.addEventListener("submit", function (e) { e.preventDefault(); finderRun(fIn.value, true); });
+    fForm.addEventListener("submit", function (e) { e.preventDefault(); finderRun(fIn.value, true); });
 
     /* hash links: filters reset the library; plain section anchors (#library, #featured…) do not */
     function fromHash(first) {
@@ -579,7 +584,7 @@
 
     /* ?find= from the homepage: run the finder on arrival */
     var preFind = (new URLSearchParams(location.search).get("find") || "").trim().slice(0, 200);
-    var preArea = (new URLSearchParams(location.search).get("problem") || "").trim().slice(0, 40);
+    var preArea = (new URLSearchParams(location.search).get("problem") || "").trim().toLowerCase().slice(0, 40);
     if (F && preArea && finderProblem(preArea)) setTimeout(function () { document.getElementById("finder").scrollIntoView(); }, 300);
     else if (F && preFind) { fIn.value = preFind; finderRun(preFind); setTimeout(function () { document.getElementById("finder").scrollIntoView(); }, 300); }
 

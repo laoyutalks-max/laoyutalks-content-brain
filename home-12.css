@@ -93,6 +93,7 @@
 /* ---------- Reveal on scroll (added by home-12.js only below the fold, never with reduced motion) ---------- */
 .h12Rv { opacity: 0; transform: translateY(16px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
 .h12Rv.in { opacity: 1; transform: none; }
+@media print { .h12Rv { opacity: 1; transform: none; transition: none; } }
 
 /* ---------- Tablet ---------- */
 @media (max-width: 1100px) {

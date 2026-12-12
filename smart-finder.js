@@ -75,6 +75,8 @@
     return q.indexOf(w) > -1;
   }
 
+  /* filler words skipped by the plain text match, so "we keep running out" doesn't match "Keep the team sheets" */
+  var STOP = ["keep", "keeps", "have", "with", "want", "need", "more", "very", "they", "them", "this", "that", "from", "what", "when", "where", "which", "about", "into", "just", "also", "some", "every", "always", "still", "much", "many", "help", "good", "better", "would", "could", "should", "being", "been", "there", "their", "your", "ours"];
   function recommend(text) {
     var S = window.LAOYU_SPELL, q = norm(text).replace(/\s+/g, " ").trim();
     if (S) {
@@ -100,7 +102,7 @@
       });
     });
     /* plain text match on titles and problems, for needs no intent covers */
-    var words = q.split(/[\s,.;:!?，。；：！？]+/).filter(function (w) { return w.length > 3 || /[一-鿿]{2,}/.test(w); });
+    var words = q.split(/[\s,.;:!?，。；：！？]+/).filter(function (w) { return (w.length > 3 && STOP.indexOf(w) < 0) || /[一-鿿]{2,}/.test(w); });
     D.resources.forEach(function (r) {
       var hay = norm([r.title, r.problem, r.desc].map(function (a) { return a ? a.join(" ") : ""; }).join(" "));
       var hit = words.filter(function (w) { return hay.indexOf(w) > -1; });
