@@ -368,16 +368,41 @@ html[data-theme="light"] .resLib3 .r3Sub { background: rgba(255, 255, 255, .9); 
 .resLib3 .r3CtaNote a { display: inline-block; padding-block: 12px; }
 
 /* 12.0 Finder 2.0: problem areas, time estimate, related resources */
-.r3Cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
-.r3Cats button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 12px; border: 1px solid rgba(165, 200, 255, .2); border-radius: 12px; background: rgba(18, 32, 47, .6); color: #dbe6f2; font: 600 13.5px/1.3 var(--font-body); text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
-.r3Cats button svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--r3-teal); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.r3Cats button:hover { border-color: var(--r3-teal); color: #fff; }
-.r3Cats button[aria-pressed="true"] { border-color: var(--r3-teal); background: rgba(94, 234, 212, .12); color: #fff; box-shadow: 0 0 0 1px var(--r3-teal) inset; }
-.r3Cats button:focus-visible { outline: 2px solid var(--r3-teal); outline-offset: 2px; }
+.r3Finder .r3Cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.r3Finder .r3Cats button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 12px; border: 1px solid rgba(165, 200, 255, .2); border-radius: 12px; background: rgba(18, 32, 47, .6); color: #dbe6f2; font: 600 13.5px/1.3 var(--font-body); text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+.r3Finder .r3Cats button svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--r3-teal); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.r3Finder .r3Cats button:hover { border-color: var(--r3-teal); color: #fff; }
+.r3Finder .r3Cats button[aria-pressed="true"] { border-color: var(--r3-teal); background: rgba(94, 234, 212, .12); color: #fff; box-shadow: 0 0 0 1px var(--r3-teal) inset; }
+.r3Finder .r3Cats button:focus-visible { outline: 2px solid var(--r3-teal); outline-offset: 2px; }
 .r3Time { white-space: nowrap; }
 .r3Rel { margin: 8px 0 0; font-size: 13px; color: #a9b9ca; }
 .r3Rel b { color: #dbe6f2; font-weight: 600; margin-right: 4px; }
 .r3Rel a { color: #9cc3ff; text-underline-offset: 2px; }
 .r3Rel a:hover { color: #fff; }
-@media (max-width: 900px) { .r3Cats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 380px) { .r3Cats button { font-size: 12.5px; padding: 8px 10px; } }
+@media (max-width: 900px) { .r3Finder .r3Cats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 380px) { .r3Finder .r3Cats button { font-size: 12.5px; padding: 8px 10px; } }
+
+/* ---------- Distill pass (Dec 2026): one-column hero, kind shortcuts, "Show all" ---------- */
+.r3HeroIn { grid-template-columns: minmax(0, 760px); }
+.r3Kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 16px; }
+.r3Kinds button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); color: var(--ink); font: 600 14px var(--font-body); cursor: pointer; transition: border-color .15s, background .15s; }
+.r3Kinds button svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.r3Kinds button small { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.r3Kinds button:hover:not([disabled]) { border-color: var(--blue); }
+.r3Kinds button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue); color: #fff; }
+.r3Kinds button[aria-pressed="true"] small { color: rgba(255, 255, 255, .85); }
+.r3Kinds button[disabled] { opacity: .45; cursor: not-allowed; }
+.r3Kinds button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.r3More { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 24px; }
+.r3More .btn { min-height: 48px; padding-inline: 28px; }
+.r3More .r3Small { color: var(--muted); }
+@media (max-width: 760px) {
+  .r3Kinds { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+  .r3Kinds button { flex: none; }
+}
+.r3KindsL { align-self: center; margin-right: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+@media (max-width: 760px) { .r3KindsL { flex: none; } }
+/* phone readability: no text under 12px, card title links at least 24px tall */
+.r3Card h3 a { display: inline-block; padding-block: 2px; }
+.resLib3 .r3Meta dt { font-size: 12px; }
+.resLib3 :is(.r3Cats, .r3Kinds) button small, .resLib3 .dmOut small, .resLib3 .dmOut .warn, .resLib3 .r3Tag, .resLib3 .ecoStrip .k { font-size: 12px; }

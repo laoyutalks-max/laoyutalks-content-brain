@@ -138,7 +138,7 @@
       var k = FILTERS[i][0];
       if (k !== skip && state[k] !== "all" && field(r, k).indexOf(state[k]) < 0) return false;
     }
-    if (state.kind !== "all" && kind(r) !== state.kind) return false;
+    if (skip !== "kindSkip" && state.kind !== "all" && kind(r) !== state.kind) return false;
     if (state.ai && !r.ai) return false;
     if (state.saved && !(window.LAOYU_ME && window.LAOYU_ME.isSaved(r.url))) return false;
     if (state.q && !score(r, state.q)) return false;
@@ -180,6 +180,7 @@
     /* ---------- hero resource map ---------- */
     function count3(k) { return D.resources.filter(function (r) { return r.cat3 === k; }).length; }
     function heroMap() {
+      if (!$("#r3Map")) return; /* the hero map was removed in the distill pass; kept for older copies */
       var keys = Object.keys(D.cats3).filter(count3), max = Math.max.apply(null, keys.map(count3));
       $("#r3Map").innerHTML = keys.map(function (k) {
         var n = count3(k);
@@ -200,6 +201,7 @@
         '<div class="r3Act">' + prevBtn(r) + openBtn(r) + saveBtn(r) + "</div></article>";
     }
     function featured() {
+      if (!$("#rlFeatured")) return; /* Featured block removed: featured tools lead the Library's default order */
       var ids = (D.featured || []).concat((D.starters || []).filter(function (id) { return (D.featured || []).indexOf(id) < 0; })).slice(0, 9);
       $("#rlFeatured").innerHTML = ids.map(byId).filter(Boolean).map(function (r, i) { return featCard(r, i < (D.featured || []).length); }).join("");
     }
@@ -238,6 +240,15 @@
       html += '<div class="r3Toggles"><button type="button" class="r3Tog" data-tog="ai" aria-pressed="' + state.ai + '">' + T("AI-powered only", "仅看 AI 资源") + "</button>" +
         '<button type="button" class="r3Tog" data-tog="saved" aria-pressed="' + state.saved + '">★ ' + T("Saved only", "仅看已收藏") + " (" + savedN + ")</button></div>";
       fBox.innerHTML = html;
+    }
+    /* resource-kind shortcuts (replace the old Templates block): toggle one kind on or off */
+    function kindsUI() {
+      var box = $("#rlKinds"); if (!box) return;
+      var n = function (k) { return D.resources.filter(function (r) { return kind(r) === k && match(r, "kindSkip"); }).length; };
+      box.innerHTML = '<span class="r3KindsL">' + T("By kind", "按形式") + "</span>" + Object.keys(KINDS).map(function (k) {
+        var on = state.kind === k, c = n(k);
+        return '<button type="button" data-kind-tog="' + k + '" aria-pressed="' + on + '"' + (c || on ? "" : " disabled") + '><svg viewBox="0 0 24 24" aria-hidden="true">' + KINDS[k].ico + "</svg>" + esc(L(KINDS[k].t)) + " <small>" + c + "</small></button>";
+      }).join("");
     }
     function sortUI() {
       var opts = [["rec", T("Recommended", "推荐")], ["rel", T("Most relevant", "最相关")], ["new", T("Recently added", "最近添加")], ["az", T("Alphabetical", "按名称")], ["quick", T("Quickest to use", "最快上手")], ["level", T("Easiest first", "由易到难")]];
@@ -283,13 +294,21 @@
         '<p class="r3Small">' + T("Still missing? ", "还是没有？") + '<a href="mailto:laoyutalks@gmail.com?subject=Resource%20request">' + T("Request this resource", "申请这个资源") + "</a></p>";
     }
 
+    var FIRST = 12, showAll = false;
     function render(fromUser) {
       var list = sorted(D.resources.filter(function (r) { return match(r); }));
-      grid.innerHTML = list.map(card).join("");
+      if (fromUser) showAll = false; /* a new search or filter starts short again */
+      var cut = !showAll && list.length > FIRST + 3; /* never hide just one to three cards */
+      grid.innerHTML = (cut ? list.slice(0, FIRST) : list).map(card).join("");
+      var more = $("#rlMore");
+      if (more) {
+        more.hidden = !cut;
+        more.innerHTML = cut ? '<button type="button" class="btn ghost" data-show-all>' + T("Show all " + list.length + " resources", "显示全部 " + list.length + " 个资源") + '</button><span class="r3Small">' + T("Showing " + FIRST + " of " + list.length, "已显示 " + FIRST + " / " + list.length) + "</span>" : "";
+      }
       $("#rlCount").innerHTML = "<b>" + list.length + "</b> " + T(list.length === 1 ? "resource" : "resources", "个资源") +
         (active() ? " " + T("of " + D.resources.length, "（共 " + D.resources.length + " 个）") : "");
       emptyUI(list.length);
-      catsUI(); filtersUI(); sortUI(); activeUI();
+      catsUI(); kindsUI(); filtersUI(); sortUI(); activeUI();
       if (fromUser) {
         var h = state.c3 !== "all" ? "c-" + state.c3 : state.goal !== "all" ? "cat-" + state.goal : "";
         if (!h) FILTERS.some(function (f) { if (state[f[0]] !== "all") { h = f[0] + "-" + state[f[0]]; return true; } return false; });
@@ -357,7 +376,7 @@
       $("#rlPaths").innerHTML = D.paths.map(function (p, pi) {
         var steps = p.steps.filter(function (s) { return byId(s[0]); });
         var total = steps.reduce(function (a, s) { return a + mins(byId(s[0])); }, 0);
-        return '<details class="r3Path" id="path-' + p.id + '"' + (pi === 0 ? " open" : "") + "><summary>" +
+        return '<details class="r3Path" id="path-' + p.id + '"' + "><summary>" +
             '<span class="r3PN" aria-hidden="true">' + esc(p.n || String(pi + 1).padStart(2, "0")) + "</span>" +
             '<span class="r3PT"><b>' + esc(L(p.t)) + "</b><small>" + esc(L(p.d)) + "</small></span>" +
             '<span class="r3PM"><span>' + steps.length + " " + T("steps", "步") + "</span><span>⏱ " + dur(total) + "</span></span>" +
@@ -387,6 +406,7 @@
 
     /* ---------- templates & workflows ---------- */
     function templates() {
+      if (!$("#rTpl")) return; /* Templates block removed: the Library's kind shortcuts replace it */
       var groups = {};
       Object.keys(KINDS).forEach(function (k) { groups[k] = []; });
       D.resources.forEach(function (r) { groups[kind(r)].push(r); });
@@ -458,7 +478,7 @@
     }
     /* Finder 2.0: the eight problem areas */
     var lastP = "";
-    function catsUI() {
+    function areasUI() {
       var box = $("#sfCats"); if (!box || !F || !F.problems) return;
       box.setAttribute("aria-label", T("Problem areas", "问题领域"));
       box.innerHTML = F.problems.map(function (p) {
@@ -468,13 +488,13 @@
     function finderProblem(id, user) {
       if (!F.byProblem || !F.problem(id)) return false;
       lastP = id; lastQ = ""; fIn.value = "";
-      catsUI(); finderShow(F.byProblem(id));
+      areasUI(); finderShow(F.byProblem(id));
       if (user && window.LAOYU_TRACK) window.LAOYU_TRACK("finder-area", { area: id });
       return true;
     }
     function finderRun(text, user) {
       lastQ = text;
-      if (lastP) { lastP = ""; catsUI(); }
+      if (lastP) { lastP = ""; areasUI(); }
       if (!text.trim()) {
         fOut.hidden = false;
         fOut.innerHTML = '<p class="r3SfMsg err" role="alert">' + T("Describe what you want to improve first, or pick an example.", "请先描述你想改善什么，或点一个示例。") + "</p>";
@@ -497,7 +517,7 @@
     ];
     function finderText() {
       fIn.placeholder = T("e.g. I want to reduce downtime on line 2", "例如：我想减少 2 号线的停机");
-      catsUI();
+      areasUI();
       $("#sfEx").innerHTML = "<span>" + T("Try:", "试试：") + "</span>" + EX.map(function (x) { return '<button type="button" data-sf>' + esc(zh() ? x[1] : x[0]) + "</button>"; }).join("");
     }
 
@@ -537,14 +557,21 @@
         return;
       }
       if (t.closest("#rlClear")) { state = blank(); search.value = ""; render(true); search.focus(); return; }
+      if (t.closest("[data-show-all]")) {
+        var firstNew = grid.children.length;
+        showAll = true; render(false);
+        var c = grid.children[firstNew]; var a = c && c.querySelector("h3 a"); if (a) a.focus(); /* keep keyboard place: focus the first newly shown card */
+        return;
+      }
+      if ((b = t.closest("[data-kind-tog]"))) { var kk = b.getAttribute("data-kind-tog"); state.kind = state.kind === kk ? "all" : kk; render(true); return; }
       if ((b = t.closest("[data-kind]"))) {
         state = blank(); search.value = ""; state.kind = b.getAttribute("data-kind");
         render(true); toLibrary();
         return;
       }
-      if ((b = t.closest("[data-sfp]"))) { var pid = b.getAttribute("data-sfp"); if (pid === lastP) { lastP = ""; catsUI(); fOut.hidden = true; fOut.innerHTML = ""; } else finderProblem(pid, true); return; }
+      if ((b = t.closest("[data-sfp]"))) { var pid = b.getAttribute("data-sfp"); if (pid === lastP) { lastP = ""; areasUI(); fOut.hidden = true; fOut.innerHTML = ""; } else finderProblem(pid, true); return; }
       if ((b = t.closest("[data-sf]"))) { fIn.value = b.textContent; finderRun(fIn.value, true); return; }
-      if (t.closest("[data-sf-reset]")) { fIn.value = ""; lastQ = ""; if (lastP) { lastP = ""; catsUI(); } fOut.hidden = true; fOut.innerHTML = ""; fIn.focus(); return; }
+      if (t.closest("[data-sf-reset]")) { fIn.value = ""; lastQ = ""; if (lastP) { lastP = ""; areasUI(); } fOut.hidden = true; fOut.innerHTML = ""; fIn.focus(); return; }
       if (t.closest("[data-sf-from-lib]")) {
         fIn.value = state.q; finderRun(state.q, true);
         document.getElementById("finder").scrollIntoView({ behavior: "smooth" }); return;
@@ -556,7 +583,14 @@
 
     /* hash links: filters reset the library; plain section anchors (#library, #featured…) do not */
     function fromHash(first) {
-      var h = (location.hash || "").slice(1), m = h.match(/^(c|cat|type|level|lang|access|ind|price|signup|q|problem|path)-(.+)$/);
+      var h = (location.hash || "").slice(1);
+      /* sections removed in the distill pass: old links land on the Library (templates → the downloadable kind) */
+      if (h === "featured" || h === "templates") {
+        state = blank(); search.value = "";
+        if (h === "templates") state.kind = "download";
+        render(false); setTimeout(toLibrary, first ? 300 : 0); return;
+      }
+      var m = h.match(/^(c|cat|type|level|lang|access|ind|price|signup|q|problem|path)-(.+)$/);
       if (!m) { if (first) render(false); return; }
       var k = m[1], v;
       try { v = decodeURIComponent(m[2]); } catch (e) { v = m[2]; }
