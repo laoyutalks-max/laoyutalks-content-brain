@@ -22,7 +22,7 @@
 .resLib3 .on-navy .lk { color: var(--r3-teal); }
 
 /* ---------- Section frame ---------- */
-.resLib3 section[id], .resLib3 [id^="path-"] { scroll-margin-top: 118px; }
+.resLib3 section[id], .resLib3 [id^="path-"], #sfOut { scroll-margin-top: 118px; }
 .r3Sec { padding-block: clamp(56px, 7vw, 88px); }
 .r3Alt { background: var(--bg-2); border-block: 1px solid var(--line); }
 .r3Head { display: flex; flex-direction: column; gap: 10px; max-width: 760px; margin-bottom: clamp(24px, 3.5vw, 36px); }

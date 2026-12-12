@@ -586,8 +586,10 @@
     /* ?find= from the homepage: run the finder on arrival */
     var preFind = (new URLSearchParams(location.search).get("find") || "").trim().slice(0, 200);
     var preArea = (new URLSearchParams(location.search).get("problem") || "").trim().toLowerCase().slice(0, 40);
-    if (F && preArea && finderProblem(preArea)) setTimeout(function () { document.getElementById("finder").scrollIntoView(); }, 300);
-    else if (F && preFind) { fIn.value = preFind; finderRun(preFind); setTimeout(function () { document.getElementById("finder").scrollIntoView(); }, 300); }
+    /* land on the results when there are some, otherwise on the finder itself */
+    function toFinder() { setTimeout(function () { (fOut && !fOut.hidden ? fOut : document.getElementById("finder")).scrollIntoView(); }, 300); }
+    if (F && preArea && finderProblem(preArea)) toFinder();
+    else if (F && preFind) { fIn.value = preFind; finderRun(preFind); toFinder(); }
 
     /* "Your tools" link in the in-page navigation follows the shelf */
     var shelf = $("#mine"), mineLink = $("[data-mine-link]");
