@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=optional">
   <link rel="stylesheet" href="sidebar.css?v=20261211a"><link rel="stylesheet" href="tokens.css?v=20261211a"><link rel="stylesheet" href="shell3.css?v=20261211a"><link rel="stylesheet" href="v3.css?v=20261211n"><link rel="stylesheet" href="v4.css?v=20261211a"><link rel="stylesheet" href="eco.css?v=20261211q">
-<script>try{if(localStorage.getItem("laoyuTheme")!=="dark")document.documentElement.setAttribute("data-theme","light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script><link rel="stylesheet" href="ui.css?v=20261211n"><link rel="stylesheet" href="review3d.css?v=20261122r2"><link rel="stylesheet" href="hub-12.css?v=20261212b"></head>
+<script>try{if(localStorage.getItem("laoyuTheme")!=="dark")document.documentElement.setAttribute("data-theme","light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script><link rel="stylesheet" href="ui.css?v=20261211n"><link rel="stylesheet" href="review3d.css?v=20261122r2"><link rel="stylesheet" href="hub-12.css?v=20261212b"><link rel="stylesheet" href="auto-distill.css?v=20261212b"></head>
 <body>
 <a class="skipLink" href="#main">Skip to content</a>
 
@@ -57,31 +57,22 @@
   </div>
 </section>
 
-<section class="sec" id="intro">
-  <div class="wrap">
-    <div class="secHead"><div><h2>What the Automation Lab is for</h2><p>Help people eliminate repetitive work, simplify processes and build smarter workflows using practical automation and AI.</p></div></div>
-    <div class="modGrid" id="modGrid" data-i18n-block></div>
+<nav class="autoSub" aria-label="On this page">
+  <div class="wrap autoSubIn pair">
+    <a href="#library"><span class="en">Library</span><span class="zh">资源库</span></a>
+    <a href="#advisor"><span class="en">Advisor</span><span class="zh">顾问</span></a>
+    <a href="#builder"><span class="en">Builder</span><span class="zh">设计器</span></a>
+    <a href="#roi"><span class="en">ROI</span><span class="zh">投资回报</span></a>
+    <a href="#cases"><span class="en">Cases</span><span class="zh">案例</span></a>
+    <a href="#guides"><span class="en">Guides</span><span class="zh">指南</span></a>
   </div>
-</section>
-
-<section class="sec alt" id="finder">
-  <div class="wrap">
-    <div class="secHead"><div><h2>What takes up your team's time?</h2><p>Pick the task that sounds most familiar. The library will show the workflows that fit.</p></div><a href="#advisor">Describe your own task →</a></div>
-    <div class="grid3 finderGrid" id="finderGrid" data-i18n-block></div>
-  </div>
-</section>
-
-<section class="sec" id="featured">
-  <div class="wrap">
-    <div class="secHead"><div><h2>Featured manufacturing workflows</h2><p>Three workflows that suit most production sites.</p></div><a href="#library">See all workflows →</a></div>
-    <div class="grid3" id="featGrid" data-i18n-block></div>
-  </div>
-</section>
+</nav>
 
 <section class="sec alt" id="library">
   <div class="wrap">
     <div id="wfList">
       <div class="secHead"><div><h2>Automation Library</h2><p>Search, or filter by category, difficulty, build type and where it is used. Open a workflow for the steps.</p></div></div>
+      <div class="libProbs libTasks" id="libTasks" role="group" data-i18n-block></div>
       <div class="libProbs" id="libProbs" role="group" hidden data-i18n-block></div>
       <div class="libTools" id="libTools" data-i18n-block>
         <div class="libSearch"><span aria-hidden="true">⌕</span><input id="libQ" type="search" autocomplete="off" maxlength="80"></div>
@@ -92,6 +83,7 @@
       <p class="wfCount" id="wfCount" aria-live="polite" data-i18n-block></p>
       <div class="grid3" id="wfGrid" data-i18n-block></div>
       <div class="wfEmpty" id="wfEmpty" hidden data-i18n-block></div>
+      <div class="autoMore" id="wfMore" hidden data-i18n-block></div>
       <div class="wfCmpBar" id="wfCmpBar" role="status" aria-live="polite" hidden data-i18n-block></div>
     </div>
     <article class="wfDetail" id="wfDetail" hidden data-i18n-block></article>
@@ -103,7 +95,14 @@
   </dialog>
 </section>
 
-<section class="sec" id="builder">
+<section class="sec" id="advisor">
+  <div class="wrap">
+    <div class="secHead"><div><h2>ASK LAOYU – Automation Advisor</h2><p>Answer four short questions about a repetitive task and get a suggested automation approach, the tools, a workflow, the effort involved and an estimate of the time it could save.</p></div></div>
+    <div class="advBox card" id="advBox" aria-live="polite" data-i18n-block></div>
+  </div>
+</section>
+
+<section class="sec alt" id="builder">
   <div class="wrap">
     <div class="secHead"><div><h2>Workflow Builder</h2><p>Map one process from input to output, then generate a summary you can share with your team. It plans the workflow; it does not run it.</p></div></div>
     <div class="wbExamples" id="wbExamples" data-i18n-block></div>
@@ -114,13 +113,6 @@
       </div>
     </div>
     <div class="wbSummary" id="wbSummary" hidden data-i18n-block></div>
-  </div>
-</section>
-
-<section class="sec alt" id="advisor">
-  <div class="wrap">
-    <div class="secHead"><div><h2>ASK LAOYU – Automation Advisor</h2><p>Answer four short questions about a repetitive task and get a suggested automation approach, the tools, a workflow, the effort involved and an estimate of the time it could save.</p></div></div>
-    <div class="advBox card" id="advBox" aria-live="polite" data-i18n-block></div>
   </div>
 </section>
 
@@ -150,6 +142,7 @@
       <div class="secHead"><div><h2>Real-world case studies</h2><p class="pair"><span class="en">Six manufacturing examples, from the manual process to the automation, with what to expect and what was learned. More in the <a href="case-studies.html">case study gallery</a>.</span><span class="zh">六个制造业示例，从手工流程到自动化，包括预期效果和经验总结。更多内容见<a href="case-studies.html">实战案例库</a>。</span></p></div></div>
       <p class="notice" id="csNote" data-i18n-block></p>
       <div class="grid3" id="csGrid" data-i18n-block></div>
+      <div class="autoMore" id="csMore" hidden data-i18n-block></div>
     </div>
     <article class="wfDetail" id="csDetail" hidden data-i18n-block></article>
   </div>
@@ -179,7 +172,7 @@
           <li><span class="en">Add a trigger (clock icon): time-driven for reports, on form submit for requests.</span><span class="zh">添加触发器（时钟图标）：报告用定时触发，申请用表单提交触发。</span></li>
           <li><span class="en">Check Executions for errors for the first week, and name who maintains it.</span><span class="zh">第一周查看“执行记录”中的错误，并指定维护人。</span></li>
         </ol>
-        <p><a class="lk" href="#build-code"><span class="en">See the script templates →</span><span class="zh">查看脚本模板 →</span></a></p>
+        <p><a class="lk" href="#code-templates"><span class="en">See the script templates →</span><span class="zh">查看脚本模板 →</span></a></p>
       </details>
       <details id="guide-appsheet"><summary><span class="en">AppSheet</span><span class="zh">AppSheet</span></summary>
         <p><span class="en">Turn a Google Sheet into a phone app for audits, checklists and requests, without code.</span><span class="zh">无需代码，把 Google 表格变成用于稽核、点检和申请的手机应用。</span></p>
@@ -212,6 +205,7 @@
           <li><span class="en">Check that your company allows scripts or macros, and never run one you have not read.</span><span class="zh">确认公司允许使用脚本或宏，不要运行没有读过的代码。</span></li>
           <li><span class="en">Keep a copy of the file from before the automation, until it has run correctly for a week.</span><span class="zh">保留自动化之前的文件副本，直到正确运行满一周。</span></li>
         </ol>
+        <p><a class="lk" href="production-kpi-dashboard.html"><span class="en">Get the KPI dashboard template →</span><span class="zh">获取生产 KPI 看板模板 →</span></a></p>
         <p><a class="lk" href="#cat-excel"><span class="en">See the Excel workflows →</span><span class="zh">查看 Excel 工作流程 →</span></a></p>
       </details>
       <details id="guide-power"><summary><span class="en">Power Automate</span><span class="zh">Power Automate</span></summary>
@@ -234,52 +228,22 @@
           <li><span class="en">Keep a human check before anything is sent or decided.</span><span class="zh">发送或决定之前，保留人工检查。</span></li>
           <li><span class="en">Never send confidential or personal data to an AI tool your company has not approved.</span><span class="zh">不要把机密或个人数据发送给公司未批准的 AI 工具。</span></li>
         </ol>
+        <p><a class="lk" href="ai-prompt-pack.html"><span class="en">Open the AI prompt pack →</span><span class="zh">打开 AI 提示词包 →</span></a></p>
         <p><a class="lk" href="#wf-make-ai-triage"><span class="en">See the AI triage workflow →</span><span class="zh">查看 AI 分拣工作流程 →</span></a></p>
       </details>
       <details id="guide-rollout"><summary><span class="en">Rolling out a workflow safely</span><span class="zh">安全地推广工作流程</span></summary>
         <p><span class="en">Most automations fail on adoption, not on technology. Plan the change as well as the build.</span><span class="zh">大多数自动化失败在推广，而不是技术。既要规划搭建，也要规划变革。</span></p>
         <ol>
+          <li><span class="en">Fix the process first. Automating a messy process only makes the mess faster.</span><span class="zh">先理顺流程。把混乱的流程自动化，只会让混乱来得更快。</span></li>
           <li><span class="en">Measure the 'before' for two weeks: time spent, errors, delays.</span><span class="zh">用两周测量“改善前”：耗时、错误、延误。</span></li>
           <li><span class="en">Pilot with one team that wants it, alongside the old way.</span><span class="zh">选一个愿意尝试的团队试点，与旧方式并行。</span></li>
           <li><span class="en">Write a one-page how-to and who to call when it breaks.</span><span class="zh">写一页使用说明，以及出问题时找谁。</span></li>
           <li><span class="en">Compare with the baseline, fix the gaps, then roll out team by team.</span><span class="zh">与基线对比，补上缺口，再逐个团队推广。</span></li>
+          <li><span class="en">Name an owner for every automation, so someone fixes it when it breaks.</span><span class="zh">每个自动化流程都要指定负责人，出问题时有人修复。</span></li>
           <li><span class="en">Review it every quarter: is it still used, still right, still owned?</span><span class="zh">每季度回顾：还在用吗？还正确吗？还有人负责吗？</span></li>
         </ol>
         <p><a class="lk" href="#roi"><span class="en">Estimate the savings first →</span><span class="zh">先估算节省 →</span></a></p>
       </details>
-    </div>
-  </div>
-</section>
-
-<section class="sec" id="learning">
-  <div class="wrap">
-    <div class="secHead"><div><h2>Learning resources</h2><p>Keep going with the rest of LAOYUTALKS.</p></div></div>
-    <div class="grid3 learnGrid">
-      <a class="card wfCard" href="learn.html#guide-first-automation"><h3>Learn</h3><p>Guides and short videos, including your first automation step by step.</p><span class="go">Open the learning centre →</span></a>
-      <a class="card wfCard" href="resources.html"><h3>Resources library</h3><p>Templates, calculators, checklists and problem solvers for the shop floor.</p><span class="go">Browse resources →</span></a>
-      <a class="card wfCard" href="#build-code"><h3>Apps Script templates</h3><p>Five ready-to-paste scripts for reports, reminders, documents and approvals.</p><span class="go">See the scripts →</span></a>
-      <a class="card wfCard" href="production-kpi-dashboard.html"><h3>Production KPI dashboard</h3><p>An Excel dashboard template for daily output, scrap and downtime.</p><span class="go">Get the template →</span></a>
-      <a class="card wfCard" href="ai-prompt-pack.html"><h3>AI prompt pack</h3><p>Tested prompts for reports, emails, root cause and meetings.</p><span class="go">Open the prompt pack →</span></a>
-      <a class="card wfCard" href="ai-lab.html"><h3>AI Lab</h3><p>Ask manufacturing, quality, management and data questions.</p><span class="go">Open the AI Lab →</span></a>
-    </div>
-  </div>
-</section>
-
-<section class="sec alt">
-  <div class="wrap grid2">
-    <div class="card">
-      <h2 class="labSmallH">Before you automate</h2>
-      <ul class="labList">
-        <li>Fix the process first. Automating a messy process only makes the mess faster.</li>
-        <li>Start with one line or one team, run it alongside the old way, then roll out.</li>
-        <li>Check your company's rules before putting work data into any AI tool or new app.</li>
-        <li>Name an owner for every automation, so someone fixes it when it breaks.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h2 class="labSmallH">Want one of these for your team?</h2>
-      <p>These are guides, not ready-made apps. If you would like help adapting one to your site, get in touch.</p>
-      <div class="actions" style="margin-top:6px"><a class="btn" href="contact.html">Contact LAOYU</a></div>
     </div>
   </div>
 </section>
@@ -290,7 +254,7 @@
     <p>Pick one repetitive task and automate it this week.</p>
     <div class="actions">
       <a class="btn pri" href="#advisor">Find My Automation Opportunity</a>
-      <a class="btn" href="resources.html">Browse all resources</a>
+      <a class="btn" href="contact.html">Contact LAOYU</a>
     </div>
   </div>
 </section>
@@ -344,11 +308,11 @@
 <script src="resources-data.js?v=20261211t"></script>
 <script src="workflows-data.js?v=20261212a"></script>
 <script src="smart-finder.js?v=20261212d"></script>
-<script src="automation.js?v=20261212c"></script>
+<script src="automation.js?v=20261212d"></script>
 <script src="auto-builder.js?v=20261211p"></script>
 <script src="auto-roi.js?v=20261204a"></script>
 <script src="auto-advisor.js?v=20261211a"></script>
-<script src="auto-cases.js?v=20261204q9"></script>
+<script src="auto-cases.js?v=20261212d"></script>
 <script src="eco.js?v=20261212a"></script><script src="chatbot.js?v=20261211t"></script>
 <script src="sidebar.js?v=20261211t"></script>
 <script src="analytics.js?v=20261205r6b" defer></script><script src="me.js?v=20261212a" defer></script><script src="review3d.js?v=20261122r1" defer></script></body>
