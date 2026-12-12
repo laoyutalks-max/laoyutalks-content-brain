@@ -29,6 +29,18 @@
 .h5Hero .h5Ctas { margin-top: 26px; }
 /* pointer depth: uses the separate rotate/translate properties so it composes with v4.css's entrance animation on transform */
 .h5Scene { perspective: 1400px; }
+/* wide screens: the scene starts where the text column ends and stays inside the window,
+   instead of hanging off the right edge with a gap beside the text. --hvS = where the scene starts:
+   just past the text on wide screens, sliding under the faded text edge on narrower ones */
+@media (min-width: 901px) {
+  .h5Hero { --hvS: calc(max(16px, 50% - 560px) + clamp(420px, 100% - 760px, 560px)); }
+  .h5Hero .h5Scene { left: var(--hvS); right: auto; width: min(100% - var(--hvS) - 16px, 860px); }
+  .h5Hero::after { background: linear-gradient(90deg, #0b1925 0, rgba(11, 25, 37, .92) calc(var(--hvS) - 240px), rgba(11, 25, 37, .25) var(--hvS), transparent calc(var(--hvS) + 140px)); }
+}
+/* tablet and phone: the scene sits under the text; keep all of it in view instead of bleeding off the edges */
+@media (max-width: 900px) {
+  .h5Hero .h5Scene { width: 100%; margin: 12px 0 28px !important; }
+}
 .h5Scene svg { rotate: y calc(var(--hvX, 0) * 8deg); translate: calc(var(--hvX, 0) * -16px) calc(var(--hvY, 0) * -10px);
   transition: rotate .6s var(--hv-ease), translate .6s var(--hv-ease); }
 
