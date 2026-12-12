@@ -5,8 +5,10 @@
      difficulty, build type, area, tool), detail view per
      workflow with flow diagram, steps, code and example.
    Shareable links: #wf-sheets (a workflow), #cat-forms,
-   #tool-appsheet (a filtered list). Data: workflows-data.js.
-   Nothing is stored or sent: filters live in memory only.
+   #tool-appsheet, #problem-quality or ?problem=quality (a filtered list).
+   Data: workflows-data.js; problem areas: smart-finder.js.
+   12.0: set-up time and code filters, compare up to 3, Save (me.js).
+   Filters and compare live in memory only; Save is browser storage only.
    ========================================================= */
 (function () {
   "use strict";
@@ -23,8 +25,17 @@
 
   var CATS = D.autoCats || {}, BUILDS = D.builds || {}, AREAS = D.areas || {};
   var LEVELS = ["beginner", "intermediate", "advanced"];
-  var S = { q: "", cat: "all", level: "", build: "", area: "", tool: "", finder: "" };
+  var S = { q: "", cat: "all", level: "", build: "", area: "", tool: "", finder: "", problem: "", tb: "", code: "" };
   var openId = null;
+  /* LAOYUTALKS 12.0 Phase 4: problem areas (smart-finder.js), compare up to 3 */
+  var F = window.LAOYU_FINDER && window.LAOYU_FINDER.workflows ? window.LAOYU_FINDER : null;
+  var CMP = [], CMP_MAX = 3;
+  /* finder problem area -> solutions.html area */
+  var SOL = { efficiency: "production", downtime: "production", manpower: "workforce", quality: "quality", training: "training", audit: "6s", reporting: "dashboards" };
+  var SOL_T = { production: ["Production management", "生产管理"], workforce: ["Workforce management", "人力管理"], quality: ["Quality management", "质量管理"],
+    training: ["Training management", "培训管理"], "6s": ["6S audit management", "6S 稽核管理"], dashboards: ["Manufacturing dashboards", "制造业看板"] };
+  function areaWf(id) { return F && id ? F.workflows(id) : []; }
+  function okArea(id) { return !!(F && F.problem(id)); }
 
   var ICON = {
     flow: '<path d="M3 5h6v5H3zM15 14h6v5h-6z"/><path d="M9 7.500h4a3 3 0 0 1 3 3V14"/>',
@@ -64,11 +75,24 @@
     return '<ol class="flowH ' + (cls || "") + '" aria-label="' + esc(T("Workflow diagram", "流程图")) + '">' +
       w.flow.map(function (f) { return "<li>" + esc(L(f)) + "</li>"; }).join("") + "</ol>";
   }
+  /* me.js paints the label and keeps state; without it there is no Save button */
+  function saveBtn(w) {
+    if (!window.LAOYU_ME) return "";
+    return '<button type="button" class="wfSave" data-save="automation.html#' + w.id + '" data-save-title="' + esc(L(w.title)) + '" aria-pressed="false"><span aria-hidden="true">☆</span> ' + T("Save", "收藏") + "</button>";
+  }
+  function cmpBtn(w) {
+    var on = CMP.indexOf(w.id) > -1;
+    return '<button type="button" class="wfCmpBtn" data-cmp="' + w.id + '" aria-pressed="' + on + '" aria-label="' + esc(T("Compare: ", "对比：") + L(w.title)) + '">' +
+      '<span aria-hidden="true">' + (on ? "☑" : "☐") + "</span> " + T("Compare", "对比") + "</button>";
+  }
   function card(w) {
+    return '<div class="wfCardW">' + cardLink(w) + '<div class="wfCardAct">' + cmpBtn(w) + saveBtn(w) + "</div></div>";
+  }
+  function cardLink(w) {
     return '<a class="card wfCard" href="#' + w.id + '">' +
       '<span class="wfCardTop"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICON.flow + "</svg></span>" + catChip(w) + "</span>" +
       "<h3>" + esc(L(w.title)) + "</h3><p>" + esc(L(w.problem)) + "</p>" +
-      '<span class="chips">' + lvl(w) + bld(w) + (w.time ? '<span class="chip">' + esc(L(w.time)) + "</span>" : "") + "</span>" +
+      '<span class="chips">' + lvl(w) + bld(w) + (w.time ? '<span class="chip">' + esc(L(w.time)) + "</span>" : "") + (w.code ? '<span class="chip g">' + T("Code included", "含代码") + "</span>" : "") + "</span>" +
       '<span class="go">' + T("View workflow →", "查看工作流程 →") + "</span></a>";
   }
 
@@ -119,8 +143,19 @@
         var n = c[0] === "all" ? D.workflows.length : D.workflows.filter(function (w) { return w.cat === c[0]; }).length;
         return '<button type="button" class="labChip" data-cat="' + c[0] + '" aria-pressed="' + (S.cat === c[0]) + '">' + esc(L(c[1])) + ' <span class="n">' + n + "</span></button>";
       }).join("");
+    var pb = $("libProbs");
+    if (pb) {
+      pb.hidden = !F;
+      pb.setAttribute("aria-label", T("Start from a problem area", "从问题领域开始"));
+      pb.innerHTML = F ? '<p class="labProbsH">' + T("Start from a problem:", "从问题开始：") + "</p>" + F.problems.map(function (p) {
+        var n = areaWf(p.id).length;
+        return '<button type="button" class="labChip" data-prob="' + p.id + '" aria-pressed="' + (S.problem === p.id) + '">' + esc(L(p.t)) + ' <span class="n">' + n + "</span></button>";
+      }).join("") : "";
+    }
     $("libSelects").innerHTML =
       sel("level", T("Difficulty", "难度"), LEVELS.map(function (k) { return [k, D.levels[k]]; })) +
+      sel("tb", T("Set-up time", "搭建时间"), Object.keys(D.timeBuckets || {}).map(function (k) { return [k, D.timeBuckets[k]]; })) +
+      sel("code", T("Template code", "模板代码"), [["yes", [T("Included", "含代码"), T("Included", "含代码")]]]) +
       sel("build", T("Build type", "实现方式"), Object.keys(BUILDS).map(function (k) { return [k, BUILDS[k]]; })) +
       sel("area", T("Used in", "适用领域"), Object.keys(AREAS).map(function (k) { return [k, AREAS[k]]; })) +
       sel("tool", T("Tool", "工具"), usedTools().map(function (k) { return [k, D.tools[k]]; }));
@@ -144,6 +179,9 @@
     return fixedQ;
   }
   function matches(w) {
+    if (S.problem && areaWf(S.problem).indexOf(w.id) < 0) return false;
+    if (S.tb && w.tb !== S.tb) return false;
+    if (S.code && !w.code) return false;
     if (S.finder) {
       var f = FINDER.filter(function (x) { return x.id === S.finder; })[0];
       if (f && f.ids.indexOf(w.id) < 0) return false;
@@ -159,10 +197,13 @@
     }
     return true;
   }
-  function anyFilter() { return !!(S.q || S.cat !== "all" || S.level || S.build || S.area || S.tool || S.finder); }
+  function anyFilter() { return !!(S.q || S.cat !== "all" || S.level || S.build || S.area || S.tool || S.finder || S.problem || S.tb || S.code); }
 
   function renderActive() {
     var out = [];
+    if (S.problem && okArea(S.problem)) {
+      out.push('<span class="actChip">' + T("Problem: ", "问题：") + esc(L(F.problem(S.problem).t)) + ' <button type="button" data-clear="problem" aria-label="' + esc(T("Remove problem filter", "移除问题筛选")) + '">✕</button></span>');
+    }
     if (S.finder) {
       var f = FINDER.filter(function (x) { return x.id === S.finder; })[0];
       if (f) out.push('<span class="actChip">' + T("Task: ", "任务：") + esc(L(f.t)) + ' <button type="button" data-clear="finder" aria-label="' + esc(T("Remove task filter", "移除任务筛选")) + '">✕</button></span>');
@@ -173,6 +214,7 @@
 
   function renderList() {
     var list = D.workflows.filter(matches);
+    if (S.problem) { var ord = areaWf(S.problem); list.sort(function (a, b) { return ord.indexOf(a.id) - ord.indexOf(b.id); }); }
     $("wfCount").textContent = T(list.length + (list.length === 1 ? " workflow" : " workflows") + (anyFilter() ? " match" : ""),
       (anyFilter() ? "匹配 " : "共 ") + list.length + " 个工作流程");
     $("wfGrid").innerHTML = list.map(card).join("");
@@ -183,7 +225,56 @@
     [].forEach.call($("libCats").querySelectorAll("[data-cat]"), function (b) { b.setAttribute("aria-pressed", String(S.cat === b.dataset.cat)); });
     [].forEach.call($("libSelects").querySelectorAll("select"), function (s) { s.value = S[s.dataset.f] || ""; });
     [].forEach.call($("finderGrid").querySelectorAll("[data-finder]"), function (b) { b.setAttribute("aria-pressed", String(S.finder === b.dataset.finder)); });
+    if ($("libProbs")) [].forEach.call($("libProbs").querySelectorAll("[data-prob]"), function (b) { b.setAttribute("aria-pressed", String(S.problem === b.dataset.prob)); });
+    renderCmpBar();
   }
+
+  /* ---------- compare (up to 3, built only from the data) ---------- */
+  function renderCmpBar(msg) {
+    var bar = $("wfCmpBar"); if (!bar) return;
+    CMP = CMP.filter(wf);
+    bar.hidden = !CMP.length && !msg;
+    bar.innerHTML = '<span class="wfCmpN">' + (msg ? esc(msg) : T(CMP.length + " of " + CMP_MAX + " selected to compare", "已选 " + CMP.length + "/" + CMP_MAX + " 个进行对比")) + "</span>" +
+      (CMP.length ? '<button type="button" class="btn" data-cmp-open' + (CMP.length < 2 ? ' disabled aria-disabled="true"' : "") + ">" + T("Compare", "对比") + "</button>" +
+        '<button type="button" class="tryLink" data-cmp-clear>' + T("Clear", "清除") + "</button>" : "") +
+      (CMP.length === 1 ? '<small class="muted">' + T("Pick one more to compare.", "再选一个即可对比。") + "</small>" : "");
+  }
+  function paintCmp() {
+    [].forEach.call(document.querySelectorAll("[data-cmp]"), function (b) {
+      var on = CMP.indexOf(b.dataset.cmp) > -1;
+      b.setAttribute("aria-pressed", String(on));
+      b.querySelector("span").textContent = on ? "☑" : "☐";
+    });
+  }
+  function toggleCmp(id) {
+    var at = CMP.indexOf(id);
+    if (at > -1) CMP.splice(at, 1);
+    else if (CMP.length >= CMP_MAX) { renderCmpBar(T("You can compare up to 3. Remove one first.", "最多对比 3 个，请先移除一个。")); return; }
+    else CMP.push(id);
+    paintCmp(); renderCmpBar();
+  }
+  function cmpTable() {
+    var ws = CMP.map(wf).filter(Boolean);
+    function row(k, f) { return "<tr><th scope=\"row\">" + esc(k) + "</th>" + ws.map(function (w) { return "<td>" + f(w) + "</td>"; }).join("") + "</tr>"; }
+    return '<table class="wfCmpT"><thead><tr><td></td>' + ws.map(function (w) { return '<th scope="col"><a href="#' + w.id + '" data-cmp-go>' + esc(L(w.title)) + "</a></th>"; }).join("") + "</tr></thead><tbody>" +
+      row(T("Problem it solves", "解决的问题"), function (w) { return esc(L(w.problem)); }) +
+      row(T("Tools", "工具"), function (w) { return w.tools.map(function (t) { return esc(L(D.tools[t])); }).join(", "); }) +
+      row(T("Difficulty", "难度"), function (w) { return esc(L(D.levels[w.level])); }) +
+      row(T("Set-up time (estimate)", "搭建时间（估计）"), function (w) { return esc(L(w.time)); }) +
+      row(T("Build type", "实现方式"), function (w) { return esc(L(BUILDS[w.build])); }) +
+      row(T("Template code", "模板代码"), function (w) { return w.code ? esc(w.code.kind || "Apps Script") : T("No", "无"); }) +
+      row(T("Steps", "步骤数"), function (w) { return String((w.steps || []).length); }) +
+      "</tbody></table>";
+  }
+  function openCmp() {
+    var dlg = $("wfCmpDlg"); if (!dlg || CMP.length < 2) return;
+    $("wfCmpBody").innerHTML = cmpTable();
+    $("wfCmpTitle").textContent = T("Compare workflows", "对比工作流程");
+    $("wfCmpNote").textContent = T("From the workflow data on this page. Times are estimates.", "内容来自本页的工作流程数据，时间为估计值。");
+    $("wfCmpClose").textContent = T("Close", "关闭");
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  }
+  function closeCmp() { var dlg = $("wfCmpDlg"); if (dlg) { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); } }
 
   /* ---------- detail ---------- */
   function section(title, body, cls) { return '<section class="wfPart' + (cls ? " " + cls : "") + '"><h2>' + esc(title) + "</h2>" + body + "</section>"; }
@@ -210,12 +301,31 @@
       '<pre id="wfCode" class="code" tabindex="0" translate="no">' + esc(w.code.text) + "</pre></div>");
   }
 
+  /* Apply -> Improve: where to go after reading a workflow */
+  function solFor(w) {
+    if (!F) return null;
+    var ids = F.problems.map(function (p) { return p.id; });
+    for (var i = 0; i < ids.length; i++) if (SOL[ids[i]] && areaWf(ids[i]).indexOf(w.id) > -1) return SOL[ids[i]];
+    return null;
+  }
+  function nextSteps(w) {
+    var sol = solFor(w);
+    var a = function (href, b, s) { return '<a class="card wfNext" href="' + href + '"><b>' + b + "</b><span>" + s + "</span></a>"; };
+    return '<section class="wfPart wfNextS"><h2>' + T("What next", "下一步") + '</h2><div class="wfNextG">' +
+      a("#roi", T("Estimate the time saved →", "估算节省的时间 →"), T("Put in your own numbers in the ROI calculator.", "在 ROI 计算器中填入你自己的数字。")) +
+      a("#builder", T("Plan it for your process →", "按你的流程来规划 →"), T("Map your own input, steps and output in the Workflow Builder.", "在流程设计器中梳理你的输入、步骤和输出。")) +
+      (sol ? a("solutions.html#" + sol, T("See it in a solution area →", "在解决方案中查看 →"), esc(L(SOL_T[sol])) + T(": the tools and case study around it.", "：相关工具和案例。"))
+           : a("solutions.html", T("Browse solution areas →", "浏览解决方案 →"), T("Tools, workflows and case studies by area.", "按领域查看工具、工作流程和案例。"))) +
+      "</div></section>";
+  }
+
   function renderDetail(w) {
     var idx = D.workflows.indexOf(w), prev = D.workflows[idx - 1], next = D.workflows[idx + 1];
     var rel = (w.related || []).map(res).filter(Boolean);
     $("wfDetail").innerHTML =
       '<a class="wfBack" href="#library" data-back>' + T("← Automation Library", "← 自动化资源库") + "</a>" +
-      '<header class="wfHead"><span class="chips">' + catChip(w) + lvl(w) + bld(w) + '</span><h1 id="wfTitle" tabindex="-1">' + esc(L(w.title)) + "</h1></header>" +
+      '<header class="wfHead"><span class="chips">' + catChip(w) + lvl(w) + bld(w) + '</span><h1 id="wfTitle" tabindex="-1">' + esc(L(w.title)) + "</h1>" +
+        '<div class="wfCardAct">' + cmpBtn(w) + saveBtn(w) + "</div></header>" +
       section(T("Workflow diagram", "流程图"), flowHtml(w)) +
       '<div class="wfBody">' +
         '<div class="wfMain">' +
@@ -235,6 +345,7 @@
           }).join("") + "</div>") : "") +
         "</aside>" +
       "</div>" +
+      nextSteps(w) +
       '<nav class="wfPager" aria-label="' + esc(T("More workflows", "更多工作流程")) + '">' +
         (prev ? '<a href="#' + prev.id + '">← ' + esc(L(prev.title)) + "</a>" : "<span></span>") +
         (next ? '<a href="#' + next.id + '">' + esc(L(next.title)) + " →</a>" : "<span></span>") +
@@ -242,12 +353,13 @@
   }
 
   /* ---------- routing ---------- */
-  function listHash() { return S.cat !== "all" ? "#cat-" + S.cat : S.tool ? "#tool-" + S.tool : "#library"; }
+  function listHash() { return S.problem ? "#problem-" + S.problem : S.cat !== "all" ? "#cat-" + S.cat : S.tool ? "#tool-" + S.tool : "#library"; }
   function show(fromHash) {
     var h = (location.hash || "").slice(1), w = /^wf-/.test(h) ? wf(h) : null, m;
     if ((m = h.match(/^tool-(.+)$/)) && D.tools[m[1]]) { S.tool = m[1]; S.cat = "all"; }
     if ((m = h.match(/^cat-(.+)$/)) && CATS[m[1]]) { S.cat = m[1]; }
     if ((m = h.match(/^build-(.+)$/)) && BUILDS[m[1]]) { S.build = m[1]; S.cat = "all"; }
+    if ((m = h.match(/^problem-(.+)$/)) && okArea(m[1].toLowerCase())) { S.problem = m[1].toLowerCase(); }
     openId = w ? w.id : null;
     $("wfList").hidden = !!w;
     $("wfDetail").hidden = !w;
@@ -258,7 +370,7 @@
     } else {
       renderList();
       document.title = T("Automation Lab | LAOYUTALKS", "自动化实验室 | 老鱼 LAOYUTALKS");
-      if (fromHash && /^(tool|cat|build)-/.test(h)) $("library").scrollIntoView();
+      if (fromHash && /^(tool|cat|build|problem)-/.test(h)) $("library").scrollIntoView();
     }
   }
   function renderAll() { renderModules(); renderFinder(); renderFeatured(); renderFilters(); show(false); }
@@ -310,13 +422,23 @@
     document.addEventListener("click", function (e) {
       var t;
       if ((t = e.target.closest("[data-cat]")) && t.closest("main")) { S.cat = t.dataset.cat; toList(false); return; }
+      if ((t = e.target.closest("[data-prob]"))) {
+        S.problem = S.problem === t.dataset.prob ? "" : t.dataset.prob;
+        toList(false); return;
+      }
+      if ((t = e.target.closest("[data-cmp]"))) { toggleCmp(t.dataset.cmp); return; }
+      if (e.target.closest("[data-cmp-open]")) { openCmp(); return; }
+      if (e.target.closest("[data-cmp-clear]")) { CMP = []; paintCmp(); renderCmpBar(); return; }
+      if (e.target.closest("[data-cmp-close]")) { closeCmp(); return; }
+      if (e.target.closest("[data-cmp-go]")) { closeCmp(); return; }
       if ((t = e.target.closest("[data-finder]"))) {
         S.finder = S.finder === t.dataset.finder ? "" : t.dataset.finder;
         renderFinder(); toList(!!S.finder); return;
       }
       if ((t = e.target.closest("[data-clear]"))) {
         if (t.dataset.clear === "finder") S.finder = "";
-        else { S.q = ""; S.cat = "all"; S.level = ""; S.build = ""; S.area = ""; S.tool = ""; S.finder = ""; $("libQ").value = ""; }
+        else if (t.dataset.clear === "problem") S.problem = "";
+        else { S.q = ""; S.cat = "all"; S.level = ""; S.build = ""; S.area = ""; S.tool = ""; S.finder = ""; S.problem = ""; S.tb = ""; S.code = ""; $("libQ").value = ""; }
         toList(false); $("libQ").focus(); return;
       }
       if ((t = e.target.closest("[data-copy]")) && $(t.dataset.copy)) { copy(t, t.dataset.copy); return; }
@@ -330,10 +452,18 @@
         if (c) c.focus(); else $("library").scrollIntoView();
       }
     });
+    if ($("wfCmpDlg")) $("wfCmpDlg").addEventListener("close", function () {
+      if (/^#wf-/.test(location.hash)) return; /* a workflow link in the table was followed */
+      var b = document.querySelector("[data-cmp-open]"); if (b) b.focus();
+    });
     window.addEventListener("hashchange", function () { show(true); });
     window.addEventListener("popstate", function () { show(true); });
     document.addEventListener("laoyu:lang", renderAll);
+    /* ?problem=<id> (from the homepage, Resources finder and solutions page) opens that area */
+    var qp = (new URLSearchParams(location.search).get("problem") || "").trim().toLowerCase().slice(0, 40);
+    if (okArea(qp)) S.problem = qp;
     renderAll();
-    if (/^#(wf|tool|cat|build)-/.test(location.hash)) show(true);
+    if (/^#(wf|tool|cat|build|problem)-/.test(location.hash)) show(true);
+    else if (S.problem) setTimeout(function () { $("library").scrollIntoView(); }, 200);
   });
 })();

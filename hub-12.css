@@ -1,0 +1,77 @@
+/* =========================================================
+   LAOYUTALKS 12.0 — Phase 4 (automation.html) and Phase 5 (solutions.html)
+   Uses the tokens in tokens.css only; light and dark come from them.
+   ========================================================= */
+
+/* ---------- Phase 4: Automation Library ---------- */
+.libProbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.libProbs[hidden] { display: none; }
+.labProbsH { margin: 0 6px 0 0; font-weight: 600; font-size: 14px; color: var(--muted); }
+.libProbs .labChip { background: var(--bg); }
+.libProbs .labChip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+.wfCardW { display: flex; flex-direction: column; min-width: 0; }
+.wfCardW > .wfCard { flex: 1; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.wfCardAct { display: flex; gap: 8px; flex-wrap: wrap; }
+.wfCardW > .wfCardAct { padding: 8px 12px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--r-card) var(--r-card); background: var(--surface); }
+.wfHead .wfCardAct { margin-top: 10px; }
+.wfCmpBtn, .wfSave { min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--bg); color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer; }
+.wfCmpBtn:hover, .wfSave:hover { border-color: var(--green); color: var(--green); }
+.wfCmpBtn[aria-pressed="true"], .wfSave[aria-pressed="true"] { background: var(--green-soft); border-color: var(--green); color: var(--green); font-weight: 600; }
+
+.wfCmpBar { position: sticky; bottom: 12px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 18px auto 0; padding: 10px 14px; max-width: 640px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-card); background: var(--surface); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
+.wfCmpBar[hidden] { display: none; }
+.wfCmpN { font-weight: 600; flex: 1 1 200px; }
+.wfCmpBar .btn[disabled] { opacity: .5; cursor: default; }
+
+.wfCmpDlg { width: min(980px, calc(100vw - 24px)); max-height: calc(100vh - 40px); padding: 18px; border: 1px solid var(--line-strong); border-radius: var(--r-card); background: var(--surface); color: var(--ink); }
+.wfCmpDlg::backdrop { background: rgba(4, 12, 22, .6); }
+.wfCmpHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.wfCmpHead h2 { margin: 0; font-size: 20px; }
+.wfCmpScroll { overflow-x: auto; }
+.wfCmpT { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 14px; }
+.wfCmpT th, .wfCmpT td { padding: 10px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.wfCmpT thead th { border-top: 0; font-size: 15px; }
+.wfCmpT tbody th { width: 160px; color: var(--muted); font-weight: 600; }
+@media (max-width: 640px) { .wfCmpDlg { padding: 14px; } .wfCmpT { min-width: 480px; font-size: 13px; } .wfCmpT th, .wfCmpT td { padding: 8px; } .wfCmpT tbody th { width: 92px; } }
+
+.wfNextG { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.wfNext { display: flex; flex-direction: column; gap: 4px; color: inherit; text-decoration: none; }
+.wfNext b { color: var(--green); }
+.wfNext:hover { border-color: var(--green); }
+.wfNext span { color: var(--muted); font-size: 14px; }
+@media (max-width: 900px) { .wfNextG { grid-template-columns: 1fr; } }
+
+/* ---------- Phase 5: Manufacturing Solutions Hub ---------- */
+.solPick { display: grid; gap: 14px; }
+.solPickQ { margin: 0; padding: 0; border: 0; }
+.solPickQ legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
+.solPickO { display: flex; flex-wrap: wrap; gap: 8px; }
+.solPickO label { position: relative; }
+.solPickO input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.solPickO span { display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--bg); cursor: pointer; font-size: 14px; }
+.solPickO input:checked + span { background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 600; }
+.solPickO input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+.solPickAct { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.solPickOut { padding: 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
+.solPickOut:empty { display: none; }
+.solPickOut h3 { margin: 4px 0 8px; }
+.solPickOut ul { margin: 8px 0; padding-left: 20px; }
+.solPickOut .err { color: var(--bad); font-weight: 600; margin: 0; }
+
+.solMore { grid-column: 1 / -1; display: grid; gap: 14px; margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--line); }
+.solRoad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: road; }
+.solRoad > li { padding: 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--bg); }
+.solRoad h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 15px; }
+.solRoad h4::before { counter-increment: road; content: counter(road); display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--teal-soft); color: var(--teal-ink); font-size: 13px; }
+.solRoad ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.solRoad li li { margin: 4px 0; }
+.solRoad .muted { font-size: 13px; }
+.solAuto { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.solAuto a { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); color: inherit; text-decoration: none; }
+.solAuto a:hover { border-color: var(--green); }
+.solAuto .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.solLinks { display: flex; flex-wrap: wrap; gap: 8px 18px; font-weight: 600; }
+.solNav a[aria-current="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+@media (max-width: 900px) { .solRoad, .solAuto { grid-template-columns: 1fr; } }

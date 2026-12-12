@@ -75,6 +75,8 @@
     return q.indexOf(w) > -1;
   }
 
+  /* filler words skipped by the plain text match, so "we keep running out" doesn't match "Keep the team sheets" */
+  var STOP = ["keep", "keeps", "have", "with", "want", "need", "more", "very", "they", "them", "this", "that", "from", "what", "when", "where", "which", "about", "into", "just", "also", "some", "every", "always", "still", "much", "many", "help", "good", "better", "would", "could", "should", "being", "been", "there", "their", "your", "ours"];
   function recommend(text) {
     var S = window.LAOYU_SPELL, q = norm(text).replace(/\s+/g, " ").trim();
     if (S) {
@@ -100,7 +102,7 @@
       });
     });
     /* plain text match on titles and problems, for needs no intent covers */
-    var words = q.split(/[\s,.;:!?，。；：！？]+/).filter(function (w) { return w.length > 3 || /[一-鿿]{2,}/.test(w); });
+    var words = q.split(/[\s,.;:!?，。；：！？]+/).filter(function (w) { return (w.length > 3 && STOP.indexOf(w) < 0) || /[一-鿿]{2,}/.test(w); });
     D.resources.forEach(function (r) {
       var hay = norm([r.title, r.problem, r.desc].map(function (a) { return a ? a.join(" ") : ""; }).join(" "));
       var hit = words.filter(function (w) { return hay.indexOf(w) > -1; });
@@ -180,6 +182,23 @@
   ];
   function problem(id) { return PROBLEMS.filter(function (p) { return p.id === id; })[0] || null; }
 
+  /* LAOYUTALKS 12.0 Phase 4: the Automation Library workflows for each problem area, best first.
+     Hand-picked from workflows-data.js; one list used by automation.html and solutions.html. */
+  var AREA_WF = {
+    efficiency: ["wf-production-report", "wf-downtime-qr", "wf-excel-summary", "wf-sheets-combine", "wf-excel-combine", "wf-mgmt-reporting"],
+    manpower: ["wf-manpower", "wf-due-alerts", "wf-request-approval", "wf-power-approval"],
+    downtime: ["wf-downtime-qr", "wf-make-ai-triage", "wf-appsheet", "wf-make-alerts", "wf-production-report"],
+    quality: ["wf-ai-rca", "wf-forms-checklist", "wf-make-alerts", "wf-doc-generation"],
+    training: ["wf-due-alerts", "wf-manpower", "wf-doc-generation"],
+    audit: ["wf-appsheet-6s", "wf-forms-checklist", "wf-sheets", "wf-meeting-actions"],
+    inventory: ["wf-sheets-combine", "wf-forms-checklist", "wf-make-alerts", "wf-request-approval"],
+    reporting: ["wf-production-report", "wf-mgmt-reporting", "wf-excel-summary", "wf-excel-pdf", "wf-sheets-combine", "wf-excel-combine", "wf-meeting-actions", "wf-ai-email", "wf-inbox-templates"]
+  };
+  function workflows(id) {
+    var W = D && D.workflows ? D.workflows : [];
+    return (AREA_WF[id] || []).filter(function (x) { return W.some(function (w) { return w.id === x; }); });
+  }
+
   /* Recommendations for one problem area: each intent's list, interleaved so every intent is represented */
   function byProblem(id) {
     var p = problem(id), out = { intents: [], items: [], assistant: null, guide: null, source: "local", problem: id };
@@ -221,5 +240,5 @@
   }
 
   window.LAOYU_FINDER = { recommend: recommend, ask: ask, label: label, setAdapter: function (fn) { adapter = typeof fn === "function" ? fn : null; }, intents: INTENTS,
-    problems: PROBLEMS, problem: problem, byProblem: byProblem, reason: reason, related: related };
+    problems: PROBLEMS, problem: problem, byProblem: byProblem, workflows: workflows, reason: reason, related: related };
 })();

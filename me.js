@@ -18,7 +18,8 @@
   function zh() { return document.documentElement.getAttribute("data-lang") === "zh"; }
   function T(en, cn) { var I = window.LAOYU_I18N; return I && I.pick ? I.pick(en, cn) : (zh() ? cn : en); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function okPage(u) { return typeof u === "string" && /^[a-z0-9-]+\.html$/.test(u); }
+  /* a page, or (12.0) one workflow in the Automation Library: automation.html#wf-… */
+  function okPage(u) { return typeof u === "string" && (/^[a-z0-9-]+\.html$/.test(u) || /^automation\.html#wf-[a-z0-9-]+$/.test(u)); }
 
   /* read defensively: anything malformed is dropped */
   function load() {
@@ -47,7 +48,7 @@
     if (!had) d.saved.unshift({ u: u, t: t || "", at: Date.now() });
     d.saved = d.saved.slice(0, MAX_SAVED);
     var ok = store(d);
-    if (ok && window.LAOYU_TRACK) window.LAOYU_TRACK(had ? "unsave" : "save", { tool: u.replace(/\.html$/, "") });
+    if (ok && window.LAOYU_TRACK) window.LAOYU_TRACK(had ? "unsave" : "save", { tool: u.replace(/\.html(#|$)/, "$1") });
     return ok ? !had : had;
   }
 
