@@ -45,9 +45,13 @@
 
   function miniCard(it) {
     var r = res(it.id); if (!r) return "";
-    var why = it.why && it.why.length ? '<small class="hvWhy">' + esc(T("Matches: ", "匹配：")) + esc(it.why.slice(0, 2).join(", ")) + "</small>" : "";
+    /* 12.0: a reason in words when the finder knows the need, otherwise the matched words */
+    var rs = F && F.reason ? F.reason(it) : null;
+    var why = rs ? '<small class="hvWhy">' + esc(L(rs)) + "</small>" :
+      it.why && it.why.length ? '<small class="hvWhy">' + esc(T("Matches: ", "匹配：")) + esc(it.why.slice(0, 2).join(", ")) + "</small>" : "";
+    var meta = '<small class="hvMeta">' + esc([D.levels && D.levels[r.level] ? L(D.levels[r.level]) : "", r.setup ? L(r.setup) : ""].filter(Boolean).join(" · ")) + "</small>";
     return '<li><a class="hvMini" href="' + esc(r.url) + '"><span class="hvMiniTop"><span class="chip">' + esc(typeName(r)) + "</span>" +
-      (catName(r) ? '<span class="hvCat">' + esc(catName(r)) + "</span>" : "") + "</span><b>" + esc(L(r.title)) + "</b><em>" + esc(L(r.problem)) + "</em>" + why + "</a></li>";
+      (catName(r) ? '<span class="hvCat">' + esc(catName(r)) + "</span>" : "") + "</span><b>" + esc(L(r.title)) + "</b><em>" + esc(L(r.problem)) + "</em>" + why + meta + "</a></li>";
   }
 
   /* ---------- 1. Hero problem finder ---------- */
@@ -133,8 +137,9 @@
 
   /* ---------- 3. Section rail ---------- */
   var RAIL = [
-    ["products", ["Platform", "平台"]], ["popular", ["Free tools", "免费工具"]], ["problems", ["Problems", "问题"]],
-    ["ask", ["ASK LAOYU", "问老鱼"]], ["cases", ["Case studies", "案例"]], ["areas", ["Manufacturing × AI", "制造 × AI"]],
+    ["ecosystem", ["Six pillars", "六大板块"]], ["problems", ["Problems", "问题"]], ["popular", ["Resources", "资源"]],
+    ["automate", ["Automation", "自动化"]], ["solutions", ["Solutions", "解决方案"]], ["cases", ["Case studies", "案例"]],
+    ["ask", ["ASK LAOYU", "问老鱼"]], ["areas", ["Manufacturing × AI", "制造 × AI"]],
     ["learn", ["Learn", "学习"]], ["story", ["About LAOYU", "关于老鱼"]], ["community", ["Community", "社区"]]
   ];
   function rail() {
@@ -181,6 +186,7 @@
     if (!box || !panel || !F) return;
     function tiles() { return [].slice.call(box.querySelectorAll("a.prob")); }
     function query(a) { try { return new URL(a.getAttribute("href"), location.href).searchParams.get("find") || ""; } catch (e) { return ""; } }
+    function area(a) { try { return new URL(a.getAttribute("href"), location.href).searchParams.get("problem") || ""; } catch (e) { return ""; } }
     function prep() {
       tiles().forEach(function (a, i) {
         a.setAttribute("role", "button");
@@ -193,8 +199,9 @@
     function show(i, focus) {
       var a = tiles()[i]; if (!a) return;
       openTile = i; prep();
-      var q = query(a), r = F.recommend(q), items = r.items.slice(0, 3);
-      var title = a.querySelector("p") ? a.querySelector("p").textContent : q;
+      var pid = area(a), q = query(a), r = pid && F.byProblem ? F.byProblem(pid) : F.recommend(q), items = r.items.slice(0, 3);
+      var title = pid && a.querySelector("h3") ? a.querySelector("h3").textContent : a.querySelector("p") ? a.querySelector("p").textContent : q;
+      if (pid && !q) q = title;
       panel.innerHTML = '<div class="hvPanelHead"><div><span class="kicker">' + esc(T("Recommended for", "推荐用于")) + "</span><h3>" + esc(title) + "</h3></div>" +
         '<button type="button" class="hvClose" data-hv-close aria-label="' + esc(T("Close recommendations", "关闭推荐")) + '">×</button></div>' +
         '<ul class="hvMiniList">' + items.map(miniCard).join("") + "</ul>" +
@@ -230,7 +237,7 @@
   /* ---------- 5. Popular tools: category tabs ---------- */
   var POP_ALL = ["oee-loss-calculator", "8d-report", "manpower-gap-calculator", "shift-handover", "tool-excel-formula", "training-matrix"];
   var TABS = [
-    ["all", ["Popular", "热门"], null],
+    ["all", ["Starter picks", "入门推荐"], null],
     ["production", ["Manufacturing", "制造"], ["production"]],
     ["quality", ["Quality", "质量"], ["quality"]],
     ["people", ["Management", "管理"], ["manpower"]],

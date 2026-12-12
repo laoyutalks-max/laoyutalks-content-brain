@@ -76,6 +76,15 @@
   ];
   function problems() {
     var box = $("hProblems"); if (!box) return;
+    /* 12.0: the eight Finder 2.0 problem areas; each tile opens the finder on that area */
+    var F = window.LAOYU_FINDER;
+    if (F && F.problems) {
+      box.innerHTML = F.problems.map(function (x) {
+        return '<a class="card tile prob" href="resources.html?problem=' + x.id + '#finder"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + x.ico + "</svg></span>" +
+          "<div><h3>" + esc(L(x.t)) + "</h3><p>" + esc(L(x.d)) + '</p><span class="go">' + T("Find tools →", "查找工具 →") + "</span></div></a>";
+      }).join("");
+      return;
+    }
     box.innerHTML = PROBLEMS.map(function (x) {
       var q = zh() ? x.q[1] : x.q[0];
       return '<a class="card tile prob" href="resources.html?find=' + encodeURIComponent(q) + '"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + x.ico + "</svg></span>" +

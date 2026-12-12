@@ -1,0 +1,122 @@
+/* =========================================================
+   LAOYUTALKS 12.0 — homepage layer (index.html only)
+   Journey strip, six-pillar explorer, automation and
+   manufacturing-solution showcases, eight problem areas,
+   reveal on scroll. Uses the tokens in tokens.css, so it
+   follows the light and dark themes.
+   ========================================================= */
+
+/* ---------- Journey strip: Discover → Identify → Find → Apply → Improve ---------- */
+.h12Journey { border-bottom: 1px solid var(--line); background: var(--surface); }
+.h12Journey ol { list-style: none; margin: 0 auto; padding-block: 14px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; counter-reset: none; }
+.h12Journey li { position: relative; min-width: 0; }
+.h12Journey li + li::before { content: ""; position: absolute; left: -8px; top: 50%; width: 8px; height: 1px; background: var(--line-strong); }
+.h12Journey a { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; align-items: center; min-height: var(--tap); padding: 8px 10px; border: 1px solid transparent; border-radius: var(--r-card); color: var(--ink); text-decoration: none; transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease); }
+.h12Journey a:hover { border-color: var(--line-strong); }
+.h12Journey a.on { border-color: var(--blue); background: var(--green-soft); }
+.h12Journey a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.h12Journey .n { grid-row: 1 / 3; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--teal-soft); color: var(--teal-ink); font-weight: 700; font-size: 13px; }
+.h12Journey a.on .n { background: var(--blue); color: var(--on-green); }
+.h12Journey b { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.h12Journey small { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+
+/* ---------- Six-pillar explorer ---------- */
+.h12Pil { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 18px; }
+.h12Pil:not(.on) { display: block; }
+.h12PilFallback { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; list-style: none; font-weight: 600; }
+.h12PilTabs { display: flex; flex-direction: column; gap: 6px; }
+.h12PilTabs button { display: grid; grid-template-columns: 28px 24px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 58px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease), background var(--dur) var(--ease); }
+.h12PilTabs button:hover { border-color: var(--line-strong); transform: translateX(2px); }
+.h12PilTabs button[aria-selected="true"] { border-color: var(--blue); background: var(--green-soft); box-shadow: inset 3px 0 0 var(--blue); }
+.h12PilTabs button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.h12PilTabs .num { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
+.h12PilTabs svg, .h12PilIco svg { width: 22px; height: 22px; fill: none; stroke: var(--teal-ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.h12PilTabs b { display: block; font-size: 13px; letter-spacing: .08em; }
+.h12PilTabs small { display: block; font-size: 13px; color: var(--muted); }
+.h12PilPanel { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 26px 28px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-sm); }
+.h12PilPanel::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--blue), var(--teal)); }
+.h12PilPanel:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.h12PilHead { display: flex; align-items: center; gap: 10px; }
+.h12PilIco { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--teal-soft); }
+.h12PilPanel .kicker { color: var(--teal-ink); letter-spacing: .12em; }
+.h12PilPanel h3 { font-size: clamp(20px, 2.2vw, 26px); line-height: 1.2; }
+.h12PilPanel > p { color: var(--muted); font-size: 15.5px; max-width: 60ch; }
+.h12PilPanel .ticks { margin: 4px 0 0; }
+.h12Best { font-size: 14px; font-weight: 600; color: var(--ink) !important; }
+.h12PilGo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: auto; padding-top: 10px; }
+.h12PilGo .lk { font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .h12Pil.on .h12PilPanel > * { animation: h12In .35s var(--ease) both; }
+  .h12Pil.on .h12PilPanel > :nth-child(2) { animation-delay: .03s; }
+  .h12Pil.on .h12PilPanel > :nth-child(3) { animation-delay: .06s; }
+  .h12Pil.on .h12PilPanel > :nth-child(n+4) { animation-delay: .09s; }
+}
+@keyframes h12In { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Eight problem areas ---------- */
+.hvProbSec #hProblems { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* ---------- Automation showcase ---------- */
+.h12Auto { text-decoration: none; color: inherit; transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.h12Auto:hover { border-color: var(--blue); transform: translateY(-3px); box-shadow: var(--shadow); }
+.h12Auto .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.h12Auto .h12Prob { font-size: 14px; }
+.h12Flow { list-style: none; margin: 4px 0 0; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; border-radius: var(--r-ctl); background: var(--bg); font-size: 12.5px; color: var(--ink); }
+.h12Flow li { display: inline-flex; align-items: center; }
+.h12Flow li + li::before { content: "→"; margin: 0 7px; color: var(--teal-ink); }
+.h12Auto .tMeta svg { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 2; }
+.h12Auto .go { font-weight: 600; color: var(--blue); }
+#automate .h5Honest { margin-top: 16px; }
+
+/* ---------- Manufacturing solutions showcase ---------- */
+.h12SolGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.h12Sol { position: relative; }
+.h12Sol .num { font-size: 12px; font-weight: 700; color: var(--teal-ink); letter-spacing: .08em; }
+.h12Sol h3 a { color: var(--ink); text-decoration: none; }
+.h12Sol h3 a:hover { color: var(--blue); }
+.h12Sol > p:not(.h12Start) { font-size: 14px; }
+.h12Start { margin-top: 4px; font-size: 11.5px !important; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.h12Tools { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.h12Tools a { color: var(--ink); text-underline-offset: 3px; }
+.h12Tools a:hover { color: var(--blue); }
+.h12Sol .go { margin-top: auto; padding-top: 6px; font-weight: 600; color: var(--blue); text-decoration: none; }
+.h12SolAll { justify-content: center; gap: 8px; text-decoration: none; color: inherit; border-style: dashed; background: transparent; }
+.h12SolAll b { font-size: 16px; color: var(--blue); }
+.h12SolAll span { font-size: 14px; color: var(--muted); }
+.h12SolAll:hover { border-color: var(--blue); }
+.h12Sol:hover { border-color: var(--line-strong); }
+
+/* ---------- Finder mini cards: difficulty and time ---------- */
+.hvMeta { font-size: 12px; color: var(--muted); }
+.hvFindOut .hvMeta { color: #8fa3b8; }
+
+/* ---------- Reveal on scroll (added by home-12.js only below the fold, never with reduced motion) ---------- */
+.h12Rv { opacity: 0; transform: translateY(16px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.h12Rv.in { opacity: 1; transform: none; }
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1100px) {
+  .h12SolGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .h12Pil.on { grid-template-columns: 1fr; }
+  .h12PilTabs { flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; scrollbar-width: thin; }
+  .h12PilTabs button { flex: 0 0 auto; grid-template-columns: 24px auto; scroll-snap-align: start; min-height: var(--tap); }
+  .h12PilTabs .num, .h12PilTabs small { display: none; }
+  .hvProbSec #hProblems { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .h12Journey ol { grid-template-columns: repeat(5, minmax(150px, 1fr)); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .h12Journey ol::-webkit-scrollbar { display: none; }
+  .h12Journey li { scroll-snap-align: start; }
+}
+/* ---------- Phone ---------- */
+@media (max-width: 640px) {
+  .h12Journey ol { grid-template-columns: repeat(5, minmax(132px, 1fr)); padding-block: 10px; }
+  .h12Journey small { display: none; }
+  .h12PilPanel { padding: 20px 18px; }
+  .h12AutoGrid, .h12SolGrid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding-bottom: 6px; }
+  .h12AutoGrid > .h12Auto, .h12SolGrid > .card { flex: 0 0 84%; scroll-snap-align: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h12Auto, .h12PilTabs button, .h12Journey a { transition: none !important; }
+  .h12Auto:hover, .h12PilTabs button:hover { transform: none; }
+}

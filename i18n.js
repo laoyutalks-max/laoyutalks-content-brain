@@ -562,6 +562,7 @@
 
     /* LAOYUTALKS 3.0 homepage */
     "LAOYUTALKS | Solve Real Problems. Work Smarter with AI.": "LAOYUTALKS 老鱼说 | 解决真实问题，用 AI 更聪明地工作",
+    "LAOYUTALKS | Practical Intelligence for Manufacturing Professionals": "LAOYUTALKS 老鱼说 | 为制造业专业人士打造的实用智能",
     "Learn": "学习",
     "AI Lab": "AI 实验室",
     "Practical AI × Manufacturing × Workplace Productivity": "实用 AI × 制造业 × 职场效率",

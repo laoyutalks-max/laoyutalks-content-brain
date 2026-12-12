@@ -31,6 +31,8 @@
       rec: ["oee-loss-calculator", "production-kpi-dashboard", "tool-downtime-analysis", "demo-daily-report", "supervisor-daily-planner"], ask: "manufacturing", guide: "oee-in-ten-minutes" },
     { id: "material", label: ["material loss and cost", "物料损耗与成本"], w: ["material", "bom", "waste", "consumption", "overfill", "物料", "用料", "损耗", "超耗", "浪费", "成本"],
       rec: ["material-loss-calculator", "oee-loss-calculator", "fishbone-5why"], ask: "manufacturing", guide: null },
+    { id: "inventory", label: ["inventory and stock", "库存与备料"], w: ["inventory", "stock", "stockout", "out of stock", "shortage", "warehouse", "store room", "fifo", "kitting", "line side", "库存", "缺料", "仓库", "备料", "先进先出", "物料短缺"],
+      rec: ["material-loss-calculator", "wf-sheets-combine", "production-kpi-dashboard", "wf-forms-checklist", "weekly-action-tracker"], ask: "data", guide: null },
     { id: "reports", label: ["too many reports", "报告太多"], w: ["too many reports", "reports", "paperwork", "admin work", "nobody reads", "报告太多", "没人看", "文书"],
       rec: ["report-audit", "demo-daily-report", "wf-production-report"], ask: "management", guide: null },
     { id: "downtime", label: ["downtime and breakdowns", "停机与故障"], w: ["downtime", "breakdown", "stops", "stoppage", "machine", "maintenance", "jam", "停机", "故障", "设备", "维修", "卡料"],
@@ -127,6 +129,97 @@
     }, function () { return local; });
   }
 
-  function label(id) { var it = INTENTS.filter(function (x) { return x.id === id; })[0]; return it ? it.label : null; }
-  window.LAOYU_FINDER = { recommend: recommend, ask: ask, label: label, setAdapter: function (fn) { adapter = typeof fn === "function" ? fn : null; }, intents: INTENTS };
+  function intent(id) { return INTENTS.filter(function (x) { return x.id === id; })[0]; }
+  function label(id) { var it = intent(id); return it ? it.label : null; }
+
+  /* ---------- 12.0: Finder 2.0 ----------
+     The goal behind each need, used to say why its tools were picked: [English, 中文].
+     Written as the goal, not as what each tool does, so it holds for every tool in the set. */
+  var WHY = {
+    manpower: ["match people and skills to today's work", "把今天的工作与人员和技能对上"],
+    training: ["see who is qualified for what and close the gaps", "看清谁能做什么，并补上缺口"],
+    oee: ["see where output is lost and which loss to tackle first", "看清产量损失在哪里、先解决哪一项"],
+    material: ["control material use and what it costs", "控制用料及其成本"],
+    inventory: ["control material use and spot shortages early", "控制用料，及早发现短缺"],
+    reports: ["keep only the reports people actually use", "只保留真正有人用的报告"],
+    downtime: ["cut stops by fixing the causes that cost the most time", "解决损失时间最多的原因，减少停机"],
+    schedule: ["plan the day around people, machines and orders", "围绕人员、设备和订单安排当天计划"],
+    quality: ["contain a defect and fix it for good", "围堵缺陷并彻底解决"],
+    rootcause: ["find the real cause before anyone acts", "在行动前找到真正的原因"],
+    handover: ["hand over every shift completely and quickly", "让每次交接班完整又快速"],
+    report: ["turn raw numbers into reports people act on", "把原始数据变成大家会据此行动的报告"],
+    excel: ["get the formula or sheet layout right", "用对公式和表格结构"],
+    automate: ["take repeated manual work off your hands", "把重复的手工工作交给自动化"],
+    meeting: ["turn meetings into owners, dates and follow-up", "把会议变成负责人、日期和跟进"],
+    people: ["handle hard conversations and team issues", "处理困难的谈话和团队问题"],
+    escalate: ["set out the case so a decision gets made", "把情况讲清楚，让决定得以做出"],
+    admin: ["cut routine writing and paperwork", "减少例行的写作和文书工作"],
+    ai: ["use AI on the task safely and practically", "安全、实用地用 AI 处理这项工作"],
+    email: ["write clear emails faster", "更快地写出清晰的邮件"],
+    digital: ["replace paper checks and audits with simple digital forms", "用简单的数字表单取代纸质点检和稽核"]
+  };
+
+  /* The eight problem areas people pick from. Each one runs the intents it names, best first. */
+  var PROBLEMS = [
+    { id: "efficiency", t: ["Production efficiency", "生产效率"], d: ["Output behind plan, losses nobody can size", "产量落后计划，损失说不清有多大"], in: ["oee", "schedule"],
+      ico: '<path d="M4 19h16"/><path d="M6 16V9M11 16V5M16 16v-4"/><path d="m15 7 3-3 3 3"/>' },
+    { id: "manpower", t: ["Manpower planning", "人力规划"], d: ["Short of people, or the wrong skills on the line", "人手不够，或产线上技能不匹配"], in: ["manpower", "schedule"],
+      ico: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 14.5c3 0 6 1.5 6 4.5"/>' },
+    { id: "downtime", t: ["OEE and downtime", "OEE 与停机"], d: ["Stops eat into output and the causes repeat", "停机吞掉产量，原因反复出现"], in: ["downtime", "oee"],
+      ico: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' },
+    { id: "quality", t: ["Quality and root cause", "质量与根本原因"], d: ["The same defect or complaint keeps coming back", "同样的缺陷或投诉反复出现"], in: ["quality", "rootcause"],
+      ico: '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>' },
+    { id: "training", t: ["Training and competency", "培训与能力"], d: ["Not sure who is qualified for which job", "不清楚谁有资格做哪项工作"], in: ["training", "people"],
+      ico: '<path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.5 3 5 3s5-1.5 5-3v-5"/>' },
+    { id: "audit", t: ["6S and audit", "6S 与稽核"], d: ["Paper audits, findings that never close", "纸质稽核，问题总是关不掉"], in: ["digital"],
+      ico: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v3h6V3M8.5 12l2 2 4-4M8.5 17h7"/>' },
+    { id: "inventory", t: ["Inventory and material", "库存与物料"], d: ["Shortages, overuse and stock records that disagree", "缺料、超耗，库存记录对不上"], in: ["inventory", "material"],
+      ico: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>' },
+    { id: "reporting", t: ["Reporting and productivity", "报告与工作效率"], d: ["Reports, handovers and admin take too long", "报告、交接和行政工作太花时间"], in: ["report", "reports", "handover", "admin", "meeting", "automate"],
+      ico: '<path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 14h6M9 18h4"/>' }
+  ];
+  function problem(id) { return PROBLEMS.filter(function (p) { return p.id === id; })[0] || null; }
+
+  /* Recommendations for one problem area: each intent's list, interleaved so every intent is represented */
+  function byProblem(id) {
+    var p = problem(id), out = { intents: [], items: [], assistant: null, guide: null, source: "local", problem: id };
+    if (!p) return out;
+    var its = p.in.map(intent).filter(Boolean), seen = {}, longest = 0;
+    out.intents = its.map(function (it) { return it.id; });
+    its.forEach(function (it) { longest = Math.max(longest, it.rec.length); });
+    for (var i = 0; i < longest; i++) its.forEach(function (it) {
+      var rid = it.rec[i];
+      if (!rid || !res(rid)) return;
+      if (seen[rid]) { if (seen[rid].via.indexOf(it.id) < 0) seen[rid].via.push(it.id); return; }
+      seen[rid] = { id: rid, score: 100 - out.items.length, why: [], via: [it.id] };
+      out.items.push(seen[rid]);
+    });
+    out.items = out.items.slice(0, 6);
+    if (its[0]) { out.assistant = its[0].ask; out.guide = its[0].guide || (its[1] && its[1].guide) || null; }
+    return out;
+  }
+
+  /* One sentence on why an item was recommended, [English, 中文]; null when only its description matched */
+  function reason(item) {
+    var it = item && item.via && item.via.length ? intent(item.via[0]) : null, w = it && WHY[it.id];
+    if (!w) return null;
+    return ["Picked for " + it.label[0] + ", to help you " + w[0] + ".", "针对" + it.label[1] + "推荐，帮助你" + w[1] + "。"];
+  }
+
+  /* Related resources: the resource's own "related" list first, then tools recommended for the same needs */
+  function related(id, n, skip) {
+    var r = res(id), score = {}, order = [];
+    skip = (skip || []).concat(id);
+    function add(x, s) { if (skip.indexOf(x) > -1 || !res(x)) return; if (!(x in score)) { score[x] = 0; order.push(x); } score[x] += s; }
+    if (r && r.related) r.related.forEach(function (x) { add(x, 50); });
+    INTENTS.forEach(function (it) {
+      var at = it.rec.indexOf(id); if (at < 0) return;
+      it.rec.forEach(function (x, i) { add(x, Math.max(1, 10 - Math.abs(i - at))); });
+    });
+    var first = {}; order.forEach(function (x, i) { first[x] = i; });
+    return order.slice().sort(function (a, b) { return score[b] - score[a] || first[a] - first[b]; }).slice(0, n || 3);
+  }
+
+  window.LAOYU_FINDER = { recommend: recommend, ask: ask, label: label, setAdapter: function (fn) { adapter = typeof fn === "function" ? fn : null; }, intents: INTENTS,
+    problems: PROBLEMS, problem: problem, byProblem: byProblem, reason: reason, related: related };
 })();
