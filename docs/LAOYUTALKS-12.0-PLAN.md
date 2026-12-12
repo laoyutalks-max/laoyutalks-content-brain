@@ -27,7 +27,7 @@ Reusable: `tokens.css` / `ui.css` (design tokens), `i18n.js`, `resources-data.js
 - Related resources under each result. "Popular" will be called "Starter picks" (curated): the site has no usage data that would support "popular".
 - Still local keyword matching, labelled as such. Nothing typed is sent anywhere.
 
-## Phase 4 — Automation Workflow Library (plan written by Claude; the owner's spec never arrived)
+## Phase 4 — Automation Workflow Library (plan written by Claude; the owner's spec never arrived; approved 12 Dec 2026)
 Audit: `automation.html` already has a library of 22 workflows, with search, category chips and filters for difficulty, build type, area and tool. Each workflow has a detail view (diagram, problem, steps, example, facts, benefits, related, prev/next). Template code exists for 8 of the 22. Also on the page: builder, advisor, ROI calculator, cases and guides. Missing: a way to start from a problem, a time filter, comparing workflows, saving one, and a clear "where do I go next" after a workflow.
 1. **Start from a problem.** Add the same 8 problem areas as the Smart Finder above the library. A tile filters the list to that area's workflows, ordered like the finder (from `LAOYU_FINDER.byProblem`, keeping `wf-*` ids). `automation.html?problem=<id>#library` opens an area directly. The homepage and Resources finder link there when the user picks an automation.
 2. **Time and "has code" filters.** Add two filters: setup time (under 1 hour, a half day, longer), read from each workflow's existing `time` text, and "Template code included" (the 8 with code). Both stay in the active-filter chips and reset like the others.
@@ -35,7 +35,7 @@ Audit: `automation.html` already has a library of 22 workflows, with search, cat
 4. **Save.** Add a "Save" button on the card and in the detail view, using the existing `me.js` shelf (browser storage only, nothing sent). Saved workflows then show up in "My tools" on the homepage.
 5. **What next, in the detail view.** A short Apply → Improve strip: "Estimate the time saved" (opens the ROI calculator), "Plan it in the builder", and "See it in a solution area" (links to the matching `solutions.html` area). No new claims and no numbers.
 
-## Phase 5 — Manufacturing Solutions Hub (plan written by Claude; the owner's spec never arrived)
+## Phase 5 — Manufacturing Solutions Hub (plan written by Claude; the owner's spec never arrived; approved 12 Dec 2026)
 Audit: `solutions.html` has 7 static area cards, each with a summary, a "Sounds familiar?" problem, 3–4 starter tools and a case link. Missing: automations for each area, a path through the work, what to measure, and a link to the finder's problem areas. The cards are static HTML, which is good for SEO, so they stay. JS adds to them.
 1. **Area roadmap.** Each area gets the same 3 steps: **Start**, the 1–2 existing tools to use first; **Automate**, 1–2 workflows from the library; **Improve**, what to measure (names of metrics only, e.g. downtime minutes by cause, with no targets or results).
 2. **Automations per area.** Matching workflows appear as small cards (tool chips, difficulty, setup time) linking to `automation.html#wf-…`. They come from one mapping in a new `solutions-data.js`, so the text isn't written twice.
@@ -77,4 +77,32 @@ Second pass (happy and unhappy paths):
   - Sections not yet revealed by scrolling now print.
 
 ### Not done
-Phases 4 and 5: plan above, waiting for the owner's approval. Real-device and screen-reader passes. PR #39 is open; only the owner merges.
+Real-device and screen-reader passes. PR #39 is open; only the owner merges.
+
+## Built (12 Dec 2026): Phases 4 and 5 (branch `feature/laoyutalks-12-phase-4-5`, on top of #39)
+
+### Phase 4 — Automation Library (`automation.js`, `automation.html`, `workflows-data.js`, `smart-finder.js`, `me.js`, `hub-12.css`)
+- **Start from a problem:** the 8 Smart Finder areas above the library. One hand-picked list per area (`AREA_WF` in `smart-finder.js`, exposed as `LAOYU_FINDER.workflows(id)`) feeds the library, the Resources finder link and the solutions page. `?problem=<id>` and `#problem-<id>` open an area; case is ignored.
+- **Filters:** set-up time (up to about an hour / a few hours to half a day / a day or more, read from each workflow's own time text as `w.tb`) and "Template code: Included". Both are cleared by "Clear all filters".
+- **Compare:** up to 3 workflows, a 4th is refused with a message, and choices survive filtering. The table uses only existing data (problem, tools, difficulty, time, build type, code, number of steps), opens in a dialog, closes with Escape, and returns focus to Compare.
+- **Save:** on each card and in the detail view, through the existing "Your tools" shelf. `me.js` now also accepts `automation.html#wf-…`; malformed stored entries are still dropped. With `me.js` missing, no Save button is shown.
+- **What next** in the detail view: ROI calculator, Workflow Builder, and the matching solutions area.
+- **Resources finder:** area results link to "All N automations for this area".
+
+### Phase 5 — Solutions Hub (`solutions-hub.js`, `solutions.html`, `hub-12.css`)
+- **Static cards stay as written.** JS adds a path under each one: Start (first tool plus one action), Automate (2 workflow cards with tools, difficulty and time, plus "All N automations"), and Improve (what to measure; metric names only, no targets or results). It also adds links to the area in the Resources finder and in the Automation Library.
+- **"Which area am I in?":** 3 questions (what hurts; tools used, optional; time available, optional). Fixed rules pick an area, a first tool and the best-fitting workflow. When nothing fits, the result says so: no workflow uses only your tools, or none fits your time (then the quickest is shown). Nothing is sent.
+- **Area bar:** shows the area in view (`aria-current`).
+- **File name:** the data lives in `solutions-hub.js` with the code rather than in a separate `solutions-data.js`; it's one small file.
+
+### Tested (12 Dec 2026)
+Local server, Chromium, 1440 and 375 px, light and dark, EN, 中文 and EN+中.
+- **Happy paths:** all 8 areas (right workflows, in order), the time and code filters, compare 2–3 and open the table, save and see it on the homepage shelf, detail "What next" links, `?problem=` and `#problem-` links, all 7 solution paths (every link opens), and the picker across all 140 answer combinations (each gives a workflow).
+- **Unhappy paths:**
+  - **Filters:** a filter mix with no results (empty state and Clear all); a 4th compare; Compare with only 1 selected (disabled).
+  - **Bad links:** unknown, empty and HTML `?problem=` values; an unknown `#wf-` id.
+  - **Picker:** no answer, or tools without a pain point.
+  - **Saved data:** malformed entries are dropped.
+  - **Missing scripts:** `smart-finder.js`, `me.js`, `workflows-data.js`, `resources-data.js` or `solutions-hub.js` removed. No errors, and the static content stays.
+  - **Language switch:** the picker answer is kept and focus stays where it was.
+- `run_checks.py`: 9 of 9 pass.

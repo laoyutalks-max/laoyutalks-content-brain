@@ -182,6 +182,23 @@
   ];
   function problem(id) { return PROBLEMS.filter(function (p) { return p.id === id; })[0] || null; }
 
+  /* LAOYUTALKS 12.0 Phase 4: the Automation Library workflows for each problem area, best first.
+     Hand-picked from workflows-data.js; one list used by automation.html and solutions.html. */
+  var AREA_WF = {
+    efficiency: ["wf-production-report", "wf-downtime-qr", "wf-excel-summary", "wf-sheets-combine", "wf-excel-combine", "wf-mgmt-reporting"],
+    manpower: ["wf-manpower", "wf-due-alerts", "wf-request-approval", "wf-power-approval"],
+    downtime: ["wf-downtime-qr", "wf-make-ai-triage", "wf-appsheet", "wf-make-alerts", "wf-production-report"],
+    quality: ["wf-ai-rca", "wf-forms-checklist", "wf-make-alerts", "wf-doc-generation"],
+    training: ["wf-due-alerts", "wf-manpower", "wf-doc-generation"],
+    audit: ["wf-appsheet-6s", "wf-forms-checklist", "wf-sheets", "wf-meeting-actions"],
+    inventory: ["wf-sheets-combine", "wf-forms-checklist", "wf-make-alerts", "wf-request-approval"],
+    reporting: ["wf-production-report", "wf-mgmt-reporting", "wf-excel-summary", "wf-excel-pdf", "wf-sheets-combine", "wf-excel-combine", "wf-meeting-actions", "wf-ai-email", "wf-inbox-templates"]
+  };
+  function workflows(id) {
+    var W = D && D.workflows ? D.workflows : [];
+    return (AREA_WF[id] || []).filter(function (x) { return W.some(function (w) { return w.id === x; }); });
+  }
+
   /* Recommendations for one problem area: each intent's list, interleaved so every intent is represented */
   function byProblem(id) {
     var p = problem(id), out = { intents: [], items: [], assistant: null, guide: null, source: "local", problem: id };
@@ -223,5 +240,5 @@
   }
 
   window.LAOYU_FINDER = { recommend: recommend, ask: ask, label: label, setAdapter: function (fn) { adapter = typeof fn === "function" ? fn : null; }, intents: INTENTS,
-    problems: PROBLEMS, problem: problem, byProblem: byProblem, reason: reason, related: related };
+    problems: PROBLEMS, problem: problem, byProblem: byProblem, workflows: workflows, reason: reason, related: related };
 })();

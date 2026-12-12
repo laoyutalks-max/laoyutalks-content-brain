@@ -564,6 +564,13 @@
   D.types.workflow = ["Workflow", "工作流程"];
   /* LAOYUTALKS 4.0: sheet-based workflows file under Excel & Google Sheets, reporting under Data Analytics */
   var CAT3W = { "wf-excel-combine": "excel", "wf-excel-summary": "excel", "wf-excel-pdf": "excel", "wf-sheets": "excel", "wf-sheets-combine": "excel", "wf-due-alerts": "excel", "wf-mgmt-reporting": "analytics" };
+  /* LAOYUTALKS 12.0: set-up time groups for the library filter and the solutions picker.
+     Read from each workflow's own time text; still estimates. */
+  D.timeBuckets = { quick: ["Up to about an hour", "约 1 小时以内"], hours: ["A few hours to half a day", "几小时到半天"], long: ["A day or more", "1 天或更久"] };
+  D.workflows.forEach(function (w) {
+    var t = String(w.time ? w.time[0] : "");
+    w.tb = /minute|^about 1 hour/i.test(t) ? "quick" : /day/i.test(t) && !/half/i.test(t) ? "long" : "hours";
+  });
   D.workflows.forEach(function (w) {
     var r = {
       id: w.id, url: "automation.html#" + w.id, type: "workflow", ai: w.tools.indexOf("ai") > -1, gated: false, noShot: true,

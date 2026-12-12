@@ -447,6 +447,7 @@
             relLine(x.id, inList) +
             '<div class="r3Act">' + prevBtn(it) + openBtn(it) + "</div></div></li>";
         }).join("") + "</ol>" +
+        (pa && F.workflows && F.workflows(pa.id).length ? '<div class="r3SfMore"><a class="lk" href="automation.html?problem=' + pa.id + '#library">' + T("All " + F.workflows(pa.id).length + " automations for this area →", "这个领域的全部 " + F.workflows(pa.id).length + " 个自动化方案 →") + "</a></div>" : "") +
         ((r.assistant || g) ? '<div class="r3SfMore">' + (r.assistant ? '<a class="lk" href="ai-lab.html?a=' + r.assistant + '">' + T("Ask the ", "问") + esc(L(ASKN[r.assistant])) + T(" assistant →", " 助手 →") + "</a>" : "") +
           (g ? '<a class="lk" href="learn.html#guide-' + g.id + '">' + T("Read the guide: ", "阅读指南：") + esc(L(g.title)) + " →</a>" : "") + "</div>" : "");
     }
