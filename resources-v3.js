@@ -35,6 +35,8 @@
     return d.getDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()] + " " + d.getFullYear();
   }
   function ico(r, cls) { var c = D.cats3[r.cat3]; return '<span class="' + (cls || "r3Ico") + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + (c ? c.ico : "") + "</svg></span>"; }
+  /* first published, from git history (resources-data.js); older copies fall back to the record's own date */
+  function added(r) { return (D.added && D.added[r.id]) || r.updated || ""; }
   function catName(r) { return D.cats3[r.cat3] ? L(D.cats3[r.cat3].t) : ""; }
   /* minutes to get going, read from the English setup text: "3 min", "About 1 hour", "Half a day", "1 to 2 days" */
   function mins(r) {
@@ -156,7 +158,7 @@
     var by = {
       rec: function (a, b) { return rank(a) - rank(b); },
       rel: function (a, b) { return state.q ? score(b, state.q) - score(a, state.q) || rank(a) - rank(b) : rank(a) - rank(b); },
-      new: function (a, b) { return a.updated < b.updated ? 1 : a.updated > b.updated ? -1 : rank(a) - rank(b); },
+      new: function (a, b) { var x = added(a), y = added(b); return x < y ? 1 : x > y ? -1 : rank(a) - rank(b); },
       az: function (a, b) { return L(a.title).localeCompare(L(b.title), zh() ? "zh-CN" : "en"); },
       quick: function (a, b) { return mins(a) - mins(b) || rank(a) - rank(b); },
       level: function (a, b) { return lv[a.level] - lv[b.level] || rank(a) - rank(b); }
@@ -214,7 +216,7 @@
         '<p class="r3Desc">' + esc(L(r.desc)) + "</p>" +
         '<div class="r3Chips">' + chips(r) + "</div>" +
         '<dl class="r3Meta"><div><dt>' + T("Access", "获取方式") + "</dt><dd>" + esc(accessLine(r)) + "</dd></div>" +
-          "<div><dt>" + T("Updated", "更新") + "</dt><dd>" + date(r.updated) + "</dd></div></dl>" +
+          "<div><dt>" + T("Added", "上线") + "</dt><dd>" + date(added(r)) + "</dd></div></dl>" +
         '<div class="r3Act">' + prevBtn(r) + openBtn(r) + "</div></article>";
     }
 
@@ -341,7 +343,7 @@
             "<div><dt>" + T("Access", "获取方式") + "</dt><dd>" + esc(accessLine(r)) + "</dd></div>" +
             "<div><dt>" + T("Needs", "所需软件") + "</dt><dd>" + esc(L(r.software)) + "</dd></div>" +
             "<div><dt>" + T("Setup time", "上手时间") + "</dt><dd>" + esc(L(r.setup)) + "</dd></div>" +
-            "<div><dt>" + T("Last updated", "最近更新") + "</dt><dd>" + date(r.updated) + " · v" + esc(r.version) + "</dd></div>" +
+            "<div><dt>" + T("Added", "上线") + "</dt><dd>" + date(added(r)) + " · v" + esc(r.version) + "</dd></div>" +
           "</dl>" + sim +
           (p ? '<p class="pvPath">' + T("Part of the solution path ", "属于解决路径 ") + '<a href="#path-' + p.id + '" data-prev-close>' + esc(p.n + " " + L(p.t)) + "</a></p>" : "") +
           (rel.length ? "<h3>" + T("Related resources", "相关资源") + '</h3><div class="pvRel">' + rel.map(function (x) {
