@@ -97,6 +97,7 @@
   }
 
   function renderModules() {
+    if (!$("modGrid")) return; /* the module cards were replaced by the section menu (distill pass) */
     $("modGrid").innerHTML = MODULES.map(function (m) {
       var inner = '<span class="modK">' + m.k + "</span><b>" + esc(L(m.t)) + "</b><span>" + esc(L(m.d)) + "</span>" +
         (m.live ? '<span class="chip g">' + T("Available", "已上线") + "</span>" : '<span class="chip">' + T("In development", "开发中") + "</span>");
@@ -105,6 +106,14 @@
   }
 
   function renderFinder() {
+    var box = $("libTasks");
+    if (box) { /* the old task tiles, now one row of chips at the top of the Library */
+      box.setAttribute("aria-label", T("Start from a task", "从任务开始"));
+      box.innerHTML = '<p class="labProbsH">' + T("What takes your time?", "什么最占时间？") + "</p>" + FINDER.map(function (f) {
+        return '<button type="button" class="labChip" data-finder="' + f.id + '" aria-pressed="' + (S.finder === f.id) + '">' + esc(L(f.t)) + ' <span class="n">' + f.ids.length + "</span></button>";
+      }).join("");
+    }
+    if (!$("finderGrid")) return;
     $("finderGrid").innerHTML = FINDER.map(function (f) {
       return '<button type="button" class="card tile finderTile" data-finder="' + f.id + '" aria-pressed="' + (S.finder === f.id) + '">' +
         '<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[f.icon] + "</svg></span>" +
@@ -113,6 +122,7 @@
   }
 
   function renderFeatured() {
+    if (!$("featGrid")) return; /* Featured block removed: these three lead the Library's default order */
     $("featGrid").innerHTML = FEATURED.map(wf).filter(Boolean).map(function (w) {
       return '<a class="card featCard" href="#' + w.id + '"><span class="chips">' + catChip(w) + lvl(w) + "</span>" +
         "<h3>" + esc(L(w.title)) + "</h3>" + flowHtml(w, "mini") + "<p>" + esc(L(w.solution)) + "</p>" +
@@ -145,7 +155,7 @@
       }).join("");
     var pb = $("libProbs");
     if (pb) {
-      pb.hidden = !F;
+      pb.hidden = !F || !S.problem; /* shown only when a ?problem= or #problem- link sets one; the task chips are the everyday picker */
       pb.setAttribute("aria-label", T("Start from a problem area", "从问题领域开始"));
       pb.innerHTML = F ? '<p class="labProbsH">' + T("Start from a problem:", "从问题开始：") + "</p>" + F.problems.map(function (p) {
         var n = areaWf(p.id).length;
@@ -212,19 +222,29 @@
     $("libActive").innerHTML = out.join("");
   }
 
+  var FIRST = 6, showAll = false;
+  function featRank(w) { var i = FEATURED.indexOf(w.id); return i > -1 ? i : 99; }
   function renderList() {
     var list = D.workflows.filter(matches);
     if (S.problem) { var ord = areaWf(S.problem); list.sort(function (a, b) { return ord.indexOf(a.id) - ord.indexOf(b.id); }); }
+    else list = list.map(function (w, i) { return [w, i]; }).sort(function (a, b) { return featRank(a[0]) - featRank(b[0]) || a[1] - b[1]; }).map(function (x) { return x[0]; }); /* featured first, then data order */
+    var cut = !showAll && !anyFilter() && list.length > FIRST + 3;
     $("wfCount").textContent = T(list.length + (list.length === 1 ? " workflow" : " workflows") + (anyFilter() ? " match" : ""),
       (anyFilter() ? "匹配 " : "共 ") + list.length + " 个工作流程");
-    $("wfGrid").innerHTML = list.map(card).join("");
+    $("wfGrid").innerHTML = (cut ? list.slice(0, FIRST) : list).map(card).join("");
+    var more = $("wfMore");
+    if (more) {
+      more.hidden = !cut;
+      more.innerHTML = cut ? '<button type="button" class="btn" data-wf-all>' + T("Show all " + list.length + " workflows", "显示全部 " + list.length + " 个工作流程") + '</button><span class="muted">' + T("Showing " + FIRST + " of " + list.length, "已显示 " + FIRST + " / " + list.length) + "</span>" : "";
+    }
     $("wfEmpty").hidden = list.length > 0;
     $("wfEmpty").innerHTML = "<p><b>" + T("No workflow matches these filters.", "没有符合这些筛选条件的工作流程。") + "</b></p><p>" +
       T("Try fewer words, or clear a filter.", "试试减少关键词，或清除部分筛选。") + '</p><button type="button" class="btn" data-clear="all">' + T("Clear all filters", "清除全部筛选") + "</button>";
     renderActive();
     [].forEach.call($("libCats").querySelectorAll("[data-cat]"), function (b) { b.setAttribute("aria-pressed", String(S.cat === b.dataset.cat)); });
     [].forEach.call($("libSelects").querySelectorAll("select"), function (s) { s.value = S[s.dataset.f] || ""; });
-    [].forEach.call($("finderGrid").querySelectorAll("[data-finder]"), function (b) { b.setAttribute("aria-pressed", String(S.finder === b.dataset.finder)); });
+    [].forEach.call(document.querySelectorAll("[data-finder]"), function (b) { b.setAttribute("aria-pressed", String(S.finder === b.dataset.finder)); });
+    if ($("libProbs")) $("libProbs").hidden = !F || !S.problem;
     if ($("libProbs")) [].forEach.call($("libProbs").querySelectorAll("[data-prob]"), function (b) { b.setAttribute("aria-pressed", String(S.problem === b.dataset.prob)); });
     renderCmpBar();
   }
@@ -360,6 +380,8 @@
     if ((m = h.match(/^cat-(.+)$/)) && CATS[m[1]]) { S.cat = m[1]; }
     if ((m = h.match(/^build-(.+)$/)) && BUILDS[m[1]]) { S.build = m[1]; S.cat = "all"; }
     if ((m = h.match(/^problem-(.+)$/)) && okArea(m[1].toLowerCase())) { S.problem = m[1].toLowerCase(); }
+    if (h === "code-templates") { S.code = "yes"; S.cat = "all"; } /* "See the script templates": workflows that include code */
+    var gone = /^(intro|finder|featured|learning)$/.test(h); /* sections removed in the distill pass land on the Library */
     openId = w ? w.id : null;
     $("wfList").hidden = !!w;
     $("wfDetail").hidden = !w;
@@ -370,11 +392,12 @@
     } else {
       renderList();
       document.title = T("Automation Lab | LAOYUTALKS", "自动化实验室 | 老鱼 LAOYUTALKS");
-      if (fromHash && /^(tool|cat|build|problem)-/.test(h)) $("library").scrollIntoView();
+      if (fromHash && (/^(tool|cat|build|problem)-/.test(h) || h === "code-templates" || gone)) $("library").scrollIntoView();
     }
   }
   function renderAll() { renderModules(); renderFinder(); renderFeatured(); renderFilters(); show(false); }
   function toList(scroll) {
+    showAll = false; /* a new search or filter starts short again */
     try { history.replaceState(null, "", listHash()); } catch (er) {}
     if (openId) show(false); else renderList();
     if (scroll) $("library").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -433,7 +456,13 @@
       if (e.target.closest("[data-cmp-go]")) { closeCmp(); return; }
       if ((t = e.target.closest("[data-finder]"))) {
         S.finder = S.finder === t.dataset.finder ? "" : t.dataset.finder;
-        renderFinder(); toList(!!S.finder); return;
+        renderFinder(); toList(false); return;
+      }
+      if (e.target.closest("[data-wf-all]")) {
+        var n0 = $("wfGrid").children.length;
+        showAll = true; renderList();
+        var nc = $("wfGrid").children[n0], na = nc && nc.querySelector("a.wfCard"); if (na) na.focus(); /* keep keyboard place */
+        return;
       }
       if ((t = e.target.closest("[data-clear]"))) {
         if (t.dataset.clear === "finder") S.finder = "";
@@ -448,6 +477,7 @@
         var back = openId;
         try { history.pushState(null, "", listHash()); } catch (er) {}
         show(false);
+        if (back && !document.querySelector('#wfGrid a[href="#' + back + '"]') && !anyFilter()) { showAll = true; renderList(); }
         var c = back && document.querySelector('#wfGrid a[href="#' + back + '"]');
         if (c) c.focus(); else $("library").scrollIntoView();
       }
@@ -463,7 +493,7 @@
     var qp = (new URLSearchParams(location.search).get("problem") || "").trim().toLowerCase().slice(0, 40);
     if (okArea(qp)) S.problem = qp;
     renderAll();
-    if (/^#(wf|tool|cat|build|problem)-/.test(location.hash)) show(true);
+    if (/^#(wf|tool|cat|build|problem)-|^#(code-templates|intro|finder|featured|learning)$/.test(location.hash)) show(true);
     else if (S.problem) setTimeout(function () { $("library").scrollIntoView(); }, 200);
   });
 })();

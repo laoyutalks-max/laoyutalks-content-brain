@@ -113,11 +113,18 @@
   function part(title, body) { return '<section class="wfPart"><h2>' + title + "</h2>" + body + "</section>"; }
   var NOTE = function () { return T("Illustrative example: a composite scenario written by LAOYU. Not a specific company, and no measured results.", "示例案例：由老鱼根据常见情况综合编写。不代表任何特定公司，也没有实测结果。"); };
 
+  var CS_FIRST = 3, csAll = false;
   function renderGrid() {
-    $("csGrid").innerHTML = CASES.map(function (c, i) {
+    var cut = !csAll && CASES.length > CS_FIRST; /* first three, then "Show all" (distill pass) */
+    $("csGrid").innerHTML = (cut ? CASES.slice(0, CS_FIRST) : CASES).map(function (c, i) {
       return '<a class="card csCard" href="#' + c.id + '"><span class="csNum">' + T("Case ", "案例 ") + (i + 1) + "</span><h3>" + esc(L(c.t)) + "</h3><p>" + esc(L(c.problem)) + '</p><span class="chips">' + chips(c) + '</span><span class="go">' + T("Read the case study →", "阅读案例 →") + "</span></a>";
     }).join("");
     $("csNote").textContent = NOTE();
+    var more = $("csMore");
+    if (more) {
+      more.hidden = !cut;
+      more.innerHTML = cut ? '<button type="button" class="btn" data-cs-all>' + T("Show all " + CASES.length + " case studies", "显示全部 " + CASES.length + " 个案例") + "</button>" : "";
+    }
   }
 
   function renderDetail(c) {
@@ -153,6 +160,7 @@
     $("csList").hidden = !!c;
     $("csDetail").hidden = !c;
     if (c) {
+      if (CASES.indexOf(c) >= CS_FIRST) csAll = true;
       renderDetail(c);
       document.title = L(c.t) + " | LAOYUTALKS";
       if (fromHash) { $("cases").scrollIntoView(); var t = $("csTitle"); if (t) t.focus({ preventScroll: true }); }
@@ -180,6 +188,11 @@
     if (!$("csGrid")) return;
     document.addEventListener("click", function (e) {
       if (e.target.closest("[data-csdl]") && openId) { download(caseById(openId)); return; }
+      if (e.target.closest("[data-cs-all]")) {
+        csAll = true; renderGrid();
+        var nc = $("csGrid").children[CS_FIRST]; if (nc) nc.focus(); /* keep keyboard place */
+        return;
+      }
       if (e.target.closest("[data-csback]")) {
         e.preventDefault();
         var back = openId;
