@@ -60,7 +60,7 @@
     download: { t: ["Downloadable templates", "可下载模板"], d: ["Files you keep: Excel, CSV or print-to-PDF.", "可保存的文件：Excel、CSV 或打印为 PDF。"], ico: '<path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M5 19h14"/>' },
     browser: { t: ["Browser-based tools", "浏览器工具"], d: ["Calculators and worksheets that run in the page.", "在网页中运行的计算器和工作表。"], ico: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><circle cx="6.5" cy="6.5" r=".6"/>' },
     assistant: { t: ["AI assistants", "AI 助手"], d: ["Simulated AI and ready prompts for real AI.", "模拟 AI，以及可用于真实 AI 的提示词。"], ico: '<path d="M12 3v3M5 9h14v10H5z"/><circle cx="9" cy="14" r="1.2"/><circle cx="15" cy="14" r="1.2"/>' },
-    guide: { t: ["Step-by-step guides", "分步指南"], d: ["Workflows you build in your own software.", "在你自己的软件中搭建的工作流程。"], ico: '<path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 14h6M9 18h4"/>' }
+    guide: { t: ["Automation workflows", "自动化工作流程"], d: ["Workflows you build in your own software.", "在你自己的软件中搭建的工作流程。"], ico: '<path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 14h6M9 18h4"/>' }
   };
   /* the brief's own examples come first in each group (all real resources) */
   var PIN = ["production-kpi-dashboard", "manpower-gap-calculator", "training-matrix", "wf-appsheet-6s", "supervisor-daily-planner", "fishbone-5why", "ai-prompt-pack"];
@@ -171,10 +171,10 @@
     /* ---------- statistics (always from the data) ---------- */
     function stats() {
       var n = D.resources.length;
-      var free = D.resources.filter(function (r) { return r.price === "free"; }).length;
-      var open = D.resources.filter(function (r) { return r.signup === "none"; }).length;
+      /* the same groups as the "By kind" shortcuts; free and no sign-up are said once, in the line below */
+      function nk(k) { return D.resources.filter(function (r) { return kind(r) === k; }).length; }
       function put(sel, v) { document.querySelectorAll(sel).forEach(function (el) { el.textContent = v; }); }
-      put("[data-n-all]", n); put("[data-n-free]", free); put("[data-n-open]", open); put("[data-n-paths]", D.paths.length);
+      put("[data-n-all]", n); put("[data-n-browser]", nk("browser")); put("[data-n-assistant]", nk("assistant")); put("[data-n-paths]", D.paths.length);
     }
 
     /* ---------- hero resource map ---------- */
@@ -375,18 +375,18 @@
     function paths() {
       $("#rlPaths").innerHTML = D.paths.map(function (p, pi) {
         var steps = p.steps.filter(function (s) { return byId(s[0]); });
-        var total = steps.reduce(function (a, s) { return a + mins(byId(s[0])); }, 0);
+        var total = steps.reduce(function (a, s) { return a + mins(byId(s[0])); }, 0), first = mins(byId(steps[0][0]));
         return '<details class="r3Path" id="path-' + p.id + '"' + "><summary>" +
             '<span class="r3PN" aria-hidden="true">' + esc(p.n || String(pi + 1).padStart(2, "0")) + "</span>" +
             '<span class="r3PT"><b>' + esc(L(p.t)) + "</b><small>" + esc(L(p.d)) + "</small></span>" +
-            '<span class="r3PM"><span>' + steps.length + " " + T("steps", "步") + "</span><span>⏱ " + dur(total) + "</span></span>" +
+            '<span class="r3PM"><span>' + steps.length + " " + T("steps", "步") + "</span><span>⏱ " + T("first result ", "首个成果") + dur(first) + "</span></span>" +
           "</summary>" +
           '<div class="r3PBody">' +
             '<div class="r3PInfo">' +
               (p.aud ? "<h4>" + T("Intended for", "适合人群") + "</h4><p>" + esc(L(p.aud)) + "</p>" : "") +
               (p.ch ? "<h4>" + T("Workplace challenges", "工作难题") + "</h4><ul>" + p.ch.map(function (c) { return "<li>" + esc(L(c)) + "</li>"; }).join("") + "</ul>" : "") +
               (p.out ? "<h4>" + T("Expected outcome", "预期成果") + '</h4><p class="r3POut">' + esc(L(p.out)) + "</p>" : "") +
-              '<p class="r3PTime">' + T("Estimated time: ", "预计时间：") + "<b>" + dur(total) + "</b> " + T("to set up all steps, from each resource's setup time.", "完成全部步骤的准备，按每个资源的上手时间计算。") + "</p>" +
+              '<p class="r3PTime">' + T("Step 1 takes ", "第 1 步需要") + "<b>" + dur(first) + "</b>" + T(". The full path takes ", "。完成整条路径需要") + "<b>" + dur(total) + "</b>" + T(", worked out from each resource's setup time. Do it one step at a time.", "，按每个资源的上手时间计算。可以一步一步来。") + "</p>" +
             "</div>" +
             "<div><h4>" + T("Learning sequence", "学习顺序") + '</h4><ol class="r3PSteps">' + steps.map(function (s, i) {
               var r = byId(s[0]);
@@ -632,11 +632,16 @@
     setTimeout(syncMine, 0);
 
     /* light reveal on scroll; content is visible without JavaScript and with reduced motion */
-    if ("IntersectionObserver" in window && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    /* skipped when the page opens at a section (#library), and dropped at once on a jump to a section,
+       so a section link never lands on half-faded content */
+    if (!location.hash && "IntersectionObserver" in window && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
       var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }); }, { rootMargin: "0px 0px -8% 0px" });
       document.querySelectorAll(".resLib3 .r3Head, #rlFeatured .r3Card, .r3TplCol").forEach(function (el) {
         if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("r3Reveal"); io.observe(el); }
       });
+      var revealNow = function () { document.querySelectorAll(".r3Reveal").forEach(function (el) { io.unobserve(el); el.classList.remove("r3Reveal"); }); };
+      window.addEventListener("hashchange", revealNow);
+      document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && a.getAttribute("href").length > 1) revealNow(); });
     }
 
     /* subscriber note (kept from the 4.x pass banner) */

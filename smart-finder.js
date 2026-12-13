@@ -40,7 +40,7 @@
     { id: "schedule", label: ["planning and scheduling", "计划与排程"], w: ["schedule", "scheduling", "planning", "plan", "orders", "sequence", "排产", "计划", "排程", "订单"],
       rec: ["supervisor-daily-planner", "manpower-gap-calculator", "oee-loss-calculator", "production-kpi-dashboard", "wf-manpower", "weekly-action-tracker"], ask: "manufacturing", guide: "daily-meeting" },
     { id: "quality", label: ["quality and defects", "质量与缺陷"], w: ["quality", "defect", "scrap", "rework", "complaint", "customer", "8d", "capa", "corrective", "yield", "质量", "缺陷", "报废", "返工", "投诉", "客户", "纠正", "良率"],
-      rec: ["8d-report", "tool-capa-planner", "fishbone-5why", "demo-root-cause", "repeated-mistake-worksheet"], ask: "quality", guide: null },
+      rec: ["demo-root-cause", "tool-capa-planner", "fishbone-5why", "repeated-mistake-worksheet", "8d-report"], ask: "quality", guide: null },
     { id: "rootcause", label: ["root cause analysis", "根本原因分析"], w: ["root cause", "5 why", "five why", "fishbone", "repeat", "again", "recurring", "mistake", "根本原因", "5 个为什么", "鱼骨", "重复", "又", "错误"],
       rec: ["demo-root-cause", "fishbone-5why", "repeated-mistake-worksheet", "8d-report", "wf-ai-rca"], ask: "quality", guide: null },
     { id: "handover", label: ["shift handover and daily reporting", "交接班与日报"], w: ["handover", "hand over", "shift", "daily report", "end of shift", "交接", "班次", "日报"],
@@ -110,6 +110,8 @@
       scores[r.id] = (scores[r.id] || 0) + hit.length * 4;
       why[r.id] = (why[r.id] || []).concat(hit.filter(function (w) { return (why[r.id] || []).indexOf(w) < 0; }));
     });
+    /* quick tools lead the quality list; someone who asks for an 8D by name still gets it first */
+    if (has(q, "8d") && scores["8d-report"]) scores["8d-report"] += 1000;
     out.items = Object.keys(scores).map(function (id) { return { id: id, score: scores[id], why: why[id].slice(0, 3), via: via[id] || [] }; })
       .sort(function (a, b) { return b.score - a.score; }).slice(0, 6);
     if (best) { out.assistant = best.ask; out.guide = best.guide; }

@@ -69,7 +69,8 @@
 
   /* ---------- 3. reveal ---------- */
   var io = null;
-  if (!reduce && "IntersectionObserver" in window) {
+  /* arriving by a section link (#library): show everything at once, nothing half-faded */
+  if (!reduce && !location.hash && "IntersectionObserver" in window) {
     io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
@@ -102,8 +103,17 @@
     });
   }
 
+  /* jumping to a section in the page: show whatever is still waiting, without a fade */
+  function showAll() {
+    document.querySelectorAll(".r3dWait").forEach(function (el) { if (io) io.unobserve(el); el.classList.remove("r3dWait"); el.style.removeProperty("--r3d-d"); });
+  }
+
   function init() {
-    if (io) root.classList.add("r3d");
+    if (io) {
+      root.classList.add("r3d");
+      window.addEventListener("hashchange", showAll);
+      document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && a.getAttribute("href").length > 1) showAll(); });
+    }
     document.body.appendChild(bar);
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", queue, { passive: true });
