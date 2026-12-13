@@ -509,6 +509,20 @@ window.LAOYU_DATA.status = {
   };
 
 
+  /* When each resource was first published: the date its page (or, for workflows, its entry)
+     first appears in this repository's git history. Drives "Added" and the "Recently added" sort.
+     Add the date here when you add a resource. */
+  var ADDED = {
+    "2026-10-26": ["ai-prompt-pack", "checklist-quiet-quitting", "manpower-gap-calculator", "production-kpi-dashboard", "repeated-mistake-worksheet", "shift-handover", "supervisor-daily-planner", "weekly-action-tracker"],
+    "2026-10-30": ["8d-report", "decision-matrix", "difficult-conversation", "downtime-troubleshooter", "escalation-report", "fishbone-5why", "oee-loss-calculator", "skills-matrix"],
+    "2026-11-01": ["demo-daily-report", "demo-root-cause", "demo-shift-handover", "tool-capa-planner", "tool-downtime-analysis", "tool-email-writer", "tool-excel-formula", "tool-meeting-minutes"],
+    "2026-11-17": ["training-matrix", "wf-ai-email", "wf-ai-rca", "wf-appsheet", "wf-appsheet-6s", "wf-doc-generation", "wf-downtime-qr", "wf-due-alerts", "wf-forms-checklist", "wf-inbox-templates", "wf-manpower", "wf-meeting-actions", "wf-mgmt-reporting", "wf-production-report", "wf-request-approval", "wf-sheets", "wf-sheets-combine"],
+    "2026-12-04": ["wf-make-ai-triage", "wf-make-alerts"],
+    "2026-12-11": ["material-loss-calculator", "report-audit", "wf-excel-combine", "wf-excel-pdf", "wf-excel-summary", "wf-power-approval"]
+  };
+  D.added = {};
+  Object.keys(ADDED).forEach(function (d) { ADDED[d].forEach(function (id) { D.added[id] = d; }); });
+
   /* Editorial picks shown on the Resources Hub (not usage statistics: the site has no analytics) */
   D.featured = ["oee-loss-calculator", "8d-report", "training-matrix"];
   D.starters = ["shift-handover", "manpower-gap-calculator", "tool-excel-formula", "demo-root-cause", "weekly-action-tracker", "production-kpi-dashboard"];
