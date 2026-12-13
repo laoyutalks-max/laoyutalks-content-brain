@@ -175,13 +175,13 @@
 
   function build(v) {
     var t = taskById(v.task), en = v.lang !== "zh", lines = [];
-    var me = v.role || (en ? "production supervisor" : "生产主管");
+    var role = v.role.replace(/[。.]+$/, "");
     if (en) {
-      lines.push("You are " + t.ai[0] + ".", "", "## Context", "I am a " + me + ". " + v.sit, "", "## Facts and data", v.facts || "(None yet. Ask me for the data you need before answering.)",
+      lines.push("You are " + t.ai[0] + ".", "", "## Context", (role ? "I am a " + role + ". " : "") + v.sit, "", "## Facts and data", v.facts || "(None yet. Ask me for the data you need before answering.)",
         "", "## Task", t.ask[0], "", "## Output format", t.fmt[0], "", "## Rules");
       RULES.forEach(function (r) { lines.push("- " + r); });
     } else {
-      lines.push("你是" + t.ai[1] + "。", "", "## 背景", "我是" + me + "。" + v.sit, "", "## 事实和数据", v.facts || "（暂无。回答前先问我你需要哪些数据。）",
+      lines.push("你是" + t.ai[1] + "。", "", "## 背景", (role ? "我是" + role + "。" : "") + v.sit, "", "## 事实和数据", v.facts || "（暂无。回答前先问我你需要哪些数据。）",
         "", "## 任务", t.ask[1], "", "## 输出格式", t.fmt[1], "", "## 规则");
       RULES_ZH.forEach(function (r) { lines.push("- " + r); });
       lines.push("- 请用中文回答。");

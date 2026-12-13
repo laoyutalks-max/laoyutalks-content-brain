@@ -1,0 +1,35 @@
+/* ASK LAOYU (ai-lab.html) only: prompt checker folded into the generator,
+   and a phone layout that reaches the question box sooner. */
+
+/* Prompt checker, folded under the generator */
+.labCheck { margin-top: 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--bg); }
+.labCheck > summary { padding: 14px 18px; font-weight: 600; cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; }
+.labCheck > summary::-webkit-details-marker { display: none; }
+.labCheck > summary::before { content: "+"; display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; border: 1px solid var(--line); border-radius: 50%; color: var(--green); font-weight: 700; line-height: 1; }
+.labCheck[open] > summary::before { content: "−"; }
+.labCheck > summary:hover { color: var(--green); }
+.labCheck > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: var(--r-card); }
+.labCheckBody { padding: 0 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+.labCheckLede { color: var(--muted); font-size: 15px; max-width: 70ch; }
+.labCheck .tryCard { box-shadow: none; }
+
+/* Phones and small tablets: picker, then chat, then history */
+@media (max-width: 900px) {
+  .labGrid { row-gap: 12px; }
+  .labPick { display: contents; }
+  .labPick > #pickTitle { order: 1; }
+  .labAssistants { order: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; overflow: visible; padding-bottom: 0; }
+  .labChat { order: 3; margin-top: 8px; }
+  .labHist { order: 4; margin-top: 8px; }
+  .labAsst { flex: none; padding: 10px 12px; gap: 8px; align-items: center; min-height: 52px; }
+  .labAsst small { display: none; }
+  .labAsst .ico { flex: none; }
+}
+@media (max-width: 600px) {
+  /* Shorter path from the picker to the question box */
+  .labChatHead { flex-direction: column; gap: 8px; padding-block: 12px; }
+  .labHeadAct { display: flex; flex-wrap: wrap; gap: 6px; }
+  .labHeadAct .btn { min-height: 36px; padding: 6px 10px; font-size: 13.5px; }
+  .labLog { min-height: 96px; }
+  .labSuggest .labChip:nth-of-type(n+4) { display: none; }
+}

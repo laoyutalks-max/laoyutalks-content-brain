@@ -140,7 +140,7 @@
       "<p>" + T("Paste a draft prompt. See what is missing and get a stronger version.", "粘贴一条提示词草稿，看看缺了什么，并得到更完整的版本。") + "</p></div>" +
       '<label class="sr" for="ppIn">' + T("Your draft prompt", "你的提示词草稿") + "</label>" +
       '<textarea id="ppIn" rows="4" maxlength="1500" placeholder="' + T("e.g. write a report about downtime", "例如：写一份停机报告") + '">' + esc(pp.draft) + "</textarea>" +
-      '<div class="tryAct"><button type="button" class="btn orange" data-pp-run>' + T("CHECK MY PROMPT", "检查我的提示词") + "</button>" +
+      '<div class="tryAct"><button type="button" class="btn orange" data-pp-run>' + T("Check my prompt", "检查我的提示词") + "</button>" +
       '<button type="button" class="tryLink" data-pp-ex>' + T("Try an example", "试试示例") + "</button></div>" +
       '<p class="oqMsg isErr" id="ppErr" role="alert" hidden></p>' +
       '<div class="ppOut" id="ppOut" aria-live="polite" hidden></div>' +
@@ -178,7 +178,7 @@
     setTimeout(function () {
       pp.busy = false; pp.ran = true;
       var b = $("hPp").querySelector("[data-pp-run]");
-      if (b) { b.disabled = false; b.textContent = T("CHECK MY PROMPT", "检查我的提示词"); }
+      if (b) { b.disabled = false; b.textContent = T("Check my prompt", "检查我的提示词"); }
       ppShow();
     }, 450);
   }
