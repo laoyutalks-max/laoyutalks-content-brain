@@ -563,7 +563,12 @@
   var setup = { beginner: ["About 1 hour", "约 1 小时"], intermediate: ["Half a day", "约半天"], advanced: ["1 to 2 days", "1 到 2 天"] };
   D.types.workflow = ["Workflow", "工作流程"];
   /* LAOYUTALKS 4.0: sheet-based workflows file under Excel & Google Sheets, reporting under Data Analytics */
-  var CAT3W = { "wf-excel-combine": "excel", "wf-excel-summary": "excel", "wf-excel-pdf": "excel", "wf-sheets": "excel", "wf-sheets-combine": "excel", "wf-due-alerts": "excel", "wf-mgmt-reporting": "analytics" };
+  var CAT3W = {
+    "wf-production-report": "production", "wf-downtime-qr": "production", "wf-make-alerts": "production",
+    "wf-ai-rca": "quality", "wf-forms-checklist": "quality", "wf-appsheet-6s": "quality",
+    "wf-ai-email": "productivity", "wf-meeting-actions": "productivity", "wf-inbox-templates": "productivity", "wf-doc-generation": "productivity",
+    "wf-manpower": "manpower",
+    "wf-excel-combine": "excel", "wf-excel-summary": "excel", "wf-excel-pdf": "excel", "wf-sheets": "excel", "wf-sheets-combine": "excel", "wf-due-alerts": "excel", "wf-mgmt-reporting": "analytics" };
   /* LAOYUTALKS 12.0: set-up time groups for the library filter and the solutions picker.
      Read from each workflow's own time text; still estimates. */
   D.timeBuckets = { quick: ["Up to about an hour", "约 1 小时以内"], hours: ["A few hours to half a day", "几小时到半天"], long: ["A day or more", "1 天或更久"] };
