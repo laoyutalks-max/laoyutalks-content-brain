@@ -389,8 +389,8 @@
     if (!best) {
       var a = asst(aid);
       return { matched: false,
-        summary: T("Demo mode only covers a few common topics for this assistant, and your question did not match one. Try one of the suggested questions, or rephrase with a key word such as those below.",
-                   "演示模式只覆盖该助手的几个常见话题，你的问题没有匹配到。可以试试推荐问题，或用下面的关键词换个说法。"),
+        summary: T("Demo mode only covers a few common topics for this assistant, and your question did not match one. Try one of the questions below, or rephrase yours around one topic, such as a metric, a method or a tool.",
+                   "演示模式只覆盖该助手的几个常见话题，你的问题没有匹配到。可以试试下面的问题，或围绕一个话题换个说法，比如一个指标、一个方法或一个工具。"),
         steps: a.ask.map(function (x) { return L(x); }), checks: [], cautions: [], related: a.tools };
     }
     function pick(list) { return (list || []).map(L); }
@@ -755,6 +755,9 @@
     document.addEventListener("laoyu:lang", renderAll);
     renderAll();
     if (preQ) { $("labInput").value = preQ; renderForm(); $("labInput").focus(); }
+    /* The prompt checker is folded under the generator: open it when a link points at it. */
+    function openChecker() { var d = $("prompt-checker"); if (d && location.hash === "#prompt-checker") { d.open = true; d.scrollIntoView(); } }
+    window.addEventListener("hashchange", openChecker); openChecker();
   });
 
   /* Test hook: lets a test point the page at a stub server. Not used by the site. */
